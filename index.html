@@ -61,8 +61,8 @@
   --card:#3A3240; --rule:#40374A; --danger:#FFA3A3; --accent-soft:#4C3D3A; color-scheme:dark;
 }
 :root[data-dal="sepia"]{
-  --bg:#F3EAD8; --paper:#F8F1E3; --ink:#3B2F24; --muted:#7A6A58; --line:#DCCCB0;
-  --accent:#8A5A2B; --accent-ink:#FFFFFF; --mark:#E9C46A; --mark-soft:#F1DDA8;
+  --bg:#F3EAD8; --paper:#F8F1E3; --ink:#3B2F24; --muted:#6E5E4D; --line:#DCCCB0;
+  --accent:#7E5024; --accent-ink:#FFFFFF; --mark:#E9C46A; --mark-soft:#F1DDA8;
   --card:#FBF5EA; --rule:#E8DCC6; --danger:#9B2C2C; --accent-soft:#EFE0CC; color-scheme:light;
 }
 
@@ -254,7 +254,7 @@ ul.nblist:empty,.lib ul:empty{display:none}
 .nbnext b{font-weight:700}
 .nbbody .def{margin:.2rem 0 .4rem}
 .nbbody .rvsent{font-size:1rem;margin:.3rem 0 .5rem}
-.nbhow summary{cursor:pointer;color:var(--accent);font-weight:700;font-size:.875rem;margin:.2rem 0 .4rem}
+.nbhow summary{cursor:pointer;color:var(--accent);font-weight:700;font-size:.875rem;margin:0;padding:.7rem 0}
 .nbhow p{margin:.2rem 0 .6rem;color:var(--muted);font-size:.875rem}
 
 /* ---------- Library shelf ---------- */
@@ -340,7 +340,7 @@ body.picking article{padding-bottom:40vh}
 .endsec.result{background:var(--accent-soft);border-color:transparent}
 .endsec.result h2{font-family:var(--serif);font-size:1.25rem;font-weight:600}
 .result p{margin:.35rem 0}
-details.endsec summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;min-height:1.75rem}
+details.endsec summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;min-height:2.75rem}
 details.endsec summary::-webkit-details-marker{display:none}
 details.endsec summary::after{content:"Ayrıntılar";margin-left:auto;color:var(--accent);font-size:.875rem;font-weight:700}
 details.endsec[open] summary{margin-bottom:.6rem}
@@ -406,7 +406,7 @@ details.endsec[open] summary::after{content:"Gizle"}
 .flip.peek .face{touch-action:none}
 .flip:not(.peek) .face{touch-action:pan-y}
 .flip.peek .def{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:.1rem}
-.grab{display:block;width:4rem;height:1.2rem;margin:-.7rem auto .1rem;background:none;border:0;padding:0;cursor:pointer;position:relative}
+.grab{display:block;width:5rem;height:1.75rem;margin:-.95rem auto -.15rem;background:none;border:0;padding:0;cursor:pointer;position:relative}
 .grab::before,.grabbar{content:"";display:block;width:2rem;height:4px;border-radius:2px;background:var(--outline)}
 .grab::before{position:absolute;left:50%;top:50%;margin:-2px 0 0 -1rem}
 /* Phrase picking bar */
@@ -429,11 +429,11 @@ details.endsec[open] summary::after{content:"Gizle"}
 .drow.root .ddot{width:20px;height:20px;margin-top:.45rem}
 .drow.sugg .ddot{width:12px;height:12px;margin:.42rem 2px 0;border:2px dashed var(--muted)}
 .drow .dbody{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .6rem}
-.drow .tt{background:none;border:0;padding:0;text-align:left;cursor:pointer;font-family:var(--serif);font-size:1.0625rem;line-height:1.35;color:var(--ink);overflow-wrap:anywhere}
+.drow .tt{background:none;border:0;padding:.45rem 0;margin:-.45rem 0;text-align:left;cursor:pointer;font-family:var(--serif);font-size:1.0625rem;line-height:1.35;color:var(--ink);overflow-wrap:anywhere}
 .drow.root .tt{font-size:1.1875rem;font-weight:600}
 .drow.sugg .tt{color:var(--muted);font-style:italic;font-size:1rem}
 .drow .st{color:var(--muted);font-size:.8125rem;white-space:nowrap}
-.drow .del{margin-left:auto;min-height:2rem;font-size:.8125rem}
+.drow .del{margin-left:auto;min-height:2.25rem;font-size:.8125rem}
 .drow .dupask{flex-basis:100%}
 #trees{padding:0 0 2rem}
 
@@ -486,7 +486,7 @@ details.endsec[open] summary::after{content:"Gizle"}
 .wrow .wl{font-family:var(--serif);font-weight:600;overflow-wrap:anywhere}
 .wrow .wm{font-size:.8125rem;color:var(--muted);text-align:right}
 .wgroups,.wlevels{gap:.4rem;margin:.6rem 0}
-.wlevels .chip{min-height:2rem;padding:.2rem .65rem;font-size:.8125rem}
+.wlevels .chip{min-height:2.25rem;padding:.2rem .7rem;font-size:.8125rem}
 
 /* ---------- Settings sheet ---------- */
 .setsheet{position:fixed;inset:0;z-index:30}
@@ -924,8 +924,10 @@ function measure(paragraphs, target, terms) {
   paragraphs.forEach((para) => splitSentences(para).forEach((s) => {
     // First pass: each word's level, or why it is left out.
     const toks = [];
+    let first = true;
     for (const m of s.matchAll(WORD_RE)) {
-      const raw = m[0];
+      const raw = m[0], isFirst = first;
+      first = false;
       const low = norm(raw);
       let excluded = /^\d/.test(raw);
       let info = excluded ? null : wordInfo(low);
@@ -935,7 +937,8 @@ function measure(paragraphs, target, terms) {
         // Capitalised: a name unless it is a listed word (inflections allowed) that is not a person's name.
         // Derived or compound readings do not count here: Facebook is not face + book, Everest not eve + rest.
         // All-capital abbreviations (US, UN) are names too.
-        else if (cap && (!capListed(low, info) || names.has(nameKey(raw)) || (raw.length > 1 && raw === raw.toUpperCase()))) excluded = true;
+        // The first word of a sentence is capitalised anyway: an inflected listed form counts there (Founded, Located).
+        else if (cap && (!(capListed(low, info) || (isFirst && info && !info.freq && !info.derived)) || names.has(nameKey(raw)) || (raw.length > 1 && raw === raw.toUpperCase()))) excluded = true;
         else if ((!info || info.freq) && termSet.has(low)) excluded = true;
       }
       toks.push({ low, info, excluded });
@@ -1047,7 +1050,11 @@ const blobToB64 = (b) => new Promise((res, rej) => {
 });
 // Tokens used in this session per model (for cost checks; not saved).
 const apiUsage = {};
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const sleep = (ms, signal) => new Promise((res, rej) => {
+  if (signal && signal.aborted) return rej({ code: "cancelled" });
+  const t = setTimeout(res, ms);
+  if (signal) signal.addEventListener("abort", () => { clearTimeout(t); rej({ code: "cancelled" }); }, { once: true });
+});
 function makeSample() {
   async function once(body, headers, opts) {
     let res;
@@ -1124,8 +1131,9 @@ function makeSample() {
     for (let attempt = 0; ; attempt++) {
       try { return await once(body, headers, opts); }
       catch (e) {
-        if (!e || !e.retry || attempt >= 2 || (opts.signal && opts.signal.aborted)) throw e;
-        await sleep(1500 * (attempt + 1) + Math.random() * 800);
+        if (opts.signal && opts.signal.aborted) throw { code: "cancelled" };
+        if (!e || !e.retry || attempt >= 2) throw e;
+        await sleep(1500 * (attempt + 1) + Math.random() * 800, opts.signal);
       }
     }
   }
@@ -1318,12 +1326,12 @@ function saveSettings() {
   settingsTimer = setTimeout(writeSettings, 500);
 }
 function writeSettings(retried) {
-  if (!state.db || !settingsDirty) return;
+  if (!state.db || !settingsDirty || state.loadFailed) return;
   settingsDirty = false;
   col().doc("settings").set(JSON.parse(JSON.stringify(state.settings))).catch((e) => {
     console.warn(e);
     settingsDirty = true;
-    if (!retried && e && (e.code === "unavailable" || e.code === "resource_exhausted")) settingsTimer = setTimeout(() => writeSettings(true), 2000);
+    if (!retried) settingsTimer = setTimeout(() => writeSettings(true), 2000);
   });
 }
 // One write at a time per text; a newer copy waits for the running write. Pending saves flush when the app is hidden.
@@ -1341,6 +1349,7 @@ const release = () => { wActive--; const n = wQueue.shift(); if (n) n(); };
 async function writeDoc(id, retried) {
   const d = pendingDocs[id];
   if (!d || deletedIds.has(id)) { delete pendingDocs[id]; return; }
+  if (state.loadFailed) return;
   if (inflight[id]) return;
   delete pendingDocs[id];
   inflight[id] = true;
@@ -1351,8 +1360,9 @@ async function writeDoc(id, retried) {
   } catch (e) {
     console.warn(e);
     logErr("save", e);
-    if (!retried && e && (e.code === "unavailable" || e.code === "resource_exhausted")) {
-      pendingDocs[id] = pendingDocs[id] || d;
+    // Any failed write is kept and tried once more; if that fails too it stays pending for the next flush.
+    pendingDocs[id] = pendingDocs[id] || d;
+    if (!retried) {
       inflight[id] = false;
       setTimeout(() => writeDoc(id, true), 1500 + Math.random() * 1000);
       return;
@@ -1363,6 +1373,7 @@ async function writeDoc(id, retried) {
 }
 function flushSaves() {
   Object.keys(pendingDocs).forEach((id) => { clearTimeout(saveTimers[id]); writeDoc(id); });
+  if (nbDirty) { clearTimeout(nbTimer); writeNb(); }
   if (settingsDirty) { clearTimeout(settingsTimer); writeSettings(); }
 }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushSaves(); });
@@ -1402,7 +1413,7 @@ function ligDoc(d) {
 // When the way texts are scored changes, finished texts are scored again once, so that old and new results
 // in the reader's level history are on the same scale. 2: frequency fallback, Turkish cognates, phrase words.
 // 3: listed words inside institution names count; person names are recognised.
-const SCORE_V = 4;
+const SCORE_V = 5;
 function rescoreHistory() {
   const s = state.settings;
   if (s.scoreV === SCORE_V) return;
@@ -1418,10 +1429,18 @@ function rescoreHistory() {
   saveSettings();
 }
 async function loadAll() {
+  let all = null;
   try {
     const snap = await col().get();
-    const all = snap.docs.map((d) => JSON.parse(JSON.stringify(d.data() || null))).filter(Boolean);
-    all.forEach((d) => { if ((d.kind === "text" || d.kind === "import") && ligDoc(d)) saveDoc(d); });
+    all = snap.docs.map((d) => JSON.parse(JSON.stringify(d.data() || null))).filter(Boolean);
+  } catch (e) {
+    // Reading failed: work in memory only, and never write the empty defaults over what is stored.
+    console.warn(e);
+    state.loadFailed = true;
+    const nd = $("#noDb"); if (nd) nd.hidden = false;
+  }
+  if (all) try {
+    all.forEach((d) => { try { if ((d.kind === "text" || d.kind === "import") && ligDoc(d)) saveDoc(d); } catch (e) { console.warn(e); } });
     const s = all.find((d) => d.kind === "settings");
     if (s) {
       if (s.level && !s.start) { s.start = s.level; s.manual = s.level; }
@@ -1432,14 +1451,17 @@ async function loadAll() {
     state.library = all.filter((d) => d.kind === "text").sort((a, b) => b.createdAt - a.createdAt);
     state.library.forEach((d) => { if (!d.finished && d.readPct > 95) d.readPct = 95; });
     state.imports = all.filter((d) => d.kind === "import").sort((a, b) => b.createdAt - a.createdAt);
-    rescoreHistory();
+    // The notebook first: a later repair step that fails must not leave it unloaded.
     const nb = all.find((d) => d.kind === "notebook");
-    if (nb && nb.words) { state.nb = nb; nbUpgrade(); }
-    else nbMigrate();
+    try {
+      if (nb && nb.words) { state.nb = nb; nbUpgrade(); }
+      else nbMigrate();
+    } catch (e) { console.warn(e); if (nb && nb.words) state.nb = nb; }
+    try { rescoreHistory(); } catch (e) { console.warn(e); }
     if (scheduleMissing()) saveNb();
     const oldLog = all.find((d) => d.kind === "errlog");
     if (oldLog && Array.isArray(oldLog.items)) state.errlog = oldLog.items.concat(state.errlog || []).slice(-40);
-    autoSnapshot(all.filter((d) => d.kind === "snapshot").sort((a, b) => b.at - a.at));
+    try { autoSnapshot(all.filter((d) => d.kind === "snapshot").sort((a, b) => b.at - a.at)); } catch (e) { console.warn(e); }
   } catch (e) { console.warn(e); }
   renderLevels();
   renderLibrary();
@@ -1740,7 +1762,7 @@ const nav = { stack: [], restoring: false, armed: false };
 const haptic = (ms = 8) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
 const curView = () => document.body.dataset.view || "home";
 function restoreFor(view) {
-  if (view === "reader") { const d = state.doc; return () => (d ? openDoc(d) : show("home")); }
+  if (view === "reader") { const d = state.doc; return () => (d && byId(d.id) ? openDoc(d) : show("home")); }
   if (view === "tree") { const r = state.treeRoot; return () => showTree(r); }
   if (view === "importdoc") { const id = state.curImport; return () => showImport(id); }
   if (view === "notebook") return () => { show("notebook"); renderNotebook(); };
@@ -2310,7 +2332,9 @@ async function generate(topic, ctx) {
   $("#loadWhat").textContent = ctx ? `“${topic}” dalı için ${round(target)} seviyesinde bir metin yazılıyor.` : `“${topic}” için ${round(target)} seviyesinde bir metin yazılıyor.`;
   $("#loadProg").textContent = "Bu bir dakika kadar sürebilir.";
   const ctl = (state.ctl = new AbortController());
+  const left = () => state.ctl !== ctl || $("#loading").hidden;
   const fail = (msg) => {
+    if (left()) return;
     if (ctx) { openDoc(ctx.parent); const bm = $("#branchMsg"); if (bm && msg) { bm.textContent = msg; bm.scrollIntoView({ block: "center" }); } }
     else { show("home"); if (msg) showHomeNotice(msg); }
   };
@@ -2372,8 +2396,9 @@ async function generate(topic, ctx) {
     }
     state.library = [d, ...state.library.filter((x) => x.id !== d.id)];
     if (!ctx) $("#topic").value = "";
-    openDoc(d);
     saveDoc(d);
+    if (left()) { renderLibrary(); return; }
+    openDoc(d);
   } catch (e) {
     fail(e && e.code === "cancelled" ? "" : errorCopy(e, "Metin"));
   }
@@ -2795,17 +2820,21 @@ async function lookup(idx, manual) {
   const tok = state.tokens[i];
   const sentence = state.sentences[tok.s];
   const phrase = idx.map((t, n) => (n && t !== idx[n - 1] + 1 ? "... " : "") + state.tokens[t].el.textContent).join(" ");
-  const key = idx.join(",");
+  const d = state.doc;
+  const key = d.id + ":" + idx.join(",");
   clearMarks();
   idx.forEach((t) => state.tokens[t].el.classList.add("here"));
   state.active = { k: null, s: tok.s, i, loading: phrase.replace(/\.\.\./g, "…"), key };
   renderCard();
   openCard();
   if (!state.sample) { renderCardError(NO_KEY); return; }
+  // Tapped again while its meaning is still on the way: wait for that answer instead of paying twice.
+  if (lookupRuns.has(key)) return;
+  lookupRuns.add(key);
   const task = manual
     ? `The learner selected this exact expression in the sentence: "${phrase}" ("..." marks words in between that are not part of it). Treat exactly this as the unit. Do not expand or shrink it.`
     : `Tapped word: "${phrase}"`;
-  const prompt = `You help a Turkish learner of English who is reading an academic text about "${state.doc.title}".
+  const prompt = `You help a Turkish learner of English who is reading an academic text about "${d.title}".
 
 Sentence: "${sentence}"
 ${task}
@@ -2816,18 +2845,19 @@ Reply with only this JSON:
     const out = await state.sample.json(prompt, { modelTier: "quick" });
     const [u] = cleanUnits([out]);
     if (!u) throw { code: "invalid_json" };
-    if (!state.active || state.active.key !== key) return;
+    if (!state.active || state.active.key !== key || state.doc !== d) return;
     if (manual) { u.manual = true; u.picked = idx; if (idx.length > 1 && u.type === "word") u.type = "collocation"; }
-    if (out && typeof out.sentence_tr === "string" && out.sentence_tr.trim()) state.doc.translations[tok.s + "|" + u.lemma] = out.sentence_tr.trim();
-    const k = state.doc.units.push(u) - 1;
+    if (out && typeof out.sentence_tr === "string" && out.sentence_tr.trim()) d.translations[tok.s + "|" + u.lemma] = out.sentence_tr.trim();
+    const k = d.units.push(u) - 1;
     indexUnit(u, k);
     if (!manual && !u.ranges.some(([a, b]) => a <= i && i <= b)) { u.ranges.push([i, i]); state.tokenUnits[i].push(k); }
     selectUnit(k, i);
-    saveDoc(state.doc);
+    saveDoc(d);
   } catch (e) {
     if (state.active && state.active.key === key) renderCardError(errorCopy(e, "Kelime bilgisi"));
-  }
+  } finally { lookupRuns.delete(key); }
 }
+const lookupRuns = new Set();
 
 /* Manual selection */
 function startPick(i) {
@@ -3176,18 +3206,16 @@ function renderSentenceCard(a, d, f, b) {
   b.append(topB, tr, ba);
 }
 const sentActive = (s) => state.active && state.active.sentence && state.active.s === s;
+const sentRuns = new Set();
 async function loadSentenceParts(s) {
   const d = state.doc;
   if (!state.sample) return;
-  if (!d.simplified[s]) {
-    fetchSimple(s).then((t) => { if (sentActive(s)) { const box = $("#simpleBox"); box.innerHTML = ""; box.append(simpleLine(t)); } })
-      .catch((e) => { if (sentActive(s)) { const box = $("#simpleBox"); box.innerHTML = ""; box.append(el("p", "err", errorCopy(e, "Sade hali"))); } });
-  }
-  if (!d.sentTr[s]) {
-    state.sample(`Translate this English sentence from a text about "${d.title}" into natural, fluent Turkish. Reply with only the translation.\n\n${state.sentences[s]}`, { modelTier: "quick" })
+  const once = (what, run) => { const k = d.id + "|" + s + "|" + what; if (sentRuns.has(k)) return; sentRuns.add(k); run().finally(() => sentRuns.delete(k)); };
+  if (!d.simplified[s]) once("simple", () => fetchSimple(s).then((t) => { if (sentActive(s)) { const box = $("#simpleBox"); box.innerHTML = ""; box.append(simpleLine(t)); } })
+      .catch((e) => { if (sentActive(s)) { const box = $("#simpleBox"); box.innerHTML = ""; box.append(el("p", "err", errorCopy(e, "Sade hali"))); } }));
+  if (!d.sentTr[s]) once("tr", () => state.sample(`Translate this English sentence from a text about "${d.title}" into natural, fluent Turkish. Reply with only the translation.\n\n${state.sentences[s]}`, { modelTier: "quick" })
       .then(({ text }) => { d.sentTr[s] = text.trim(); saveDoc(d); if (sentActive(s)) { const t = $("#sentTrBox"); t.className = "sent"; t.textContent = d.sentTr[s]; } })
-      .catch((e) => { if (sentActive(s)) { const t = $("#sentTrBox"); t.className = "err"; t.textContent = errorCopy(e, "Çeviri"); } });
-  }
+      .catch((e) => { if (sentActive(s)) { const t = $("#sentTrBox"); t.className = "err"; t.textContent = errorCopy(e, "Çeviri"); } }));
 }
 function fillStruct(box, parts) {
   box.innerHTML = "";
@@ -3270,7 +3298,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if (stat
    ========================================================= */
 state.nb = { kind: "notebook", words: {} };
 const STATUS_TR = { new: "Yeni", partial: "Tahmin", familiar: "Tanıdık", learned: "Öğrenildi" };
-let nbTimer;
+let nbTimer, nbDirty = false;
 function updateBadges() {
   $("#nbCount").textContent = Object.keys(state.nb.words).length || "";
   $("#rvCount").textContent = dueWords().length || "";
@@ -3291,11 +3319,18 @@ function renderResume() {
   b.onclick = () => openDoc(d);
   box.append(b);
 }
+function writeNb() {
+  if (!state.db || !nbDirty || state.loadFailed) return;
+  nbDirty = false;
+  col().doc("notebook").set(JSON.parse(JSON.stringify(state.nb))).catch((e) => { nbDirty = true; logErr("notebook", e); });
+}
 function saveNb() {
   updateBadges();
+  state.nbRev = (state.nbRev || 0) + 1;
   if (!state.db) return;
+  nbDirty = true;
   clearTimeout(nbTimer);
-  nbTimer = setTimeout(() => col().doc("notebook").set(JSON.parse(JSON.stringify(state.nb))).catch((e) => logErr("notebook", e)), 700);
+  nbTimer = setTimeout(writeNb, 700);
 }
 function nbAdd(u, d, sentence, guess) {
   const key = norm(u.lemma);
@@ -3680,7 +3715,7 @@ function renderWordsPage(box) {
   draw();
 }
 // The word list is rebuilt only when finished texts or the notebook change.
-const wuVersion = () => state.library.filter((d) => d.finished).length + ":" + Object.keys(state.nb.words).length + ":" + state.library.length;
+const wuVersion = () => (state.nbRev || 0) + ":" + state.library.map((d) => d.id + (d.finished ? "+" : "")).join(",");
 
 function answerReview(w, ok) {
   const r = w.recall || (w.recall = { n: 0, streak: 0, okDates: [] });
@@ -4413,8 +4448,10 @@ async function switchMode(d, mode) {
   stashView(d);
   if (!d.views[mode]) {
     const v = await adaptSection(d);
-    if (!v) return openDoc(d);
+    const away = $("#loading").hidden;
+    if (!v) return away ? undefined : openDoc(d);
     d.views.adapt = v;
+    if (away) return saveDoc(d);
   }
   Object.assign(d, d.views[mode]);
   d.mode = mode;
@@ -4485,10 +4522,11 @@ ${PHRASAL_RULE}
 
 Reply with only this JSON:
 {"terms": ["..."], "phrasal": [{"text": "...", "lemma": "..."}]}`, { modelTier: "quick" });
-    if ((d.mode || "orig") !== "orig") return;
-    d.terms = (Array.isArray(out && out.terms) ? out.terms : []).filter((t) => typeof t === "string" && t.trim());
-    d.phrasal = cleanPhrasal(out && out.phrasal);
-    d.unitsReady = true;
+    const got = { terms: (Array.isArray(out && out.terms) ? out.terms : []).filter((t) => typeof t === "string" && t.trim()), phrasal: cleanPhrasal(out && out.phrasal), unitsReady: true };
+    // The original view may already be stashed (the reader started an adaptation): keep the result there too.
+    if (d.views && d.views.orig) Object.assign(d.views.orig, got);
+    if ((d.mode || "orig") !== "orig") return saveDoc(d);
+    Object.assign(d, got);
     saveDoc(d);
     if (state.doc === d) {
       buildMatches();
@@ -4683,7 +4721,7 @@ setAppbar("home");
     state.db = db; state.uid = "local";
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   } catch (e) { console.warn(e); }
-  $("#noDb").hidden = !!state.db;
+  $("#noDb").hidden = !!state.db && !state.loadFailed;
   if (state.db) await loadAll();
 })();
 

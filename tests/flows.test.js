@@ -47,6 +47,18 @@ suite("Akış: metin üretme ve okuma", (t) => {
     const d = A("state.doc");
     assert(d.diag && d.diag.final && typeof d.diag.final.score === "number", "diagnostics stored");
   });
+  t("anlamı gelirken aynı kelimeye yeniden dokunmak ikinci istek göndermiyor", async () => {
+    const toks = A("state.tokens");
+    const i = toks.findIndex((t, k) => /^[a-z]{5,}$/.test(t.el.textContent) && A("singleUnitAt")(k) < 0 && !A("phrasalAt")(k));
+    assert(i >= 0, "a word without a card yet");
+    NET.calls = []; NET.delayMs = 500;
+    A("tapWord")(i); await wait(60); A("tapWord")(i);
+    await waitFor(() => Q("#front h3"), "card");
+    NET.delayMs = 0;
+    eq(callsOf("lookup").length, 1, "one call for two taps");
+    A("closeCard()");
+    noScriptErrors();
+  });
   t("kaynak ve dallar metnin sonunda", () => {
     const links = QA(".sources a").map((a) => a.textContent);
     eq(links[0], "Frankfurt School");

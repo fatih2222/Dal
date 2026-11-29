@@ -231,6 +231,13 @@ suite("Puan hesabı", (t) => {
     const withT = A("measure")(p, 40, ["hegemony"]), without = A("measure")(p, 40, []);
     assert(withT.score <= without.score, `${withT.score} <= ${without.score}`);
   });
+  t("cümle başındaki çekimli kelime sayılıyor, cümle içindeki isim sayılmıyor", () => {
+    const p = "Founded in 1850, the school grew quickly. Later Turner taught there.";
+    const words = [...p.matchAll(A("WORD_RE"))].map((m) => m[0]);
+    const m = A("measure")([p], 50, []);
+    eq(m.counted[words.indexOf("Founded")], true, "Founded counts as a word");
+    eq(m.counted[words.indexOf("Turner")], false, "Turner stays a name");
+  });
   t("seviye adları sınırlarda doğru", () => {
     eq(A("scoreName")(1), "A1"); eq(A("scoreName")(99), "C2");
   });
@@ -397,6 +404,16 @@ suite("Veritabanı", (t) => {
     eq(docs.length, 1, "one left"); eq(docs[0].v, 2);
     await c.doc("zz2").delete();
   });
+  t("Defter değişikliği uygulama gizlenince beklemeden yazılıyor", async () => {
+    const nb = A("state.nb");
+    nb.words.zzprobe = { key: "zzprobe", lemma: "zzprobe", docs: [], seenIn: [], seen: 0 };
+    A("saveNb()"); A("flushSaves()");
+    await wait(200);
+    const saved = (await A("col()").get()).docs.map((d) => d.data()).find((d) => d && d.words && d.words.zzprobe);
+    assert(saved, "written without waiting for the timer");
+    delete nb.words.zzprobe; A("saveNb()"); A("flushSaves()");
+    await wait(200);
+  });
   t("başka koleksiyonun belgelerini karıştırmıyor", async () => {
     const db = A("state.db");
     await db.collection("other").doc("x").set({ kind: "probe" });
@@ -407,6 +424,13 @@ suite("Veritabanı", (t) => {
 });
 
 suite("API katmanı", (t) => {
+  t("yeniden deneme beklemesi iptal edilince hemen bitiyor", async () => {
+    const c = new W.AbortController(), t0 = Date.now();
+    const p = A("sleep")(5000, c.signal);
+    setTimeout(() => c.abort(), 50);
+    await rejects(p, "cancelled");
+    assert(Date.now() - t0 < 1500, "stopped early: " + (Date.now() - t0) + " ms");
+  });
   t("anahtar yoksa no_key", async () => {
     W.localStorage.removeItem("dal-api-key-test");
     await rejects(A("makeSample()")("hi", {}), "no_key");

@@ -1,6 +1,6 @@
 // Service worker: keeps the app's files on the phone so Dal opens without internet.
 // When you change index.html, raise VERSION so phones pick up the new files.
-const VERSION = "dal-v3";
+const VERSION = "dal-v4";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
 // Fonts and the PDF library come from these hosts; they are saved after first use.
 const RUNTIME_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com", "cdnjs.cloudflare.com"];
@@ -28,8 +28,13 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(
       fetch(req.url, { cache: "no-cache", credentials: "same-origin" })
         .then((res) => {
-          const copy = res.clone();
-          caches.open(VERSION).then((c) => c.put("./index.html", copy));
+          // Only the app page itself, and only a good answer: a test page or a passing GitHub error page
+          // must never become the offline copy of the app.
+          const appPath = new URL("./", self.location).pathname;
+          if (res.ok && (url.pathname === appPath || url.pathname === appPath + "index.html")) {
+            const copy = res.clone();
+            caches.open(VERSION).then((c) => c.put("./index.html", copy));
+          }
           return res;
         })
         .catch(() => caches.match("./index.html"))
