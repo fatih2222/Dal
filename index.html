@@ -4453,12 +4453,23 @@ function trLabel(rest, total) {
   }
   return end < 0 ? rest : rest.slice(end);
 }
+// A valid panel timestamp at the start of a line (seconds < 60, minutes < 60 when there are hours).
+const trTsOk = (line) => { const m = TR_TS.exec(line); return !!m && +m[3] < 60 && (!m[1] || +m[2] < 60); };
+// A chapter title without "Chapter N:": some panel layouts show it as a plain line. Only where the time is glued to
+// nearly every line (at least 80%), a line between two timed lines that is short (8 words at most), starts with a
+// capital letter or a digit, has no sentence end and is followed by a timed line is a heading. Elsewhere such a line
+// is the rest of the line above (the time-on-its-own-line format has an untimed line after every time).
+function trPlainHead(arr, i, glued, last) {
+  const line = arr[i];
+  if (!glued || !last || last.t == null || i + 1 >= arr.length || !trTsOk(arr[i + 1])) return false;
+  return wc(line) <= 8 && /^[\p{Lu}\d]/u.test(line) && !/[.!?…,;:]["”’)]?$/.test(line);
+}
 function trPanelItems(lines) {
   const items = [];
   let pend = null, last = null, timed = false;
-  lines.forEach((line0) => {
-    const line = line0.trim();
-    if (!line) return;
+  const arr = lines.map((l) => l.trim()).filter(Boolean);
+  const glued = arr.length >= 3 && arr.filter((l) => trTsOk(l) && TR_TS.exec(l)[0].length < l.length).length >= arr.length * 0.8;
+  arr.forEach((line, li) => {
     const m = TR_TS.exec(line);
     if (m && +m[3] < 60 && (!m[1] || +m[2] < 60)) {
       const t = (+m[1] || 0) * 3600 + +m[2] * 60 + +m[3];
@@ -4471,6 +4482,7 @@ function trPanelItems(lines) {
     }
     const hd = TR_HEAD.exec(line);
     if (hd) { items.push({ head: hd[1].trim() }); last = null; return; }
+    if (pend === null && trPlainHead(arr, li, glued, last)) { items.push({ head: line }); last = null; return; }
     if (pend !== null) {
       const text = trLabel(line, pend).trim();
       if (!text) return; // the label on a line of its own

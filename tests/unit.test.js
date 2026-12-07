@@ -703,6 +703,26 @@ look at rivers.`);
     eq(P("").chapters.length, 0);
     eq(P("[music]\n♪♪").chapters.length, 0);
   });
+  t("panelde 'Chapter N:' olmadan bölüm başlığı: kısa, büyük harfli, noktasız, zamanlı satırlar arasında", () => {
+    const r = P("0:00 Welcome to this short lesson.\n0:04 Scientists study the deep sea.\nClimate and the ocean\n0:15 The ocean absorbs a lot of heat.\n0:21 This affects weather everywhere.");
+    eq(r.chapters.length, 2, "two chapters");
+    eq(r.chapters[1].title, "Climate and the ocean");
+    eq(r.chapters[1].start, 15);
+    eq(r.chapters[0].sentences.map((x) => x.text).join(" "), "Welcome to this short lesson. Scientists study the deep sea.", "heading not glued to the line above");
+  });
+  t("bölüm sezgisi yanlış alarm vermiyor: küçük harfle devam, noktalı, uzun satır, zaman ayrı satırda", () => {
+    const cont = P("0:00 Rivers carry water to the\n0:03 sea and many people live\nnear them because\n0:07 the land is rich.\n0:10 Farmers grow food there.");
+    eq(cont.chapters.length, 1, "lowercase continuation");
+    assert(cont.chapters[0].sentences.some((x) => x.text.includes("live near them because")), "joined to the line above");
+    const dot = P("0:00 First line here.\n0:03 Second line here.\nThis is a sentence.\n0:07 Third line here.\n0:10 Fourth line.");
+    eq(dot.chapters.length, 1, "ends with a full stop");
+    const long = P("0:00 First line here.\n0:03 Second line here\nThe next part goes on with many more words than a title\n0:07 Third line here.\n0:10 Fourth line.");
+    eq(long.chapters.length, 1, "more than 8 words");
+    const own = P("0:00\nScientists study the deep sea with\n0:04\nSpecial machines and\nVery strong lights\n0:08\nThey see strange animals.");
+    eq(own.chapters.length, 1, "time on its own line: not the glued panel format");
+    const first = P("Ocean basics\n0:00 Welcome to the lesson.\n0:04 We start now.");
+    eq(first.chapters.length, 1, "a first line is not between timed lines");
+  });
 });
 
 suite("Video bağlantısı", (t) => {
