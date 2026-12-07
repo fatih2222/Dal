@@ -5177,8 +5177,8 @@ function openVideo(id, at) {
   state.m = measure(state.sentences, v.target, v.terms);
   buildMatches();
   show("videoplay");
-  startPlayer(v);
   vpWakeOn();
+  startPlayer(v);
   const start = v.pos || 0;
   if (v.timed && start > 0) requestAnimationFrame(() => { if (state.vp && state.vp.v === v) vpHighlight(start, true); });
 }
@@ -5231,6 +5231,8 @@ function vpNote(msg, o = {}) {
   const fr = $("#videoplay .vframe");
   if (!fr) return;
   vpExitFs();
+  // No video to watch: the screen goes back to the phone's own sleep setting (vpRetry asks again).
+  vpWakeOff();
   const fb = $("#videoplay .vfsbtn");
   if (fb) fb.hidden = true;
   fr.innerHTML = "";
@@ -5300,6 +5302,7 @@ function vpRetry() {
   fr.append(slot);
   const fb = $("#videoplay .vfsbtn");
   if (fb) fb.hidden = false;
+  vpWakeOn();
   startPlayer(vp.v);
 }
 window.addEventListener("online", () => { const vp = state.vp; if (vp && vp.failed && !vp.ready) vpRetry(); });
@@ -5328,7 +5331,7 @@ function vpState(vp, st) {
   if (st === 1) {
     // Started again meanwhile (by the reader): nothing left to resume when the card closes.
     if (vp.resume && Date.now() - (vp.pausedAt || 0) > 500) vp.resume = false;
-    if (!vp.timer) vp.timer = setInterval(() => vpTick(vp), 150);
+    if (!vp.timer) { vp.holdAt = 0; vp.timer = setInterval(() => vpTick(vp), 150); }
     vpTick(vp);
     // YouTube may fall back to normal speed (after a seek, an ad, …): ask again when the rate differs.
     if (vRate() !== 1) { let r = 1; try { r = vp.player.getPlaybackRate(); } catch (e) { r = vRate(); } if (r !== vRate()) vpApplyRate(vp); }
@@ -5344,7 +5347,8 @@ function vpTick(vp) {
   try { t = vp.player.getCurrentTime(); } catch (e) { return; }
   if (typeof t !== "number" || !isFinite(t)) return;
   vp.time = t;
-  if (state.vp === vp) { vpHighlight(t); vpLineStop(vp, t); }
+  // Just after a stop at a line end the line stays shown (see vpLineStop), even though the video went a bit further.
+  if (state.vp === vp) { if (Date.now() - (vp.holdAt || 0) > 800) vpHighlight(t); vpLineStop(vp, t); }
   vpSavePos(vp, false);
 }
 // The place is saved at most every 30 s while playing, and at once on pause, on leaving and when the app is hidden
@@ -5456,7 +5460,7 @@ function vpSeek(t) {
   const vt = Math.max(0, Math.round((t + vOff(vp.v)) * 1000) / 1000);
   vp.userAt = 0;
   // A jump of ours (▶ time, ◀ ▶, ↻, a chapter): the line it lands in stops at its end again.
-  vp.stopAt = null; vp.stopDone = -1;
+  vp.stopAt = null; vp.stopDone = -1; vp.holdAt = 0;
   vp.time = vt;
   vpHighlight(vt, true);
   if (!vp.ready) { if (!navigator.onLine) toast("İnternet yok: video oynatılamıyor."); return; }
@@ -5711,7 +5715,7 @@ function vpNudge(d, hint) {
   const nt = Math.max(0, dur ? Math.min(dur - 0.5, t + d) : t + d);
   vp.time = nt;
   vp.userAt = 0;
-  vp.stopAt = null; vp.stopDone = -1;
+  vp.stopAt = null; vp.stopDone = -1; vp.holdAt = 0;
   try { vp.player.seekTo(nt, true); } catch (e) {}
   vpHighlight(nt, true);
   if (hint) {
@@ -5802,6 +5806,11 @@ function vpLineStop(vp, t) {
   if (a && now >= a.end - 0.05 && now < a.end + 2) {
     vp.stopAt = null;
     vp.stopDone = a.cap;
+    // The look-ahead (V_LOOK) and the pause's own delay can already show the next line: the stopped line stays
+    // shown (caption, highlight, ↻) until the video plays again.
+    const C0 = (state.vCaps || [])[a.cap];
+    vpHighlight(Math.max(C0 ? C0.t : a.end, a.end - 0.1) - V_LOOK + vOff(vp.v));
+    vp.holdAt = Date.now();
     try { vp.player.pauseVideo(); } catch (e) {}
     return;
   }

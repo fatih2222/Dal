@@ -1788,6 +1788,45 @@ suite("Akış: video kolaylıkları", (t) => {
     eq(chip.getAttribute("aria-pressed"), "false");
     noScriptErrors();
   });
+  t("satır sonunda dur: durunca biten satır görünür kalıyor (sonrakine geçmiyor), ↻ o satırı tekrarlıyor", async () => {
+    const p = lastP();
+    A("vpStopToggle()");
+    eq(A("state.settings.vstop"), true);
+    QA("#videoplay .vline .vt")[1].click(); // seek 4 and play
+    tick(p, 5);
+    p.log = [];
+    tick(p, 6.9); // with the look-ahead this is already past the next line's start (7)
+    eq(pauses(p), 1, "paused at the line end");
+    eq(nowIdx(), 1, "the stopped line stays highlighted");
+    eq(A("state.vCaps[state.vp.cap].t"), 4, "caption stays on the stopped line");
+    p.log = [];
+    Q("#videoplay .vl-rep").click();
+    assert(p.log.some(([k, x]) => k === "seek" && x === 4), "↻ repeats the stopped line " + JSON.stringify(p.log));
+    tick(p, 6.9);
+    eq(pauses(p), 1, "stops again at its end");
+    p.playVideo();
+    tick(p, 7.4);
+    eq(nowIdx(), 2, "plays on into the next line");
+    A("vpStopToggle()");
+    eq(A("state.settings.vstop"), false);
+    noScriptErrors();
+  });
+  t("oynatıcı hatası: ekran açık tutma bırakılıyor, Tekrar dene yeniden istiyor", async () => {
+    const calls = [], locks = [];
+    Object.defineProperty(W.navigator, "wakeLock", { configurable: true, value: { request: (type) => { calls.push(type); const l = { release() { this.released = true; return W.Promise.resolve(); }, addEventListener() {} }; locks.push(l); return W.Promise.resolve(l); } } });
+    try {
+      A("stopVideo()");
+      await openOcean();
+      await waitFor(() => calls.length === 1 && A("vWake.lock"), "held while the video is open");
+      A("vpNote('Bu video burada oynatılamadı.', { retry: true })");
+      assert(locks[0].released, "released when the player failed");
+      eq(A("vWake.want"), false);
+      Q("#videoplay .vpretry").click();
+      await waitFor(() => calls.length === 2, "asked again on retry");
+      await waitFor(() => A("state.vp && state.vp.ready"), "player again");
+    } finally { delete W.navigator.wakeLock; }
+    noScriptErrors();
+  });
   t("ekran açık kalıyor: video açılınca wake lock, gizlenince bırakılıyor, dönünce yeniden; çıkınca bırakılıyor", async () => {
     const calls = [], locks = [];
     Object.defineProperty(W.navigator, "wakeLock", { configurable: true, value: { request: (type) => { calls.push(type); const l = { released: false, release() { this.released = true; return W.Promise.resolve(); }, addEventListener() {} }; locks.push(l); return W.Promise.resolve(l); } } });
