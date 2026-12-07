@@ -211,7 +211,7 @@ suite("Akış: defter ve tekrar", (t) => {
     start.click();
     const show = await waitFor(() => QA("#review button").find((b) => b.textContent.includes("Anlamını göster")));
     show.click();
-    const yes = await waitFor(() => QA("#review button").find((b) => b.textContent === "Hatırladım"));
+    const yes = await waitFor(() => QA("#review button").find((b) => b.textContent === "Bildim"));
     yes.click();
     await waitFor(() => Q("#review .rvtoday"), "back to the calendar");
     assert(Q("#review .rvtoday").textContent.includes("tanesini hatırladın"), "result shown");
@@ -498,6 +498,9 @@ suite("Akış: hatalar ve kenar durumları", (t) => {
   });
   t("eski kayıtlı ligatürlü belge açılışta onarılıp kaydediliyor", async () => {
     await A("col()").doc("ligold").set({ kind: "text", id: "ligold", title: "Old ﬁle", paragraphs: ["A signiﬁcant idea. People agree."], taps: [{ key: "u:agree", lemma: "agree", idx: [5] }], branches: [], createdAt: 1 });
+    // As stored before the repair had run once (later starts skip it).
+    const st = (await A("col()").get()).docs.map((x) => x.data()).find((x) => x.kind === "settings");
+    delete st.ligChecked; await A("col()").doc("settings").set(st);
     await loadApp({ fresh: false });
     const d = A('byId("ligold")');
     eq(d.paragraphs[0], "A significant idea. People agree."); eq(d.title, "Old file"); eq(d.taps[0].idx[0], 4);
@@ -664,7 +667,7 @@ suite("Akış: video", (t) => {
     await waitFor(() => p.log.some(([k]) => k === "pause"), "paused after the sentence (3 s)", 6000);
     // Answering moves on and removes the small player.
     QA("#review button").find((x) => x.textContent.includes("Anlamını göster")).click();
-    QA("#review button").find((x) => x.textContent === "Hatırlayamadım").click();
+    QA("#review button").find((x) => x.textContent === "Bilemedim").click();
     await waitFor(() => p.destroyed, "clip player removed");
     noScriptErrors();
   });
@@ -2797,3 +2800,337 @@ suite("Akış: video oynatıcı ekleri (2026-12)", (t) => {
 });
 
 function show_home() { A('show("home")'); const n = Q("#homeNotice"); if (n) n.remove(); }
+
+suite("Akış: veri güvenliği, yedek, Defter ve Tekrar (2026-12)", (t) => {
+  const stubFiles = () => { W.eval("window.__dl = []; downloadFile = (n, t) => { window.__dl.push({ n, t }); }; window.__reloaded = 0; reloadPage = () => { window.__reloaded++; };"); };
+  const btn = (root, text) => QA(root + " button").find((b) => b.textContent === text);
+  const addWord = (lemma, extra) => {
+    const d = A("state.doc") || A("state.library[0]");
+    A("nbAdd")({ lemma, text: lemma, tr: "tr-" + lemma, def: "def " + lemma, cefr: "B2", type: "word", forms: [] }, d, `A sentence with ${lemma} in it.`, false);
+    const w = A("state.nb.words")[lemma];
+    if (extra) Object.assign(w, extra);
+    return w;
+  };
+  const openSettingsPanel = async () => { A("openSettings()"); await waitFor(() => Q("#settings").classList.contains("open"), "settings open"); };
+  const setFile = (input, text, name) => {
+    const dt = new W.DataTransfer();
+    dt.items.add(new W.File([text], name || "dal-yedek.json", { type: "application/json" }));
+    input.files = dt.files;
+    input.dispatchEvent(new W.Event("change", { bubbles: true }));
+  };
+
+  t("hazırlık: metin üretiliyor", async () => {
+    await loadApp();
+    setKey();
+    await generateFromHome("Frankfurt Okulu");
+    assert(visible("reader"), "reader");
+    stubFiles();
+  });
+  t("yeniden dokunma tekrar ilerlemesini ve elle düzeltilen anlamı silmiyor; eski cümle örneklere geçiyor", async () => {
+    const w = addWord("zzkeep");
+    w.recall = { n: 3, streak: 2, okDates: ["2026-11-01", "2026-11-05"], due: A("addDays")(A("today")(), 20) };
+    // Edit the meaning in the Defter, as the reader would.
+    click('#tabs button[data-v="notebook"]');
+    await waitFor(() => visible("notebook"));
+    Q("#notebook .nbsearch").value = "zzkeep"; Q("#notebook .nbsearch").dispatchEvent(new W.Event("input"));
+    const item = await waitFor(() => QA("#notebook .nbitem").find((li) => li.querySelector(".nbl").textContent === "zzkeep"));
+    item.querySelector(".nbhead").click();
+    const trIn = item.querySelector(".nbedit");
+    trIn.value = "benim anlamım"; trIn.dispatchEvent(new W.Event("change"));
+    assert(w.edited && w.edited.tr, "marked as edited");
+    // Looked up again in another sentence.
+    A("nbAdd")({ lemma: "zzkeep", text: "zzkeep", tr: "modelin anlamı", def: "new def", cefr: "B2", type: "word", forms: [] }, A("state.doc"), "Another zzkeep sentence.", false);
+    eq(w.tr, "benim anlamım", "hand-edited meaning kept");
+    eq(w.recall.n, 3, "answers kept"); eq(w.recall.streak, 2, "step kept"); eq(w.recall.okDates.length, 2, "remembered days kept");
+    eq(w.recall.due, A("addDays")(A("today")(), 1), "comes back tomorrow");
+    eq(w.sentence, "Another zzkeep sentence.");
+    assert((w.examples || []).includes("A sentence with zzkeep in it."), "old sentence kept as an example");
+    Q("#notebook .nbsearch").value = ""; A("state").nbQ = "";
+    noScriptErrors();
+  });
+  t("'Biliyordum': geçmişi olan kelime Defter'de kalıyor, geçmişi olmayan çıkıyor", async () => {
+    A('openDoc(state.library[0])');
+    await waitFor(() => visible("reader"));
+    const d = A("state.doc");
+    const kept = addWord("zzhist"); kept.recall.n = 1;
+    addWord("zzfresh");
+    A("setTapState")({ key: "u:zzhist", idx: [] }, "known");
+    A("setTapState")({ key: "u:zzfresh", idx: [] }, "known");
+    const words = A("state.nb.words");
+    assert(words.zzhist, "word with review history kept");
+    assert(!words.zzhist.docs.includes(d.id), "but no longer tied to this text");
+    assert(!words.zzfresh, "word without history removed");
+    noScriptErrors();
+  });
+  t("Defter: bugünkü tekrar noktası, tekrar gününe göre sıra, silinmiş metin notu", async () => {
+    const today = A("today")(), add = A("addDays");
+    addWord("zzdue"); A("state.nb.words").zzdue.recall.due = today;
+    const gone = addWord("zzgone"); gone.docId = "deleted-doc"; gone.docTitle = "Eski metin";
+    A("state").nbSort = "recent";
+    click('#tabs button[data-v="notebook"]');
+    await waitFor(() => visible("notebook"));
+    const row = (l) => QA("#notebook .nbitem").find((li) => li.querySelector(".nbl").textContent === l);
+    assert(row("zzdue").querySelector(".nbdue"), "due-today dot");
+    assert(!row("zzgone").querySelector(".nbdue"), "no dot when not due");
+    const sortChip = () => QA("#notebook .chip").find((b) => b.textContent.startsWith("Sıra:"));
+    sortChip().click(); eq(sortChip().textContent, "Sıra: A–Z");
+    sortChip().click(); eq(sortChip().textContent, "Sıra: tekrar günü");
+    const dues = QA("#notebook .nbitem .nbl").map((x) => A("dueOf")(A("state.nb.words")[x.textContent]));
+    assert(dues.every((x, i) => !i || dues[i - 1] <= x), "sorted by review day");
+    row("zzgone").querySelector(".nbhead").click();
+    assert(row("zzgone").textContent.includes("Eski metin (metin silindi)"), "deleted text noted");
+    sortChip().click();
+    noScriptErrors();
+  });
+  t("Defter: Sil ve Yeniden öğren onay istiyor; onay 3 sn sonra geri dönüyor", async () => {
+    const fam = addWord("zzfam"); fam.recall.okDates = ["2026-11-01"]; fam.recall.n = 1; fam.status = A("nbStatus")(fam);
+    eq(fam.status, "familiar");
+    A("renderNotebook()");
+    const row = () => QA("#notebook .nbitem").find((li) => li.querySelector(".nbl").textContent === "zzfam");
+    row().querySelector(".nbhead").click();
+    const relearn = [...row().querySelectorAll(".acts button")].find((b) => b.textContent === "Yeniden öğren");
+    assert(relearn, "relearn button");
+    relearn.click();
+    eq(relearn.textContent, "Emin misin? İlerleme sıfırlanır", "asks first");
+    eq(A("state.nb.words").zzfam.recall.okDates.length, 1, "nothing reset yet");
+    const del = [...row().querySelectorAll(".acts button")].find((b) => b.textContent === "Sil");
+    del.click();
+    eq(del.textContent, "Emin misin? Sil");
+    await wait(3200);
+    eq(del.textContent, "Sil", "confirmation went back after 3 s");
+    eq(relearn.textContent, "Yeniden öğren");
+    del.click(); del.click();
+    assert(!A("state.nb.words").zzfam, "deleted after two taps");
+    noScriptErrors();
+  });
+  t("Defter: uzun liste parça parça (150 + Daha fazla)", async () => {
+    const nb = A("state.nb.words");
+    for (let i = 0; i < 200; i++) nb["zzp" + i] = { key: "zzp" + i, lemma: "zzp" + i, tr: "", docs: [], seenIn: [], seen: 0, enc: 0, status: "new", lastAt: i, recall: { n: 0, streak: 0, okDates: [], due: "2099-01-01" } };
+    A("state").nbF = "all";
+    A("renderNotebook()");
+    const total = Object.keys(nb).length;
+    eq(QA("#notebook .nbitem").length, 150, "first part");
+    const more = QA("#notebook .acts button").find((b) => b.textContent.startsWith("Daha fazla göster"));
+    assert(more && more.textContent.includes(`${total - 150} kaldı`), more && more.textContent);
+    more.click();
+    eq(QA("#notebook .nbitem").length, total, "all after more");
+    for (let i = 0; i < 200; i++) delete nb["zzp" + i];
+    A("state").nbN = 0;
+    A("saveNb()");
+  });
+  t("Tekrar: 25 biriken kelimeden 20'lik oturum; Bilemedim sonda yeniden; silinen kelime sayaçtan düşüyor; Bitir ve Devam et", async () => {
+    const nb = A("state.nb.words"), today = A("today")(), add = A("addDays");
+    Object.values(nb).forEach((w) => { w.recall.due = add(today, 30); });
+    for (let i = 0; i < 25; i++) nb["zzr" + i] = { key: "zzr" + i, lemma: "zzr" + i, tr: "anlam " + i, docs: [], seenIn: [], seen: 0, enc: 0, status: "new", lastAt: i, recall: { n: 1, streak: 1, okDates: [], due: add(today, -2) } };
+    A("showReviewHome()");
+    const start = await waitFor(() => btn("#review", "Bugün 20 kelimeyle başla (25 birikti)"), "capped start button");
+    assert(btn("#review", "Birikenleri sonraki günlere yay"), "spread offered");
+    start.click();
+    await waitFor(() => Q("#review .rvprog"));
+    eq(Q("#review .rvprog").textContent, "1 / 20");
+    // The answer area is laid out but hidden: revealing it does not change the card's height.
+    const card = Q("#review .rvcard"), h0 = card.getBoundingClientRect().height;
+    eq(W.getComputedStyle(Q("#review .rvans")).visibility, "hidden", "answer hidden");
+    btn("#review", "Anlamını göster").click();
+    eq(W.getComputedStyle(Q("#review .rvans")).visibility, "visible", "answer shown");
+    near(card.getBoundingClientRect().height, h0, 1, "no layout jump");
+    const g = QA("#review .rvgrade button");
+    eq(g.map((b) => b.textContent).join("/"), "Bilemedim/Zor/Bildim");
+    assert(g.every((b) => b.getBoundingClientRect().height >= 44), "44 px");
+    assert(g.every((b) => Math.abs(b.getBoundingClientRect().top - g[0].getBoundingClientRect().top) < 1), "one row");
+    const first = A("state.rv.queue[0]");
+    btn("#review", "Bilemedim").click();
+    eq(A("state.rv.queue.length"), 21, "forgotten word asked again at the end");
+    eq(A("state.rv.queue[20]"), first);
+    // A word deleted from the Defter during the session.
+    delete nb[A("state.rv.queue[2]")];
+    btn("#review", "Anlamını göster").click(); btn("#review", "Zor").click();
+    eq(Q("#review .rvprog").textContent, "3 / 20", "deleted word left the count");
+    const log = A("state.nb.log");
+    eq(log[log.length - 1].g, 1, "Zor logged");
+    btn("#review", "Bitir").click();
+    await waitFor(() => Q("#review .rvtoday"));
+    assert(Q("#review .rvtoday").textContent.includes("2 kelimeden 1 tanesini hatırladın"), Q("#review .rvtoday").textContent);
+    const cont = btn("#review", "Devam et (22 kaldı)");
+    assert(cont, QA("#review .rvtoday button").map((b) => b.textContent).join(" | "));
+    Q(`#review .calday[data-day="${today}"]`).click();
+    const det = Q("#review .caldetail").textContent;
+    assert(det.includes("✗ bilemedin") && det.includes("~ zorlandın"), det);
+    cont.click();
+    await waitFor(() => Q("#review .rvprog"));
+    eq(Q("#review .rvprog").textContent, "1 / 20");
+    btn("#review", "Bitir").click();
+    for (let i = 0; i < 25; i++) delete nb["zzr" + i];
+    A("saveNb()");
+    noScriptErrors();
+  });
+  t("hiç kelime yokken Tekrar okumaya yönlendiriyor", async () => {
+    const nb = A("state.nb"), keep = nb.words;
+    nb.words = {};
+    A("showReviewHome()");
+    const go = await waitFor(() => btn("#review", "Okumaya git"));
+    assert(Q("#review .rvtoday").textContent.includes("dokun"), "explains");
+    nb.words = keep;
+    go.click();
+    await waitFor(() => visible("home"));
+  });
+  t("gece yarısı geçince takvim seçimi sıfırlanıyor, rozet güncelleniyor", async () => {
+    A("showReviewHome()");
+    A("state").calSel = "2000-01-01";
+    W.eval("lastDay = '2000-01-01'");
+    const w = Object.values(A("state.nb.words"))[0];
+    w.recall.due = A("today")();
+    W.document.dispatchEvent(new W.Event("visibilitychange"));
+    eq(A("state.calSel"), null, "selection reset");
+    eq(A("lastDay"), A("today")());
+    eq(Q("#rvCount").textContent, String(A("dueWords")().length), "badge recounted");
+    assert(Q(`#review .calday[aria-pressed="true"]`).dataset.day === A("today")(), "today selected again");
+  });
+  t("yazma iki kez başarısız olunca uyarı (depolama dolu)", async () => {
+    const real = A("state.db");
+    const failing = { collection: () => ({ doc: () => ({ set: () => Promise.reject(new W.DOMException("full", "QuotaExceededError")), delete: () => Promise.resolve() }), get: real.collection("x").get }) };
+    A("state").db = failing;
+    A("warnSaveFailed").at = 0;
+    A("saveNb()"); A("flushSaves()");
+    await waitFor(() => Q("#toast") && Q("#toast").classList.contains("on") && Q("#toast").textContent.includes("depolama"), "toast", 5000);
+    A("state").db = real;
+    A("saveNb()"); A("flushSaves()");
+    await wait(300);
+    noScriptErrors();
+  });
+  t("Yedekle: tüm kayıt türleri, sayılar, anahtar yok; son yedek tarihi", async () => {
+    await A("col()").doc("vzz").set({ kind: "video", id: "vzz", videoId: "dQw4w9WgXcQ", title: "Probe", chapters: [], createdAt: 5 });
+    A("logErr")("probe", { message: "x" });
+    W.localStorage.removeItem("dal-last-backup-test");
+    stubFiles();
+    await openSettingsPanel();
+    eq(Q("#bkState").textContent, "Bu telefonda henüz yedek almadın.");
+    click("#bkSave");
+    await waitFor(() => W.__dl.length === 1, "file made", 6000);
+    const f = W.__dl[0];
+    eq(f.n, `dal-yedek-${A("today")()}.json`);
+    const b = JSON.parse(f.t);
+    eq(b.app, "dal"); eq(b.format, 1); assert(b.exportedAt, "date");
+    const kinds = new Set(b.docs.map((e) => e.data.kind));
+    ["text", "settings", "notebook", "video", "snapshot"].forEach((k) => assert(kinds.has(k), "has " + k));
+    eq(b.counts.words, Object.keys(A("state.nb.words")).length, "word count");
+    eq(b.counts.videos, 1);
+    assert(!f.t.includes("sk-ant-test-fake"), "API key not in the backup");
+    assert(Q("#bkState").textContent.startsWith("Son yedek:"), Q("#bkState").textContent);
+    W.__backup = f.t;
+    noScriptErrors();
+  });
+  t("tarayıcı koruma satırı: evet / hayır", async () => {
+    const st = W.navigator.storage;
+    Object.defineProperty(W.navigator, "storage", { configurable: true, value: { persisted: async () => true, persist: async () => true } });
+    A("renderBackupBox()");
+    await waitFor(() => Q("#bkPersist").textContent.startsWith("Tarayıcı verileri koruyor: evet"), "yes");
+    Object.defineProperty(W.navigator, "storage", { configurable: true, value: { persisted: async () => false, persist: async () => false } });
+    A("renderBackupBox()");
+    await waitFor(() => Q("#bkPersist").textContent.startsWith("Tarayıcı verileri koruyor: hayır"), "no");
+    Object.defineProperty(W.navigator, "storage", { configurable: true, value: st });
+  });
+  t("yeni düğmeler en az 44 px", () => {
+    ["#bkSave", "#errCopy", "#bkBox .filebtn"].forEach((s) => assert(Q(s).getBoundingClientRect().height >= 43.5, s + " " + Q(s).getBoundingClientRect().height));
+    eq(W.document.documentElement.scrollWidth, W.document.documentElement.clientWidth, "no sideways scroll");
+  });
+  t("Geri yükle: geçersiz dosya reddediliyor", async () => {
+    setFile(Q("#bkFile"), "{\"hello\": 1}");
+    await waitFor(() => !Q("#bkCheck").hidden && Q("#bkCheck .err"), "error shown");
+    assert(Q("#bkCheck").textContent.includes("Dal yedeği değil"), Q("#bkCheck").textContent);
+    assert(!btn("#bkCheck", "Değiştir ve geri yükle"), "no restore button");
+  });
+  t("Geri yükle: özet, uyarı, onay; önce güvenlik yedeği, sonra veriler yedektekiyle değişiyor (okuma hatası olsa da)", async () => {
+    const backup = JSON.parse(W.__backup);
+    const libN = A("state.library.length");
+    addWord("zzafter");
+    A("flushSaves()"); await wait(1200);
+    setFile(Q("#bkFile"), W.__backup);
+    const go = await waitFor(() => btn("#bkCheck", "Değiştir ve geri yükle"), "confirm button");
+    const txt = Q("#bkCheck").textContent;
+    assert(txt.includes(`${backup.counts.words} kelime`) && txt.includes("1 video"), txt);
+    assert(txt.includes("hepsi silinir"), "warning");
+    assert(!!btn("#bkCheck", "Vazgeç"), "cancel");
+    // The rescue case: stored data could not be read. Restoring is still allowed.
+    A("state").loadFailed = true;
+    W.__dl = [];
+    go.click();
+    await waitFor(() => W.__reloaded > 0, "reload asked", 8000);
+    assert(W.__dl.some((f) => f.n.startsWith("dal-yedek-oncesi-")), "safety copy downloaded first");
+    assert(JSON.parse(W.__dl[0].t).docs.some((e) => e.data.kind === "notebook" && e.data.words.zzafter), "safety copy has the newer data");
+    eq(A("state.frozen"), true, "nothing more saved from memory");
+    A("saveNb()"); A("flushSaves()"); await wait(300);
+    await loadApp({ fresh: false });
+    assert(!A("state.nb.words").zzafter, "word added after the backup is gone");
+    eq(Object.keys(A("state.nb.words")).length, backup.counts.words, "words as in the backup");
+    eq(A("state.library.length"), libN, "texts as in the backup");
+    assert(A("state.videos").some((v) => v.id === "vzz"), "video restored");
+    eq(A("state.loadFailed"), undefined, "opens normally");
+    noScriptErrors();
+  });
+  t("ana ekran yedek hatırlatması: bir hafta eski veri + 30 gündür yedek yok; 'Şimdi değil' 30 gün gizliyor", async () => {
+    W.localStorage.removeItem("dal-last-backup-test"); W.localStorage.removeItem("dal-backup-snooze-test");
+    const w = Object.values(A("state.nb.words"))[0];
+    const keep = w.firstAt;
+    w.firstAt = Date.now() - 10 * 86400000;
+    A('show("home")');
+    await waitFor(() => !Q("#bkRemind").hidden, "reminder shown");
+    assert(btn("#bkRemind", "Yedekle") && btn("#bkRemind", "Şimdi değil"), "two buttons");
+    btn("#bkRemind", "Şimdi değil").click();
+    assert(Q("#bkRemind").hidden, "hidden");
+    assert(+W.localStorage.getItem("dal-backup-snooze-test") > 0, "snoozed");
+    W.localStorage.setItem("dal-last-backup-test", String(Date.now()));
+    W.localStorage.removeItem("dal-backup-snooze-test");
+    A("renderBkRemind()");
+    assert(Q("#bkRemind").hidden, "not after a recent backup");
+    w.firstAt = keep;
+    W.localStorage.removeItem("dal-last-backup-test");
+  });
+  t("hata kaydını kopyala", async () => {
+    let copied = "";
+    Object.defineProperty(W.navigator, "clipboard", { configurable: true, value: { writeText: async (x) => { copied = x; } } });
+    A("logErr")("probe2", { message: "y" });
+    await openSettingsPanel();
+    assert(Q("#errState").textContent.includes("kayıt var"), Q("#errState").textContent);
+    click("#errCopy");
+    await waitFor(() => copied, "copied");
+    assert(JSON.parse(copied).items.some((e) => e.where === "probe2"), "log in the text");
+    A("closeSettings()");
+  });
+  t("iki pencere: ikincisi kaydetmiyor ve uyarıyor; 'Burada devam et' devralıyor", async () => {
+    const f2 = document.createElement("iframe");
+    f2.style.cssText = "width:390px;height:300px;border:1px solid #ccc";
+    document.getElementById("stage").append(f2);
+    await new Promise((r) => { f2.onload = r; f2.src = "../index.html?test&t=" + Date.now(); });
+    const W2 = f2.contentWindow, A2 = (x) => W2.eval(x);
+    await waitFor(() => A2("state.db") && A2("state.readOnly") === true, "second window read-only");
+    assert(!W2.document.querySelector("#roBanner").hidden, "banner in the second window");
+    assert(W2.document.querySelector("#roText").textContent.includes("başka bir pencerede"), "Turkish text");
+    assert(!A("state.readOnly"), "first window still writes");
+    A2('state.nb.words.zzro = { key: "zzro", lemma: "zzro" }; saveNb(); flushSaves();');
+    await wait(400);
+    let nbDoc = (await A("col()").get()).docs.map((d) => d.data()).find((d) => d.kind === "notebook");
+    assert(!nbDoc.words.zzro, "second window wrote nothing");
+    // The first window has a change waiting: it must be saved before handing over.
+    A("state.nb.words")[Object.keys(A("state.nb.words"))[0]].zzmark = 1; A("saveNb()");
+    const reloaded = new Promise((r) => { f2.onload = r; });
+    W2.document.querySelector("#roTake").click();
+    await waitFor(() => A("state.readOnly") === true, "first window steps back");
+    assert(!Q("#roBanner").hidden && Q("#roText").textContent.includes("başka bir pencerede açıldı"), "first window shows the banner");
+    await reloaded;
+    await waitFor(() => { try { return A2("state.db") && A2("state.uid") && !A2("state.readOnly"); } catch (e) { return false; } }, "second window writes after reload");
+    nbDoc = (await A("col()").get()).docs.map((d) => d.data()).find((d) => d.kind === "notebook");
+    assert(Object.values(nbDoc.words).some((w) => w.zzmark === 1), "the first window's last change was saved before the hand-over");
+    assert(Object.values(A2("state.nb.words")).some((w) => w.zzmark === 1), "and the second window loaded it");
+    f2.remove();
+    await loadApp({ fresh: false });
+    await waitFor(() => A("state.db") && !A("state.readOnly"), "a lone window writes");
+    assert(Q("#roBanner").hidden, "no banner");
+  });
+  t("temizlik: veri güvenliği testleri", async () => {
+    W.localStorage.removeItem("dal-last-backup-test"); W.localStorage.removeItem("dal-backup-snooze-test");
+    frame.remove(); frame = null;
+    await deleteTestDb();
+    localStorage.removeItem("dal-api-key-test");
+  });
+});

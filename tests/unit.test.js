@@ -384,6 +384,65 @@ suite("Tekrar planı", (t) => {
       assert(!A("scheduleMissing")(), "second run does nothing");
     });
   });
+  // Runs fn with a throwaway answer log too (gradeWord appends to it).
+  const withLog = (fn) => { const nb = A("state.nb"), keep = nb.log; nb.log = []; try { return fn(nb); } finally { nb.log = keep; } };
+  t("Bildim: aralıklar 1 (bakınca), 3, 7, 16, 35, 80 — ilk aralık iki kez gelmiyor", () => {
+    const today = A("today")(), gap = (d) => A("daysBetween")(today, d);
+    withLog(() => withWords([W("ladder", A("addDays")(today, 1))], (words) => {
+      const w = words.ladder, seen = [gap(w.recall.due)];
+      for (let i = 0; i < 6; i++) { A("gradeWord")(w, 2); seen.push(gap(w.recall.due)); }
+      eq(seen.join(","), "1,3,7,16,35,80,80", "ladder");
+    }));
+  });
+  t("Zor aynı aralığı yineliyor; Bilemedim iki basamak geri, ertesi gün, hatırlanan günler kalıyor", () => {
+    const today = A("today")(), add = A("addDays");
+    withLog((nb) => withWords([W("hard", today, { recall: { n: 3, streak: 2, okDates: ["2026-01-01"], due: today } }), W("lost", today, { recall: { n: 4, streak: 3, okDates: ["2026-01-01", "2026-01-05"], due: today } })], (words) => {
+      A("gradeWord")(words.hard, 1);
+      eq(words.hard.recall.streak, 2, "hard: same step"); eq(words.hard.recall.due, add(today, 7), "hard: INTERVALS[2] again");
+      assert(words.hard.recall.okDates.includes(today), "hard counts as remembered");
+      A("gradeWord")(words.lost, 0);
+      eq(words.lost.recall.streak, 1, "lapse: two steps back, not zero"); eq(words.lost.recall.due, add(today, 1), "tomorrow");
+      eq(words.lost.recall.okDates.length, 2, "remembered days kept");
+      const g = nb.log.map((e) => [e.k, e.ok, e.g].join(":"));
+      eq(g.join(" "), "hard:true:1 lost:false:0", "log keeps ok and adds g");
+      A("gradeWord")(words.lost, true); eq(nb.log[2].g, 2, "true from an old caller = Bildim");
+    }));
+  });
+  t("eski Defter bir kez dönüştürülüyor: basamak bir geri", () => {
+    const nb = A("state.nb"), keep = nb.sv;
+    withWords([W("o1", "2030-01-01", { recall: { n: 2, streak: 2, okDates: [], due: "2030-01-01" } }), W("o0", "2030-01-01")], (words) => {
+      delete nb.sv; A("nbUpgrade()");
+      eq(words.o1.recall.streak, 1); eq(words.o0.recall.streak, 0); eq(nb.sv, 2);
+      A("nbUpgrade()"); eq(words.o1.recall.streak, 1, "only once");
+    });
+    nb.sv = keep;
+  });
+  t("tekrar günü olmayan kelimeye hemen gün veriliyor", () => {
+    withWords([W("nodue", null, { lastAt: Date.now() - 5 * 86400000 })], (words) => {
+      const d = A("dueOf")(words.nodue);
+      assert(words.nodue.recall && words.nodue.recall.due, "scheduled on the fly");
+      eq(d, words.nodue.recall.due);
+      eq(A("dueWords")().length, 1, "it is due (looked up days ago)");
+    });
+  });
+  t("biriken kelimeler: oturum en fazla 20, eskiler önce; yayınca bugün 20, kalanlar sonraki günlere", () => {
+    const today = A("today")(), add = A("addDays");
+    const ws = Array.from({ length: 30 }, (_, i) => W("od" + i, add(today, -1 - (i % 5)), { lastAt: i }));
+    ws.push(...Array.from({ length: 15 }, (_, i) => W("tm" + i, add(today, 1))));
+    withWords(ws, (words) => {
+      const due = A("dueWords")();
+      eq(due.length, 30);
+      assert(due[0].recall.due <= due[29].recall.due, "oldest first");
+      eq(A("RV_SESSION"), 20);
+      const moved = A("spreadOverdue")();
+      eq(moved, 10, "10 moved");
+      const c = {};
+      Object.values(words).forEach((w) => { c[w.recall.due] = (c[w.recall.due] || 0) + 1; });
+      eq(A("dueWords")().length, 20, "20 left for today");
+      eq(c[add(today, 1)], 20, "tomorrow filled up to the cap (15 + 5)");
+      eq(c[add(today, 2)], 5, "the rest the day after");
+    });
+  });
 });
 
 suite("Hata mesajları", (t) => {
@@ -788,5 +847,47 @@ suite("Video bağlantısı", (t) => {
     const at = A("sentAt");
     eq(at(-1), -1); eq(at(0), 0); eq(at(3.9), 0); eq(at(4), 1); eq(at(10), 2); eq(at(16), 3); eq(at(999), 4);
     A("state").vTimes = [];
+  });
+});
+
+suite("Yedek dosyası (2026-12)", (t) => {
+  const doc = (id, data) => ({ id, data });
+  const ok = (docs, extra) => JSON.stringify(Object.assign({ app: "dal", format: 1, exportedAt: "2026-12-01T10:00:00Z", docs }, extra || {}));
+  t("geçerli yedek: özet sayıları", () => {
+    const r = A("parseBackup")(ok([doc("settings", { kind: "settings" }), doc("notebook", { kind: "notebook", words: { a: {}, b: {} } }), doc("t1", { kind: "text", id: "t1" }), doc("t2", { kind: "text", id: "t2", importId: "i1" }), doc("i1", { kind: "import", id: "i1" }), doc("v1", { kind: "video", id: "v1" })]));
+    assert(!r.error, r.error);
+    eq(JSON.stringify(r.counts), JSON.stringify({ texts: 1, books: 1, words: 2, videos: 1 }));
+    eq(A("backupSummary")(r.counts), "1 metin, 1 kitap, 2 kelime, 1 video");
+  });
+  t("Dal yedeği olmayan, bozuk, daha yeni sürüm ve boş dosya reddediliyor", () => {
+    assert(A("parseBackup")("not json").error.includes("okunamadı"), "not json");
+    assert(A("parseBackup")("{}").error.includes("Dal yedeği değil"), "no app");
+    assert(A("parseBackup")(ok([doc("settings", { kind: "settings" })], { format: 99 })).error.includes("daha yeni"), "newer format");
+    assert(A("parseBackup")(ok([doc("a", { kind: "text" }), doc("a", { kind: "text" })])).error.includes("bozuk"), "duplicate id");
+    assert(A("parseBackup")(ok([doc("", { kind: "text" })])).error.includes("bozuk"), "empty id");
+    assert(A("parseBackup")(ok([doc("x", { kind: "errlog", items: [] })])).error.includes("boş"), "nothing to restore");
+  });
+  t("tanınmayan kayıt türleri atlanıyor, gerisi kalıyor", () => {
+    const r = A("parseBackup")(ok([doc("settings", { kind: "settings" }), doc("z", { kind: "future-thing" })]));
+    eq(r.skipped, 1); eq(r.backup.docs.length, 1);
+  });
+  t("veritabanı: kimlikleriyle okuma ve hepsini tek seferde değiştirme", async () => {
+    const db = A("state.db"), c = db.collection("bk-probe");
+    await c.doc("a").set({ kind: "probe", v: 1 });
+    await c.doc("b").set({ kind: "probe", v: 2 });
+    let e = await c.entries();
+    eq(e.map((x) => x.id + "=" + x.data.v).join(","), "a=1,b=2");
+    await c.replaceAll([{ id: "c", data: { kind: "probe", v: 3 } }]);
+    e = await c.entries();
+    eq(e.map((x) => x.id + "=" + x.data.v).join(","), "c=3", "old ones gone");
+    await c.doc("c").delete();
+    eq((await c.entries()).length, 0);
+  });
+  t("salt okunur pencerede yazma yapılmıyor", async () => {
+    const c = A("state.db").collection("bk-probe");
+    A("state").readOnly = true;
+    await c.doc("ro").set({ kind: "probe" });
+    A("state").readOnly = false;
+    eq((await c.entries()).length, 0, "nothing written");
   });
 });
