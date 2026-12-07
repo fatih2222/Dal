@@ -1150,7 +1150,7 @@ suite("Akış: video", (t) => {
   t("video silme iki dokunuşla, veritabanından da", async () => {
     A("showVideos()");
     eq(QA("#vidList li").length, 2);
-    const id = A("state.videos[0].id");
+    const id = Q("#vidList li").dataset.id;
     A("flushSaves()"); await wait(1000);
     const del = Q("#vidList li .del");
     del.click();
@@ -1582,6 +1582,364 @@ suite("Akış: video", (t) => {
     noScriptErrors();
   });
   t("temizlik: video testleri", async () => {
+    frame.remove(); frame = null;
+    await deleteTestDb();
+    localStorage.removeItem("dal-api-key-test");
+  });
+});
+
+suite("Akış: video kolaylıkları", (t) => {
+  const ytPlayers2 = () => NET.YT.players;
+  const lastP = () => ytPlayers2()[ytPlayers2().length - 1];
+  const tick = (p, x) => { p.time = x; A("vpTick(state.vp)"); };
+  const capText = () => Q("#videoplay .vcapline").textContent;
+  const trText = () => Q("#videoplay .vcaptr").textContent;
+  const nowIdx = () => QA("#videoplay .vline").indexOf(Q("#videoplay .vline.now"));
+  const pauses = (p) => p.log.filter(([k]) => k === "pause").length;
+  const fakeFs = () => {
+    const proto = W.Element.prototype, doc = W.document;
+    const keep = { req: proto.requestFullscreen };
+    const f = { el: null };
+    Object.defineProperty(doc, "fullscreenElement", { configurable: true, get: () => f.el });
+    proto.requestFullscreen = function () { f.el = this; doc.dispatchEvent(new W.Event("fullscreenchange")); return W.Promise.resolve(); };
+    doc.exitFullscreen = function () { f.el = null; doc.dispatchEvent(new W.Event("fullscreenchange")); return W.Promise.resolve(); };
+    f.restore = () => { proto.requestFullscreen = keep.req; delete doc.exitFullscreen; delete doc.fullscreenElement; };
+    return f;
+  };
+  const setVis = (v) => {
+    Object.defineProperty(W.document, "visibilityState", { configurable: true, get: () => v });
+    try { W.document.dispatchEvent(new W.Event("visibilitychange")); } finally { delete W.document.visibilityState; }
+  };
+  const clip = (impl) => Object.defineProperty(W.navigator, "clipboard", { configurable: true, value: impl });
+  const unclip = () => { delete W.navigator.clipboard; };
+  const SHARE = "Watch this https://youtu.be/dQw4w9WgXcQ?si=abc";
+  const oceanVid = () => A("state.videos").find((x) => x.videoId === "dQw4w9WgXcQ");
+  const openOcean = async () => {
+    A(`openVideo(${JSON.stringify(oceanVid().id)})`);
+    await waitFor(() => visible("videoplay") && A("state.doc && state.doc.videoId") === "dQw4w9WgXcQ", "ocean video open");
+    return waitFor(() => A("state.vp && state.vp.ready") && lastP() && !lastP().destroyed && lastP().opts.videoId === "dQw4w9WgXcQ" && lastP(), "player ready");
+  };
+
+  t("paylaşım: ?share ile ekleme formu bağlantı ve başlıkla açılıyor, adres temizleniyor, geri Oku'ya", async () => {
+    await loadApp({ query: "share&title=" + encodeURIComponent("Ocean Talk") + "&text=" + encodeURIComponent(SHARE) });
+    await waitFor(() => visible("video") && Q("#vUrl").value, "add form filled");
+    eq(Q("#vUrl").value, "https://youtu.be/dQw4w9WgXcQ?si=abc");
+    eq(Q("#vTitle").value, "Ocean Talk");
+    assert(Q("#vMsg").textContent.includes("Paylaşılan video bağlantısı"), Q("#vMsg").textContent);
+    const q = W.location.search;
+    assert(q.includes("test") && !/share|text=|title=/.test(q), "address cleaned: " + q);
+    A("goBack()");
+    await waitFor(() => A("curView()") === "home", "back to Oku");
+    assert(!/share/.test(W.location.search), "still clean");
+    noScriptErrors();
+  });
+  t("paylaşım: YouTube bağlantısı olmayan metin Türkçe notla formu açıyor", async () => {
+    await loadApp({ fresh: false, query: "share&text=" + encodeURIComponent("Bak: https://example.com/yazi") });
+    await waitFor(() => visible("video") && Q("#vMsg").className === "err", "note");
+    assert(Q("#vMsg").textContent.includes("YouTube bağlantısı bulunamadı"), Q("#vMsg").textContent);
+    eq(Q("#vUrl").value, "");
+    noScriptErrors();
+  });
+  t("panodan yapıştır: bağlantı ve transkript; izin yoksa ve desteklenmiyorsa Türkçe not", async () => {
+    try {
+      clip({ readText: () => W.Promise.resolve("Look https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=3s nice") });
+      Q("#vUrlPaste").click();
+      await waitFor(() => Q("#vUrl").value, "link pasted");
+      eq(Q("#vUrl").value, "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=3s");
+      const r = Q("#vUrlPaste").getBoundingClientRect(), r2 = Q("#vTrPaste").getBoundingClientRect();
+      assert(r.height >= 44 && r2.height >= 44, "44 px");
+      assert(r.right <= W.innerWidth, "paste button fits");
+      clip({ readText: () => W.Promise.resolve(VIDEO_TR) });
+      Q("#vTrPaste").click();
+      await waitFor(() => Q("#vTr").value === VIDEO_TR, "transcript pasted");
+      assert(Q("#vMsg").textContent.includes("5 cümle") && Q("#vMsg").textContent.includes("zamanlı"), Q("#vMsg").textContent);
+      clip({ readText: () => W.Promise.reject(new W.DOMException("denied", "NotAllowedError")) });
+      Q("#vTrPaste").click();
+      await waitFor(() => Q("#vMsg").textContent.includes("izni verilmedi"), "denied note");
+      eq(Q("#vMsg").className, "err");
+      eq(Q("#vTr").value, VIDEO_TR, "box kept");
+      clip(undefined);
+      Q("#vUrlPaste").click();
+      await waitFor(() => Q("#vMsg").textContent.includes("izin vermiyor"), "unsupported note");
+      clip({ readText: () => W.Promise.resolve("no link here") });
+      Q("#vUrlPaste").click();
+      await waitFor(() => Q("#vMsg").textContent.includes("YouTube bağlantısı yok"), "no link note");
+    } finally { unclip(); }
+    Q("#vTitle").value = "";
+    click("#vGo");
+    await waitFor(() => visible("videoplay"), "video added");
+    await waitFor(() => A("state.vp && state.vp.ready"), "player");
+    noScriptErrors();
+  });
+  t("hız: çip 1 → 1,25 → 0,5; oynatıcıya iletiliyor, saklanıyor, açılışta uygulanıyor", async () => {
+    let p = lastP();
+    const chip = () => Q("#videoplay .vl-rate");
+    eq(chip().textContent, "Hız 1×");
+    assert(chip().getBoundingClientRect().height >= 44, "44 px");
+    eq(p.log.filter(([k]) => k === "rate").length, 0, "normal speed: not asked");
+    p.log = [];
+    chip().click();
+    assert(p.log.some(([k, r]) => k === "rate" && r === 1.25), "1,25 " + JSON.stringify(p.log));
+    eq(chip().textContent, "Hız 1,25×");
+    eq(A("state.settings.vrate"), 1.25);
+    chip().click();
+    eq(A("state.settings.vrate"), 0.5, "wraps to 0,5");
+    eq(p.rate, 0.5);
+    A("flushSaves && flushSaves()"); A("writeSettings()"); await wait(800);
+    await loadApp({ fresh: false });
+    eq(A("state.settings.vrate"), 0.5, "kept after reload");
+    p = await openOcean();
+    await waitFor(() => p.log.some(([k, r]) => k === "rate" && r === 0.5), "applied when ready");
+    eq(Q("#videoplay .vl-rate").textContent, "Hız 0,5×");
+    noScriptErrors();
+  });
+  t("tam ekran: denetim satırı sığıyor (hız menüsü, ↻, ◀ ▶, TR); menüden hız ve satır sonunda dur; geri menüyü kapatıyor", async () => {
+    const p = lastP(), fs = fakeFs();
+    try {
+      await wait(450);
+      Q("#videoplay .vfsbtn").click();
+      assert(A("vpFsOn()"), "full screen");
+      p.fire(1);
+      tick(p, 5);
+      const bs = QA("#videoplay .vctl button");
+      eq(bs.map((b) => b.className.split(" ")[0]).join(","), "vc-rate,vc-rep,vc-prev,vc-play,vc-next,vc-tr");
+      bs.forEach((b) => { const r = b.getBoundingClientRect(); assert(r.width >= 44 && r.height >= 44 && r.left >= 0 && r.right <= W.innerWidth, b.className + " " + JSON.stringify([r.left, r.right, r.width, r.height])); });
+      const row = Q("#videoplay .vctl").getBoundingClientRect(), cap = Q("#videoplay .vcap").getBoundingClientRect();
+      assert(cap.bottom <= row.top + 1, "caption above the controls " + cap.bottom + " / " + row.top);
+      for (const sel of [".vsync", ".vfsaa", ".vfsx"]) { const o = Q("#videoplay " + sel).getBoundingClientRect(); assert(o.bottom <= row.top || o.top >= row.bottom, sel + " clear of the row"); }
+      eq(Q("#videoplay .vc-rate").textContent, "0,5×");
+      Q("#videoplay .vc-rate").click();
+      assert(A("vpMoreOn()"), "menu open");
+      eq(Q("#videoplay .vc-rate").getAttribute("aria-expanded"), "true");
+      const chips = QA("#videoplay .vmore .chip");
+      eq(chips.map((c) => c.textContent).join("|"), "0,5×|0,75×|1×|1,25×|Satır sonunda dur");
+      chips.forEach((c) => assert(c.getBoundingClientRect().height >= 44, "chip 44 px"));
+      const m = Q("#videoplay .vmore").getBoundingClientRect();
+      assert(m.left >= 0 && m.right <= W.innerWidth && m.bottom <= row.top + 1, "menu inside, above the row");
+      p.log = [];
+      chips[2].click();
+      assert(p.log.some(([k, r]) => k === "rate" && r === 1), "1×");
+      eq(Q("#videoplay .vc-rate").textContent, "1×");
+      eq(Q('#videoplay .vmore .chip[aria-pressed="true"]').textContent, "1×", "menu redrawn");
+      A("goBack()");
+      await waitFor(() => !A("vpMoreOn()"), "back closes the menu");
+      assert(A("vpFsOn()"), "still full screen");
+      A("vpExitFs()");
+    } finally { fs.restore(); }
+    eq(A("state.settings.vrate"), 1);
+    noScriptErrors();
+  });
+  t("↻ satırı tekrarla: o anki satırın başına gidip oynatıyor (normal görünüm ve tam ekran)", async () => {
+    const p = lastP();
+    p.fire(2);
+    tick(p, 5.5);
+    eq(nowIdx(), 1);
+    p.log = [];
+    Q("#videoplay .vl-rep").click();
+    assert(p.log.some(([k, x]) => k === "seek" && x === 4) && p.log.some(([k]) => k === "play"), "seek 4 + play " + JSON.stringify(p.log));
+    const fs = fakeFs();
+    try {
+      Q("#videoplay .vfsbtn").click();
+      tick(p, 9);
+      assert(capText().startsWith("They discover"), capText());
+      p.log = [];
+      Q("#videoplay .vc-rep").click();
+      assert(p.log.some(([k, x]) => k === "seek" && x === 7), "line start 7 " + JSON.stringify(p.log));
+      A("vpExitFs()");
+    } finally { fs.restore(); }
+    noScriptErrors();
+  });
+  t("satır sonunda dur: satır bitince bir kez duruyor, ▶ ile sonraki satırın sonuna kadar gidiyor; ↻ yine duruyor", async () => {
+    const p = lastP();
+    const chip = Q("#videoplay .vl-stop");
+    eq(chip.getAttribute("aria-pressed"), "false");
+    chip.click();
+    eq(chip.getAttribute("aria-pressed"), "true");
+    eq(A("state.settings.vstop"), true);
+    QA("#videoplay .vline .vt")[1].click(); // seek 4 and play
+    p.log = [];
+    tick(p, 5);
+    tick(p, 6.5);
+    eq(pauses(p), 0, "not yet");
+    tick(p, 6.85);
+    eq(pauses(p), 1, "paused at the line end");
+    tick(p, 6.9);
+    eq(pauses(p), 1, "only once");
+    p.playVideo();
+    tick(p, 7.3);
+    tick(p, 9);
+    eq(pauses(p), 1, "goes on into the next line");
+    tick(p, 14.9);
+    eq(pauses(p), 2, "stops at the next line's end");
+    p.playVideo();
+    tick(p, 15.5);
+    eq(pauses(p), 2);
+    // back within the line by ↻: stops at its end again
+    Q("#videoplay .vl-rep").click();
+    tick(p, 16);
+    tick(p, 20.9);
+    eq(pauses(p), 3, "repeated line stops again");
+    // a jump far ahead (YouTube's own bar) does not stop
+    p.playVideo();
+    tick(p, 40);
+    eq(pauses(p), 3, "no stop after a big jump");
+    chip.click();
+    eq(A("state.settings.vstop"), false);
+    eq(chip.getAttribute("aria-pressed"), "false");
+    noScriptErrors();
+  });
+  t("ekran açık kalıyor: video açılınca wake lock, gizlenince bırakılıyor, dönünce yeniden; çıkınca bırakılıyor", async () => {
+    const calls = [], locks = [];
+    Object.defineProperty(W.navigator, "wakeLock", { configurable: true, value: { request: (type) => { calls.push(type); const l = { released: false, release() { this.released = true; return W.Promise.resolve(); }, addEventListener() {} }; locks.push(l); return W.Promise.resolve(l); } } });
+    try {
+      A("stopVideo()");
+      await openOcean();
+      await waitFor(() => calls.length === 1, "requested");
+      eq(calls[0], "screen");
+      setVis("hidden");
+      assert(locks[0].released, "released when hidden");
+      setVis("visible");
+      await waitFor(() => calls.length === 2, "asked again when visible");
+      A("goBack()");
+      await waitFor(() => A("curView()") !== "videoplay", "left the video");
+      assert(locks[1].released, "released on leaving");
+      setVis("visible");
+      await wait(50);
+      eq(calls.length, 2, "not asked outside the video");
+    } finally { delete W.navigator.wakeLock; }
+    // without the API nothing breaks
+    await openOcean();
+    noScriptErrors();
+  });
+  t("yan çevirince (oynarken) birkaç saniye 'Tam ekran' düğmesi; bir kez", async () => {
+    const p = lastP(), fs = fakeFs();
+    try {
+      p.fire(1);
+      frame.style.width = "812px"; frame.style.height = "375px";
+      const b = await waitFor(() => { const x = Q("#vrot"); return x && !x.hidden && x; }, "full screen offer");
+      assert(b.textContent.includes("Tam ekran"));
+      const r = b.getBoundingClientRect();
+      assert(r.height >= 44 && r.left >= 0 && r.right <= W.innerWidth && r.bottom <= W.innerHeight, "inside, 44 px");
+      b.click();
+      assert(A("vpFsOn()"), "full screen after the tap");
+      assert(Q("#vrot").hidden, "offer gone");
+      A("vpExitFs()");
+      frame.style.width = "390px"; frame.style.height = "760px";
+      await wait(150);
+      frame.style.width = "812px"; frame.style.height = "375px";
+      await wait(250);
+      assert(Q("#vrot").hidden, "not again for the same opening");
+    } finally { fs.restore(); frame.style.width = "390px"; frame.style.height = "760px"; }
+    await wait(150);
+    // paused: no offer
+    const p2 = await openOcean();
+    p2.fire(2);
+    frame.style.width = "812px"; frame.style.height = "375px";
+    await wait(250);
+    assert(!Q("#vrot") || Q("#vrot").hidden, "no offer while paused");
+    frame.style.width = "390px"; frame.style.height = "760px";
+    await wait(150);
+    noScriptErrors();
+  });
+  t("liste: 8'den çok videoda arama; ilerleme çubuğu; son açılan üstte. Oku'da 'Videoya devam et' kaldığı yerden açıyor", async () => {
+    A("stopVideo()");
+    const v = oceanVid();
+    v.pos = 30; v.dur = 600;
+    A("showVideos()");
+    assert(Q("#vidSearch").hidden, "no search with few videos");
+    const old = Date.now() - 86400000;
+    for (let i = 0; i < 8; i++) A(`state.videos.push({ kind: "video", id: "vx${i}", videoId: "XXXXXXXXXX${i}", title: "Extra video ${i}", chapters: [], timed: false, createdAt: ${old + i}, pos: 0, dur: 0 })`);
+    A("renderVideos()");
+    assert(!Q("#vidSearch").hidden, "search shown");
+    eq(Q("#vidList li").dataset.id, v.id, "last opened first");
+    const fill = Q(`#vidList li[data-id="${v.id}"] .vbar i`);
+    assert(fill, "progress bar");
+    near(parseFloat(fill.style.width), 5, 0.01, "30 s of 10 min");
+    Q("#vidSearch").value = "EXTRA video 3";
+    Q("#vidSearch").dispatchEvent(new W.Event("input", { bubbles: true }));
+    eq(QA("#vidList li").length, 1);
+    assert(Q("#vidList li").textContent.includes("Extra video 3"));
+    Q("#vidSearch").value = "zzz";
+    Q("#vidSearch").dispatchEvent(new W.Event("input", { bubbles: true }));
+    eq(QA("#vidList li").length, 0);
+    assert(!Q("#vidNone").hidden, "nothing found note");
+    Q("#vidSearch").value = "";
+    Q("#vidSearch").dispatchEvent(new W.Event("input", { bubbles: true }));
+    eq(QA("#vidList li").length, A("state.videos.length"));
+    // home card
+    A('show("home")');
+    const card = await waitFor(() => Q("#resumeBox .resume.vres"), "video card");
+    assert(card.textContent.includes("Videoya devam et") && card.textContent.includes(v.title) && card.textContent.includes("0:30 / 10:00"), card.textContent);
+    assert(card.getBoundingClientRect().height >= 44);
+    card.click();
+    await waitFor(() => visible("videoplay") && A("state.doc && state.doc.id") === v.id, "opened");
+    const p = await waitFor(() => lastP() && lastP().opts.videoId === "dQw4w9WgXcQ" && !lastP().destroyed && lastP(), "player");
+    eq(p.opts.playerVars.start, 30, "at its place");
+    A("stopVideo()");
+    v.pos = 595;
+    A('show("home")');
+    eq(Q("#resumeBox .resume.vres"), null, "near the end: no card");
+    v.pos = 5;
+    A("renderResume()");
+    eq(Q("#resumeBox .resume.vres"), null, "barely started: no card");
+    A("state.videos = state.videos.filter((x) => !/^vx/.test(x.id))");
+    v.pos = 0;
+    noScriptErrors();
+  });
+  t("TR: tam ekranda o anki satırın Türkçesi; cümle başına bir istek, saklanıyor; satır değişince gidiyor; normal görünümde satırın altında", async () => {
+    setKey();
+    const p = await openOcean(), fs = fakeFs();
+    NET.calls = [];
+    try {
+      Q("#videoplay .vfsbtn").click();
+      p.fire(2);
+      tick(p, 5);
+      assert(capText().startsWith("Scientists"), capText());
+      Q("#videoplay .vc-tr").click();
+      eq(trText(), "Çeviri geliyor…");
+      Q("#videoplay .vc-tr").click(); // hide
+      Q("#videoplay .vc-tr").click(); // show again while the first call runs
+      await waitFor(() => trText() === "Bu, cümlenin Türkçe çevirisidir.", "translation shown");
+      eq(callsOf("translate").length, 1, "one call");
+      assert(callsOf("translate")[0].prompt.includes("Scientists study the deep sea with special machines."), "the sentence sent");
+      eq(A("state.doc.sentTr[1]"), "Bu, cümlenin Türkçe çevirisidir.", "kept in the video");
+      assert(Q("#videoplay .vc-tr").classList.contains("on"));
+      tick(p, 8);
+      eq(trText(), "", "next line: gone");
+      tick(p, 5);
+      Q("#videoplay .vc-tr").click();
+      eq(trText(), "Bu, cümlenin Türkçe çevirisidir.", "cached: at once");
+      eq(callsOf("translate").length, 1, "no new call");
+      A("vpExitFs()");
+    } finally { fs.restore(); }
+    tick(p, 5);
+    Q("#videoplay .vl-tr").click();
+    const line = QA("#videoplay .vline")[1];
+    const tr = line.nextElementSibling;
+    assert(tr && tr.classList.contains("vtrl"), "under the line");
+    eq(tr.textContent, "Bu, cümlenin Türkçe çevirisidir.");
+    eq(callsOf("translate").length, 1);
+    Q("#videoplay .vl-tr").click();
+    assert(!line.nextElementSibling || !line.nextElementSibling.classList.contains("vtrl"), "second tap hides it");
+    tick(p, 16);
+    Q("#videoplay .vl-tr").click();
+    await waitFor(() => { const x = QA("#videoplay .vline")[3].nextElementSibling; return x && x.textContent === "Bu, cümlenin Türkçe çevirisidir."; }, "another sentence");
+    eq(callsOf("translate").length, 2);
+    // the sentence card shares the answer (no new call)
+    A("openSentence(3)");
+    await waitFor(() => Q("#sentTrBox") && Q("#sentTrBox").textContent === "Bu, cümlenin Türkçe çevirisidir.");
+    eq(callsOf("translate").length, 2, "card uses the saved translation");
+    A("closeCard()");
+    // without a key
+    W.localStorage.removeItem("dal-api-key-test"); A("setupKeyBox()");
+    tick(p, 22);
+    Q("#videoplay .vl-tr").click();
+    await waitFor(() => Q("#toast") && Q("#toast").textContent.includes("API anahtarını"), "key note");
+    eq(callsOf("translate").length, 2);
+    setKey();
+    noScriptErrors();
+  });
+  t("temizlik: video kolaylıkları", async () => {
     frame.remove(); frame = null;
     await deleteTestDb();
     localStorage.removeItem("dal-api-key-test");

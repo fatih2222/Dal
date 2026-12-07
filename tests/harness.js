@@ -61,13 +61,13 @@ const QA = (sel) => [...W.document.querySelectorAll(sel)];
 function deleteTestDb() {
   return new Promise((res) => { const r = indexedDB.deleteDatabase("dal-test"); r.onsuccess = r.onerror = r.onblocked = () => res(); });
 }
-async function loadApp({ fresh = true } = {}) {
+async function loadApp({ fresh = true, query = "" } = {}) {
   if (frame) { frame.remove(); frame = null; await wait(50); }
   if (fresh) { await deleteTestDb(); localStorage.removeItem("dal-api-key-test"); }
   frame = document.createElement("iframe");
   frame.style.cssText = "width:390px;height:760px;border:1px solid #ccc";
   document.getElementById("stage").append(frame);
-  await new Promise((r) => { frame.onload = r; frame.src = "../index.html?test&t=" + Date.now(); });
+  await new Promise((r) => { frame.onload = r; frame.src = "../index.html?test&t=" + Date.now() + (query ? "&" + query : ""); });
   W = frame.contentWindow;
   installFakeNetwork(W);
   NET.YT = installFakeYT(W);
@@ -236,6 +236,10 @@ function installFakeYT(w) {
     p.playVideo = () => { p.log.push(["play"]); p.fire(1); };
     p.pauseVideo = () => { p.log.push(["pause"]); p.fire(2); };
     p.destroy = () => { p.log.push(["destroy"]); p.destroyed = true; };
+    p.rate = 1;
+    p.getPlaybackRate = () => p.rate;
+    p.setPlaybackRate = (r) => { p.log.push(["rate", r]); p.rate = r; };
+    p.getAvailablePlaybackRates = () => [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
     setTimeout(() => { if (!p.destroyed && opts.events && opts.events.onReady) opts.events.onReady({ target: p }); }, 20);
   };
   w.YT = YT;
