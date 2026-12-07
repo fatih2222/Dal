@@ -550,7 +550,7 @@ body.modal-open{overflow:hidden}
 /* Full screen video: the player box itself fills the screen (real Fullscreen API, or fixed as a fallback).
    Over the video: the current sentence with tappable words, a few controls that fade after 3 s, and the word card.
    Fixed colours on purpose: they sit over video, not over the theme. */
-.vcap,.vfsx{display:none}
+.vcap,.vfsx,.vsync{display:none}
 .vplayer.vfs{position:fixed;inset:0;z-index:30;margin:0;padding:0;background:#000;width:100%;height:100%}
 body.vfs-on{overflow:hidden}
 .vfs .vframe{width:100%;height:100%;aspect-ratio:auto;border-radius:0}
@@ -564,7 +564,10 @@ body.vfs-on{overflow:hidden}
 .vctl button,.vfsx{display:inline-flex;align-items:center;justify-content:center;width:3rem;height:3rem;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;transition:opacity .25s var(--ease)}
 .vctl svg,.vfsx svg{width:1.35rem;height:1.35rem}
 .vfs .vfsx{display:inline-flex;position:absolute;top:max(.5rem,env(safe-area-inset-top,0px));right:max(.5rem,env(safe-area-inset-right,0px));z-index:3}
-.vfs.idle .vctl,.vfs.idle .vfsx{opacity:0;pointer-events:none}
+.vfs .vsync{display:flex;align-items:center;position:absolute;top:max(.5rem,env(safe-area-inset-top,0px));left:max(.5rem,env(safe-area-inset-left,0px));z-index:3;padding:0 .125rem;border-radius:1.5rem;background:rgba(0,0,0,.6);color:#fff;transition:opacity .25s var(--ease)}
+.vsync button{min-width:2.75rem;height:2.75rem;padding:0 .5rem;border:0;border-radius:1.5rem;background:transparent;color:#fff;font:inherit;font-size:.875rem;font-weight:600;cursor:pointer}
+.vs-lab{font-size:.75rem;min-width:7.5em;text-align:center;white-space:nowrap}
+.vfs.idle .vctl,.vfs.idle .vfsx,.vfs.idle .vsync{opacity:0;pointer-events:none}
 .vfs .sheet{padding:.5rem max(.5rem,env(safe-area-inset-right,0px)) calc(.5rem + env(safe-area-inset-bottom,0px)) .5rem}
 .vfs .face{max-height:calc(100vh - 1.5rem);max-height:calc(100dvh - 1.5rem)}
 @media (orientation:landscape){
@@ -4301,6 +4304,8 @@ const TR_NOISE = /[\[(]\s*(?:[a-zçğıöşü]+\s+)?(?:music|applause|laughter|l
 const TR_TS = /^(?:(\d{1,2}):)?(\d{1,3}):(\d{2})/;
 // srt "00:00:08,120 -->" and vtt "00:08.120 -->"
 const TR_CUE = /^\s*(?:(\d+):)?(\d{1,2}):(\d{2})[.,](\d{1,3})\s*-->/;
+const TR_CUE_END = /-->\s*(?:(\d+):)?(\d{1,2}):(\d{2})[.,](\d{1,3})/;
+const trSec = (m) => Math.round(((+m[1] || 0) * 3600 + +m[2] * 60 + +m[3] + +("0." + m[4])) * 1000) / 1000;
 // Chapter headings in the panel: "2. bölüm: Course roadmap", "Bölüm 2: …", "Chapter 2: …"
 const TR_HEAD = /^(?:\d+\.\s*bölüm|bölüm\s+\d+|chapter\s+\d+)(?:\s*[:：.\-–—]\s*|\s*$)(.*)$/i;
 
@@ -4355,12 +4360,14 @@ function trPanelItems(lines) {
 const trEntities = (s) => s.replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, "&");
 function trCueItems(lines) {
   const items = [], recent = [];
-  let t = null, skip = false;
+  let t = null, e = null, skip = false;
   lines.forEach((line0, i) => {
     const line = line0.trim();
     const m = TR_CUE.exec(line);
     if (m) {
-      t = Math.round(((+m[1] || 0) * 3600 + +m[2] * 60 + +m[3] + +("0." + m[4])) * 1000) / 1000;
+      t = trSec(m);
+      const em = TR_CUE_END.exec(line);
+      e = em ? trSec(em) : null;
       skip = false;
       return;
     }
@@ -4378,7 +4385,7 @@ function trCueItems(lines) {
     if (recent.includes(text)) return;
     recent.push(text);
     if (recent.length > 2) recent.shift();
-    items.push({ t, text });
+    items.push(e > t ? { t, e, text } : { t, text });
   });
   return { items, timed: items.length > 0 };
 }
@@ -4404,7 +4411,22 @@ function trChunks(parts) {
   if (a && wc(b.text) < 4 && wc(a.text) + wc(b.text) <= 30) { a.text += " " + b.text; out.pop(); }
   return out;
 }
-function trSentences(segs) {
+// When a sentence begins inside a caption line, its time is estimated from how far into the line it starts:
+// line start + (characters before it / line length) x line duration. The duration is the time to the next line
+// (or the cue's own end in .srt/.vtt), but at most "6 characters a second", so a pause after a line does not
+// stretch it; the last line uses 15 characters a second. Rounded to 0.1 s, never earlier than the sentence before.
+function trTimeAt(segs, starts, i, o, after) {
+  const g = segs[i], len = g.text.length;
+  if (g.t == null) return null;
+  if (o <= starts[i]) return g.t;
+  let nt = after != null && after > g.t ? after : null;
+  for (let k = i + 1; k < segs.length; k++) if (segs[k].t > g.t) { nt = segs[k].t; break; }
+  let d = nt != null ? Math.min(nt - g.t, Math.max(1.5, len / 6)) : Math.max(1, len / 15);
+  if (g.e > g.t) d = nt != null ? Math.min(nt - g.t, g.e - g.t) : g.e - g.t;
+  const frac = Math.min(1, (o - starts[i]) / (len + 1));
+  return Math.round((g.t + frac * d) * 10) / 10;
+}
+function trSentences(segs, after) {
   let text = "";
   const starts = [];
   segs.forEach((s) => { if (text) text += " "; starts.push(text.length); text += s.text; });
@@ -4414,8 +4436,22 @@ function trSentences(segs) {
     return lo;
   };
   const words = wc(text), ends = (text.match(/[.!?…]["”’)]?(?=\s|$)/g) || []).length;
-  if (words > 40 && words / Math.max(ends, 1) > 40) return trChunks(segs);
   const out = [];
+  // Every piece is a stretch of the joined text: its place there (o) ties it to the caption lines.
+  const place = () => {
+    let cur = 0, prev = -Infinity;
+    out.forEach((x) => {
+      let o = text.indexOf(x.text, cur);
+      if (o < 0) o = cur;
+      x.o = o;
+      cur = o + x.text.length;
+      const t = trTimeAt(segs, starts, segAt(o), o, after);
+      x.t = t == null ? null : Math.max(prev, t);
+      if (t != null) prev = x.t;
+    });
+    return out;
+  };
+  if (words > 40 && words / Math.max(ends, 1) > 40) { out.push(...trChunks(segs)); return place(); }
   let from = 0;
   splitSentences(text).forEach((s) => {
     const pos = text.indexOf(s, from);
@@ -4432,7 +4468,7 @@ function trSentences(segs) {
       out.push(...trChunks(parts));
     } else out.push({ t: segs[a].t, text: s.trim() });
   });
-  return out;
+  return place();
 }
 function parseTranscript(raw) {
   const lines = String(raw || "").replace(/^﻿/, "").replace(/\r\n?/g, "\n").split("\n");
@@ -4449,11 +4485,24 @@ function parseTranscript(raw) {
     // the chapter starts at its first line, even when that line was only [music]
     if (cur.start == null) cur.start = it.t;
     const text = trTidy(it.text);
-    if (text) cur.segs.push({ t: it.t, text });
+    if (!text) return;
+    // lines of one cue (same time) are one caption line
+    const last = cur.segs[cur.segs.length - 1];
+    if (last && r.timed && last.t === it.t) { last.text += " " + text; if (it.e > last.t) last.e = Math.max(last.e || 0, it.e); return; }
+    const g = { t: it.t, text };
+    if (it.e > it.t) g.e = it.e;
+    cur.segs.push(g);
   });
   chapters.push(cur);
+  const full = chapters.filter((c) => c.segs.length);
   return {
-    chapters: chapters.filter((c) => c.segs.length).map((c) => ({ title: c.title, start: c.start, sentences: trSentences(c.segs) })),
+    // segments: the caption lines as timed in the transcript (full screen shows these, like YouTube does);
+    // sentences: { t, text, o }, o = where the sentence starts in the segments joined with single spaces.
+    chapters: full.map((c, ci) => ({
+      title: c.title, start: c.start,
+      sentences: trSentences(c.segs, ci + 1 < full.length ? full[ci + 1].segs[0].t : null),
+      segments: c.segs,
+    })),
     timed: r.timed,
   };
 }
@@ -4466,6 +4515,42 @@ function parseTranscript(raw) {
    ========================================================= */
 state.videos = [];
 function vById(id) { return state.videos.find((v) => v.id === id); }
+// 2 = caption lines kept (segments), sentence times estimated inside a line, raw transcript stored.
+const PARSE_V = 2;
+// A saved video whose transcript was read by an older parseTranscript is read again from its stored raw text,
+// but its sentences are only replaced when they stay word for word the same (taps and looked-up words point at
+// word numbers in them) or nothing was tapped yet. Videos saved before PARSE_V 2 have no raw text: see vSpread.
+function vReparse(v) {
+  if (typeof v.raw !== "string" || (v.parseV || 0) >= PARSE_V) return;
+  const p = parseTranscript(v.raw);
+  const key = (chs) => chs.map((c) => c.title + "\u0001" + c.sentences.map((x) => x.text).join("\u0002")).join("\u0003");
+  const used = (v.units && v.units.length) || (v.taps && v.taps.length);
+  if (p.chapters.length && (!used || key(p.chapters) === key(v.chapters))) { v.chapters = p.chapters; v.timed = p.timed; }
+  v.parseV = PARSE_V;
+  saveDoc(v);
+}
+// Videos saved before PARSE_V 2: sentences that began in the same caption line all got that line's time, so only
+// the last of them was ever shown. Spread them at a speaking pace (15 characters a second), evenly before the next time.
+function vSpread(T, texts) {
+  const out = T.slice();
+  for (let i = 0; i < T.length; ) {
+    let j = i;
+    while (j + 1 < T.length && T[i] != null && T[j + 1] === T[i]) j++;
+    if (j > i) {
+      let nx = null;
+      for (let k = j + 1; k < T.length; k++) if (T[k] != null && T[k] > T[i]) { nx = T[k]; break; }
+      let c = 0;
+      for (let k = i + 1; k <= j; k++) {
+        c += texts[k - 1].length + 1;
+        let t = T[i] + c / 15;
+        if (nx != null) t = Math.min(t, T[i] + ((nx - T[i]) * (k - i)) / (j - i + 1));
+        out[k] = Math.max(out[k - 1], Math.round(t * 10) / 10);
+      }
+    }
+    i = j + 1;
+  }
+  return out;
+}
 // The 11-character video id from any YouTube link (watch?v=, youtu.be/, shorts/, embed/, live/, m.youtube…), or null.
 function ytId(raw) {
   const s = String(raw || "").trim();
@@ -4558,7 +4643,7 @@ async function addVideo() {
     btn.disabled = false;
   }
   const v = {
-    kind: "video", id: "v" + Date.now().toString(36), videoId: id, title, chapters: p.chapters, timed: p.timed,
+    kind: "video", id: "v" + Date.now().toString(36), videoId: id, title, chapters: p.chapters, timed: p.timed, raw: $("#vTr").value, parseV: PARSE_V,
     createdAt: Date.now(), pos: 0, dur: 0, target: round(targetScore()),
     units: [], taps: [], phrasal: [], terms: [], sentHelps: [], translations: {}, simplified: {}, sentTr: {}, structure: {},
   };
@@ -4589,6 +4674,7 @@ function openVideo(id, at) {
   const v = vById(id);
   if (!v) return showVideos();
   stopVideo();
+  vReparse(v);
   ["units", "taps", "phrasal", "terms", "sentHelps"].forEach((k) => { if (!Array.isArray(v[k])) v[k] = []; });
   ["translations", "simplified", "sentTr", "structure"].forEach((k) => { if (!v[k] || typeof v[k] !== "object") v[k] = {}; });
   if (typeof v.target !== "number") v.target = round(targetScore());
@@ -4596,7 +4682,11 @@ function openVideo(id, at) {
   state.doc = v;
   state.curVideo = id;
   v.openedAt = Date.now();
-  state.tokens = []; state.sentEls = []; state.sentences = []; state.sentTok = []; state.vTimes = [];
+  state.tokens = []; state.sentEls = []; state.sentences = []; state.sentTok = []; state.vTimes = []; state.vCaps = [];
+  // Saved before PARSE_V 2: spread the shared times (see vSpread).
+  const all = v.chapters.flatMap((c) => c.sentences);
+  const oldT = v.timed && !v.parseV ? vSpread(all.map((x) => (x.t == null ? null : x.t)), all.map((x) => x.text)) : null;
+  let g = 0;
   const box = $("#videoplay");
   box.innerHTML = "";
   const pl = el("div", "vplayer"), fr = el("div", "vframe"), slot = el("div");
@@ -4625,12 +4715,22 @@ function openVideo(id, at) {
     const line = el("div", "vcapline text");
     line.setAttribute("aria-live", "polite");
     cap.append(ctl, line);
+    // Caption timing for this video: −0,5 / +0,5 s (+ = the captions come later).
+    const sync = el("div", "vsync");
+    [["vs-minus", "−0,5", "Altyazı 0,5 saniye erken gelsin", -0.5], ["vs-lab"], ["vs-plus", "+0,5", "Altyazı 0,5 saniye geç gelsin", 0.5]].forEach(([k, txt, label, d]) => {
+      if (k === "vs-lab") { sync.append(el("span", k)); return; }
+      const b = el("button", k, txt);
+      b.type = "button";
+      b.setAttribute("aria-label", label);
+      b.onclick = (e) => { e.stopPropagation(); vpShift(d); vpCtlWake(); };
+      sync.append(b);
+    });
     const x = el("button", "vfsx");
     x.type = "button";
     x.setAttribute("aria-label", "Tam ekrandan çık");
     x.innerHTML = FS_ICON.close;
     x.onclick = (e) => { e.stopPropagation(); vpExitFs(); };
-    pl.append(cap, x);
+    pl.append(cap, sync, x);
     pl.addEventListener("pointerdown", () => { if (state.vp && state.vp.fs) vpCtlWake(); });
   }
   box.append(pl, head);
@@ -4644,21 +4744,26 @@ function openVideo(id, at) {
       heads.push(h);
       text.append(h);
     }
+    const first = state.sentences.length;
     c.sentences.forEach((x) => {
       const line = el("p", "vline");
       const sIdx = state.sentences.length;
-      if (v.timed && x.t != null) {
-        const tb = el("button", "vt", fmtTime(x.t));
+      const xt = oldT ? oldT[g] : x.t;
+      g++;
+      if (v.timed && xt != null) {
+        const tb = el("button", "vt", fmtTime(xt));
         tb.type = "button";
         tb.dataset.s = sIdx;
-        tb.setAttribute("aria-label", `${fmtTime(x.t)} anından oynat`);
+        tb.setAttribute("aria-label", `${fmtTime(xt)} anından oynat`);
         line.append(tb);
       }
       line.append(sentenceEl(x.text));
-      state.vTimes.push(v.timed && x.t != null ? x.t : null);
+      state.vTimes.push(v.timed && xt != null ? xt : null);
       text.append(line);
     });
+    if (v.timed) vCapsFor(c, first);
   });
+  vCapEnds();
   if (v.chapters.length > 1) {
     const wrap = el("div", "chaps");
     const det = el("details", "chap");
@@ -4728,7 +4833,7 @@ function vpNote(msg) {
   fr.append(el("div", "vpmsg", msg));
 }
 function startPlayer(v) {
-  const vp = state.vp = { v, player: null, ready: false, timer: 0, userAt: 0, cur: -1, savedAt: Date.now(), time: v.pos || 0 };
+  const vp = state.vp = { v, player: null, ready: false, timer: 0, userAt: 0, cur: -1, cap: -1, capOn: false, savedAt: Date.now(), time: v.pos || 0 };
   if (!navigator.onLine) { vpNote(YT_OFFLINE); return; }
   loadYT().then((YT) => {
     if (state.vp !== vp) return;
@@ -4750,12 +4855,12 @@ function startPlayer(v) {
     });
   }).catch(() => { if (state.vp === vp) vpNote(navigator.onLine ? YT_FAIL : YT_OFFLINE); });
 }
-// 1 = playing: follow the video about 4 times a second. Anything else: stop following, remember the place.
+// 1 = playing: follow the video about 7 times a second. Anything else: stop following, remember the place.
 function vpState(vp, st) {
   if (state.vp !== vp) return;
   vpCtlSync(vp, st);
   if (st === 1) {
-    if (!vp.timer) vp.timer = setInterval(() => vpTick(vp), 250);
+    if (!vp.timer) vp.timer = setInterval(() => vpTick(vp), 150);
     vpTick(vp);
   } else {
     clearInterval(vp.timer);
@@ -4792,15 +4897,70 @@ function sentAt(t) {
   }
   return best;
 }
+/* Caption lines for full screen, one per transcript segment: { t, end, parts: [{ s, a, b }] } = characters a..b of
+   sentence s (a line can end one sentence and begin the next). A line of fewer than 3 words is shown together with
+   the next one. Videos saved without segments get one caption per sentence. */
+function vCapsFor(c, first) {
+  const S = c.sentences, T = state.vTimes;
+  const segs = Array.isArray(c.segments) && c.segments.length && S.every((x) => typeof x.o === "number") ? c.segments : null;
+  if (!segs) {
+    S.forEach((x, k) => { if (T[first + k] != null) state.vCaps.push({ t: T[first + k], n: x.text.length, parts: [{ s: first + k, a: 0, b: x.text.length }] }); });
+    return;
+  }
+  const starts = [];
+  let pos = 0;
+  segs.forEach((sg) => { starts.push(pos); pos += sg.text.length + 1; });
+  let k = 0;
+  for (let j = 0; j < segs.length; j++) {
+    const t = segs[j].t;
+    if (t == null) continue;
+    const A = starts[j];
+    let e = segs[j].e;
+    if (wc(segs[j].text) < 3 && j + 1 < segs.length && segs[j + 1].t != null && segs[j + 1].t - t < 3) { j++; e = segs[j].e; }
+    const B = starts[j] + segs[j].text.length;
+    while (k < S.length && S[k].o + S[k].text.length <= A) k++;
+    const parts = [];
+    for (let q = k; q < S.length && S[q].o < B; q++) {
+      const a = Math.max(0, A - S[q].o), b = Math.min(S[q].text.length, B - S[q].o);
+      if (b > a) parts.push({ s: first + q, a, b });
+    }
+    if (parts.length) state.vCaps.push(e != null ? { t, e, n: B - A, parts } : { t, n: B - A, parts });
+  }
+}
+// A caption stays until the next one starts, but not through a long pause: at most its cue end (+0.5 s) or
+// 6 s / 5 characters a second.
+function vCapEnds() {
+  const C = state.vCaps;
+  C.forEach((c, i) => {
+    let end = c.t + Math.max(6, c.n / 5);
+    if (c.e > c.t) end = Math.min(end, c.e + 0.5);
+    if (C[i + 1]) end = Math.min(end, C[i + 1].t);
+    c.end = end;
+  });
+}
+function capAt(t) {
+  const C = state.vCaps || [];
+  let lo = 0, hi = C.length - 1, best = -1;
+  while (lo <= hi) { const mid = (lo + hi) >> 1; if (C[mid].t <= t) { best = mid; lo = mid + 1; } else hi = mid - 1; }
+  return best;
+}
+// The reader's caption offset for this video in seconds (+ = captions later), and a small look-ahead so a line
+// shows as its first word is heard rather than after it (the player is asked ~7 times a second).
+const V_LOOK = 0.2;
+const vOff = (v) => (v && typeof v.syncOffset === "number" && isFinite(v.syncOffset) ? v.syncOffset : 0);
+const vOffText = (o) => "Altyazı " + (o > 0 ? "+" : o < 0 ? "−" : "") + Math.abs(o).toFixed(1).replace(".", ",") + " sn";
 function vpHighlight(t, force) {
   const vp = state.vp;
   if (!vp || !vp.v.timed) return;
-  const i = sentAt(t);
+  // video time -> transcript time
+  const now = t - vOff(vp.v) + V_LOOK;
+  const ci = capAt(now), on = ci >= 0 && now < state.vCaps[ci].end;
+  if (ci !== vp.cap || on !== vp.capOn || force) { vp.cap = ci; vp.capOn = on; if (vp.fs) vpCapRender(); }
+  const i = sentAt(now);
   if (i === vp.cur && !force) return;
   const old = vp.cur >= 0 && state.sentEls[vp.cur];
   if (old) old.parentNode.classList.remove("now");
   vp.cur = i;
-  if (vp.fs) vpCapRender();
   if (i < 0) return;
   const line = state.sentEls[i].parentNode;
   line.classList.add("now");
@@ -4817,14 +4977,31 @@ function vpScrollTo(node, force) {
   if (!force && r.top >= top + 4 && r.bottom <= bottom - 8) return;
   window.scrollTo({ top: Math.max(0, window.scrollY + r.top - top - 12), behavior: force ? "auto" : "smooth" });
 }
+// t is a transcript time; the video is moved to t + the caption offset.
 function vpSeek(t) {
   const vp = state.vp;
   if (!vp) return;
+  const vt = Math.max(0, Math.round((t + vOff(vp.v)) * 1000) / 1000);
   vp.userAt = 0;
-  vp.time = t;
-  vpHighlight(t, true);
+  vp.time = vt;
+  vpHighlight(vt, true);
   if (!vp.ready) { if (!navigator.onLine) toast("İnternet yok: video oynatılamıyor."); return; }
-  try { vp.player.seekTo(t, true); vp.player.playVideo(); } catch (e) {}
+  try { vp.player.seekTo(vt, true); vp.player.playVideo(); } catch (e) {}
+}
+function vpShift(d) {
+  const vp = state.vp;
+  if (!vp) return;
+  const v = vp.v;
+  v.syncOffset = Math.round(Math.max(-10, Math.min(10, vOff(v) + d)) * 10) / 10;
+  vpSyncLabel();
+  saveDoc(v);
+  let t = vp.time;
+  try { if (vp.ready) { const x = vp.player.getCurrentTime(); if (typeof x === "number" && isFinite(x)) t = x; } } catch (e) {}
+  vpHighlight(t || 0, true);
+}
+function vpSyncLabel() {
+  const vp = state.vp, lab = document.querySelector("#videoplay .vs-lab");
+  if (vp && lab) lab.textContent = vOffText(vOff(vp.v));
 }
 function vpPause() {
   const vp = state.vp;
@@ -4866,7 +5043,8 @@ function vpEnterFs() {
   ["#sheet", "#pickbar", "#toast"].forEach((sel) => { const n = $(sel); if (n) { vp.fs.moved.push([n, n.parentNode, n.nextSibling]); box.append(n); } });
   box.classList.add("vfs");
   document.body.classList.add("vfs-on");
-  vpCapRender();
+  vpSyncLabel();
+  vpHighlight(vp.time || 0, true);
   let st = -1;
   try { if (vp.ready) st = vp.player.getPlayerState(); } catch (e) {}
   vpCtlSync(vp, st);
@@ -4909,15 +5087,29 @@ function vpExitFs(vp = state.vp) {
     try { const o = screen.orientation; if (o && o.lock) { const r = o.lock("landscape"); if (r && r.catch) r.catch(() => {}); } } catch (e) {}
   } else if (vp.fs.real) vpExitFs(vp);
 }));
-// The caption: a copy of the playing sentence; its words carry the same token numbers, so taps work as in the transcript.
+// The caption: copies of the playing line's words from the transcript; they carry the same token numbers, so a tap
+// works as in the transcript (the card gets the word's whole sentence, even when the line shows only part of it).
+function vCapPart(p) {
+  const src = state.sentEls[p.s], out = el("span", "s");
+  if (!src) return out;
+  let pos = 0;
+  src.childNodes.forEach((nd) => {
+    const s = nd.textContent, lo = pos, hi = pos + s.length;
+    pos = hi;
+    if (nd.nodeType === 1) { if (lo >= p.a && lo < p.b) out.append(nd.cloneNode(true)); return; }
+    const x = s.slice(Math.max(p.a, lo) - lo, Math.min(p.b, hi) - lo);
+    if (x && hi > p.a && lo < p.b) out.append(x);
+  });
+  return out;
+}
 function vpCapRender() {
   const vp = state.vp;
   if (!vp || !vp.fs) return;
   const line = vp.fs.box.querySelector(".vcapline");
   if (!line) return;
   line.textContent = "";
-  const s = state.sentEls[vp.cur];
-  if (vp.cur >= 0 && s) line.append(s.cloneNode(true));
+  const c = vp.capOn && (state.vCaps || [])[vp.cap];
+  if (c) c.parts.forEach((p, n) => { if (n) line.append(" "); line.append(vCapPart(p)); });
   line.scrollTop = 0;
   // A long sentence scrolls inside its box: keep the tapped word in view.
   const h = line.querySelector(".w.here");
@@ -4945,12 +5137,12 @@ function vpToggle() {
   try { st = vp.player.getPlayerState(); } catch (e) {}
   try { if (st === 1 || st === 3) vp.player.pauseVideo(); else vp.player.playVideo(); } catch (e) {}
 }
-// ◀ ▶: the previous or next sentence that has a time.
+// ◀ ▶: the previous or next caption line (at the first, ◀ starts it again).
 function vpStep(d) {
-  const vp = state.vp, T = state.vTimes || [];
-  if (!vp) return;
-  for (let j = vp.cur + d; j >= 0 && j < T.length; j += d) if (T[j] != null) { vpSeek(T[j]); return; }
-  if (d < 0 && vp.cur >= 0 && T[vp.cur] != null) vpSeek(T[vp.cur]);
+  const vp = state.vp, C = state.vCaps || [];
+  if (!vp || !C.length) return;
+  const j = Math.max(0, vp.cap + d);
+  if (j < C.length) vpSeek(C[j].t);
 }
 // After a word card (or a phrase pick) closes in full screen, the video goes on if it was playing before the tap.
 function vpMaybeResume() {
@@ -4979,8 +5171,10 @@ function vClipOf(d, sentence) {
   if (state.doc !== d || !d.timed) return out;
   const T = state.vTimes || [], i = state.sentences.indexOf(sentence);
   if (i < 0 || T[i] == null) return out;
-  out.t = T[i];
-  for (let k = i + 1; k < T.length; k++) if (T[k] != null && T[k] > T[i]) { out.end = T[k]; break; }
+  // video times: the transcript time plus this video's caption offset
+  const vt = (x) => Math.max(0, Math.round((x + vOff(d)) * 10) / 10);
+  out.t = vt(T[i]);
+  for (let k = i + 1; k < T.length; k++) if (T[k] != null && T[k] > T[i]) { out.end = vt(T[k]); break; }
   return out;
 }
 // "▶ O anı dinle": a small player that plays the word's sentence (3–12 s) and stops. Made only when tapped.

@@ -572,9 +572,10 @@ suite("Video altyazı ayrıştırma", (t) => {
     eq(r.timed, true);
     eq(r.chapters.length, 2, "chapters");
     eq(r.chapters[0].title, ""); eq(r.chapters[0].start, 0);
-    eq(show(r.chapters[0].sentences), "0|Hello and welcome. / 0|Today we start Python courses. / 8|First I will show you the tools.");
+    // a sentence that begins inside a line gets a time inside that line (see "ara zaman" below)
+    eq(show(r.chapters[0].sentences), "0|Hello and welcome. / 3.1|Today we start Python courses. / 10.6|First I will show you the tools.");
     eq(r.chapters[1].title, "Course roadmap"); eq(r.chapters[1].start, 65, "starts at its first line, even [music]");
-    eq(show(r.chapters[1].sentences), "70|We have ten projects. / 70|I led programming teams for years. / 430|10 people asked me why. / 3723|That is the end.");
+    eq(show(r.chapters[1].sentences), "70|We have ten projects. / 73.5|I led programming teams for years. / 430|10 people asked me why. / 3723|That is the end.");
   });
   t("İngilizce panel: zaman ayrı satırda, etiket ayrı satırda, boşluklu biçim", () => {
     const r = P(`0:00
@@ -589,7 +590,7 @@ Chapter 2: Setup
     eq(r.timed, true);
     eq(show(r.chapters[0].sentences), "0|Welcome back to the channel. / 5|1 more thing before we start.");
     eq(r.chapters[1].title, "Setup"); eq(r.chapters[1].start, 61);
-    eq(show(r.chapters[1].sentences), "61|some tools are free. / 61|Others cost money. / 80|Install them now.");
+    eq(show(r.chapters[1].sentences), "61|some tools are free. / 64.4|Others cost money. / 80|Install them now.");
   });
   t("srt: zamanlar, etiketler, [Applause] siliniyor", () => {
     const r = P(`1
@@ -663,6 +664,40 @@ look at rivers.`);
     ss.slice(0, -1).forEach((s) => { const n = A("wc")(s.text); assert(n >= 12 && n <= 25, n + " words"); });
     eq(ss.map((s) => s.text).join(" ").split(" ").length, 50, "no word lost");
     eq(ss[1].text.split(" ")[0], "word4a", "cut at a segment boundary");
+  });
+  t("ara zaman: satırın ortasında başlayan cümle iki satır arasında bir zaman alıyor; satırlar korunuyor", () => {
+    // line 0:10, 38 characters over 4 s (to the next line at 0:14); "Second" starts at character 22
+    const r = P("0:10First sentence ends. Second one starts\n0:14and goes on here. Third.\n0:20Last line of the talk.");
+    const ss = r.chapters[0].sentences;
+    eq(ss.map((s) => s.text).join("|"), "First sentence ends.|Second one starts and goes on here.|Third.|Last line of the talk.");
+    eq(ss[0].t, 10);
+    eq(ss[1].t, 12.2, "10 s + 21/39 of the line x 4 s (2.2 s after the line starts, not at 10 s)");
+    assert(ss[1].t > 10 && ss[1].t < 14, "between the lines: " + ss[1].t);
+    assert(ss[2].t > 14 && ss[2].t < 20, "Third. inside the second line: " + ss[2].t);
+    eq(ss[3].t, 20, "a sentence at a line start keeps the line's time");
+    // the joined text: sentences point into it with o, lines are kept as segments
+    eq(r.chapters[0].segments.map((g) => g.t + ":" + g.text).join(" # "), "10:First sentence ends. Second one starts # 14:and goes on here. Third. # 20:Last line of the talk.");
+    const joined = r.chapters[0].segments.map((g) => g.text).join(" ");
+    ss.forEach((s) => eq(joined.slice(s.o, s.o + s.text.length), s.text, "offset of " + s.text));
+    for (let i = 1; i < ss.length; i++) assert(ss[i].t >= ss[i - 1].t, "times never go back");
+    // a long pause after a line does not stretch it: 6 characters a second at most
+    const p2 = P("0:00Hi there. Welcome to the show\n1:00Next part.").chapters[0].sentences;
+    assert(p2[1].t < 3, "Welcome right after Hi there, not half a minute later: " + p2[1].t);
+    // the last line: 15 characters a second; srt cue ends are used
+    const p3 = P("0:30One. Two three four five six seven.").chapters[0].sentences;
+    eq(p3[1].t, 30.3, "30 + 5/39 x (38 characters / 15 a second)");
+    const p4 = P("1\n00:00:10,000 --> 00:00:12,000\nShort one. Then another\n\n2\n00:00:30,000 --> 00:00:32,000\nlater words.").chapters[0];
+    eq(p4.segments[0].e, 12, "cue end kept");
+    assert(p4.sentences[1].t > 10 && p4.sentences[1].t < 12, "inside the cue: " + p4.sentences[1].t);
+    // two lines of one srt cue (same time) are one segment
+    eq(P("1\n00:00:01,000 --> 00:00:03,000\nOne line\nand two.\n").chapters[0].segments.length, 1);
+  });
+  t("eski kayıtlar: aynı zamanı paylaşan cümleler konuşma hızıyla yayılıyor (vSpread)", () => {
+    const S = A("vSpread");
+    eq(S([0, 0, 0, 8], ["Hello and welcome.", "Today.", "Next"]).join(","), "0,1.3,1.7,8");
+    eq(S([0, 0, 2], ["A long sentence with very many words in it here.", "B"]).join(","), "0,1,2", "evenly before the next time");
+    eq(S([5, 5], ["abcdefghijklmn", "x"]).join(","), "5,6", "last: 15 characters a second");
+    eq(S([null, 3, 4]).join(","), ",3,4");
   });
   t("boş girdi çökmüyor", () => {
     eq(P("").chapters.length, 0);

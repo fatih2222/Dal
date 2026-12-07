@@ -810,6 +810,155 @@ suite("Akış: video", (t) => {
     } finally { fs.restore(); }
     noScriptErrors();
   });
+  // YouTube panel lines that break mid-sentence: "Many" (end of line 1) starts the second sentence.
+  const SEG_TR = "0:00 Rivers carry water to the sea. Many\n0:04 people live near them because\n0:07 the land is rich. Farmers grow\n0:10 food there.";
+  const tick = (p, t) => { p.time = t; A("vpTick(state.vp)"); };
+  const capText = () => Q("#videoplay .vcapline").textContent;
+  t("tam ekran altyazı: YouTube'un satırı gösteriliyor, satır sınırında değişiyor; ◀ ▶ satır atlıyor", async () => {
+    A("showVideos()");
+    Q("#vUrl").value = "https://youtu.be/AAAAAAAAAAA"; Q("#vTitle").value = "Rivers"; Q("#vTr").value = SEG_TR;
+    click("#vGo");
+    await waitFor(() => visible("videoplay") && A("state.doc && state.doc.title") === "Rivers", "video opened");
+    const v = A("state.doc");
+    eq(v.parseV, A("PARSE_V")); eq(v.raw, SEG_TR, "raw transcript kept");
+    eq(v.chapters[0].segments.length, 4, "segments kept");
+    eq(A("state.vTimes").join(","), "0,3.4,8.7", "sentence times inside the lines (were 0,0,7)");
+    eq(QA("#videoplay .vline .vt").map((b) => b.textContent).join(","), "0:00,0:03,0:08");
+    const p = await waitFor(() => A("state.vp && state.vp.ready") && lastPlayer(), "player ready");
+    const fs = fakeFs();
+    try {
+      Q("#videoplay .vfsbtn").click();
+      p.fire(1);
+      tick(p, 1);
+      eq(capText(), "Rivers carry water to the sea. Many", "the first line, as on YouTube");
+      eq(QA("#videoplay .vline").indexOf(Q("#videoplay .vline.now")), 0, "transcript: first sentence");
+      tick(p, 4.5);
+      eq(capText(), "people live near them because");
+      eq(QA("#videoplay .vline").indexOf(Q("#videoplay .vline.now")), 1, "transcript: second sentence");
+      tick(p, 6.7);
+      eq(capText(), "people live near them because", "still the second line just before 0:07");
+      tick(p, 6.85);
+      eq(capText(), "the land is rich. Farmers grow", "switches at the line start (0.2 s look-ahead)");
+      eq(QA("#videoplay .vcapline .w").length, 6, "tappable words");
+      tick(p, 30);
+      eq(capText(), "", "no caption long after the last line");
+      tick(p, 8);
+      p.log = [];
+      Q("#videoplay .vc-next").click();
+      assert(p.log.some(([k, x]) => k === "seek" && x === 10), "▶ goes to the next line (0:10): " + JSON.stringify(p.log));
+      eq(capText(), "food there.");
+      p.log = [];
+      Q("#videoplay .vc-prev").click();
+      assert(p.log.some(([k, x]) => k === "seek" && x === 7), "◀ the line before (0:07): " + JSON.stringify(p.log));
+      eq(capText(), "the land is rich. Farmers grow");
+    } finally { fs.restore(); }
+    noScriptErrors();
+  });
+  t("tam ekran: iki cümleye yayılan satırda her kelime kendi cümlesini ve zamanını alıyor", async () => {
+    setKey();
+    const p = lastPlayer();
+    const fs = fakeFs();
+    try {
+      if (!A("vpFsOn()")) Q("#videoplay .vfsbtn").click();
+      tick(p, 7.5);
+      eq(capText(), "the land is rich. Farmers grow");
+      NET.calls = [];
+      QA("#videoplay .vcapline .w").find((x) => x.textContent === "land").click();
+      await waitFor(() => Q("#sheet").classList.contains("open") && Q("#front h3") && !Q("#front .wait"), "card filled");
+      assert(callsOf("lookup")[0].prompt.includes("Many people live near them because the land is rich."), "the whole sentence is the context");
+      let nw = A("state.nb.words")["land"];
+      eq(nw.sentence, "Many people live near them because the land is rich.");
+      eq(JSON.stringify(nw.video), JSON.stringify({ doc: A("state.doc.id"), vid: "AAAAAAAAAAA", t: 3.4, end: 8.7 }), "its sentence's time");
+      A("closeCard()");
+      await wait(20);
+      QA("#videoplay .vcapline .w").find((x) => x.textContent === "Farmers").click();
+      const farm = () => Object.entries(A("state.nb.words")).find(([k]) => k.startsWith("farmer"));
+      await waitFor(() => Q("#sheet").classList.contains("open") && farm(), "second card");
+      nw = farm()[1];
+      eq(nw.sentence, "Farmers grow food there.");
+      eq(nw.video.t, 8.7, "the other sentence's time");
+      A("closeCard()");
+    } finally { fs.restore(); }
+    noScriptErrors();
+  });
+  t("altyazı zamanı: −0,5 / +0,5 düğmeleri altyazıyı kaydırıyor, video için saklanıyor", async () => {
+    const p = lastPlayer();
+    const fs = fakeFs();
+    try {
+      if (!A("vpFsOn()")) Q("#videoplay .vfsbtn").click();
+      const plus = Q("#videoplay .vs-plus"), minus = Q("#videoplay .vs-minus");
+      [plus, minus].forEach((b) => { const r = b.getBoundingClientRect(); assert(r.width >= 44 && r.height >= 44, "44 px: " + r.width + "x" + r.height); });
+      eq(Q("#videoplay .vs-lab").textContent, "Altyazı 0,0 sn");
+      tick(p, 7.5);
+      eq(capText(), "the land is rich. Farmers grow");
+      plus.click(); plus.click();
+      eq(Q("#videoplay .vs-lab").textContent, "Altyazı +1,0 sn");
+      eq(A("state.doc.syncOffset"), 1);
+      eq(capText(), "people live near them because", "captions 1 s later: at 7.5 s still the 0:04 line");
+      minus.click();
+      eq(Q("#videoplay .vs-lab").textContent, "Altyazı +0,5 sn");
+      eq(capText(), "the land is rich. Farmers grow", "+0.5 s: 7.5 - 0.5 + 0.2 > 7");
+      plus.click();
+      p.log = [];
+      Q("#videoplay .vc-next").click();
+      assert(p.log.some(([k, x]) => k === "seek" && x === 8), "▶ to the 0:07 line plays the video at 0:08 with +1 s: " + JSON.stringify(p.log));
+      eq(capText(), "the land is rich. Farmers grow");
+      A("vpExitFs()");
+    } finally { fs.restore(); }
+    const id = A("state.doc.id");
+    A("flushSaves()"); await wait(1200);
+    await loadApp({ fresh: false });
+    const v = A("state.videos").find((x) => x.id === id);
+    eq(v.syncOffset, 1, "saved");
+    A(`openVideo(${JSON.stringify(id)})`);
+    await waitFor(() => visible("videoplay"));
+    const p2 = await waitFor(() => A("state.vp && state.vp.ready") && lastPlayer(), "player ready");
+    const fs2 = fakeFs();
+    try {
+      Q("#videoplay .vfsbtn").click();
+      eq(Q("#videoplay .vs-lab").textContent, "Altyazı +1,0 sn", "offset after reopening");
+      tick(p2, 7.5);
+      eq(capText(), "people live near them because", "still applied");
+      A("vpExitFs()");
+    } finally { fs2.restore(); }
+    noScriptErrors();
+  });
+  t("eski video kayıtları: zamanlar yayılıyor, altyazı tüm cümle; ham metni olan eski sürüm yeniden okunuyor", async () => {
+    // saved before PARSE_V 2: no raw, no segments, two sentences sharing the line's time
+    const old = { kind: "video", id: "vold1", videoId: "BBBBBBBBBBB", title: "Old", timed: true, createdAt: 1, pos: 0, dur: 0,
+      chapters: [{ title: "", start: 0, sentences: [{ t: 0, text: "Hello and welcome." }, { t: 0, text: "Today we start Python courses." }, { t: 8, text: "First I will show you the tools." }] }] };
+    A("state.videos").push(old);
+    A('openVideo("vold1")');
+    await waitFor(() => visible("videoplay") && A("state.doc.id") === "vold1");
+    eq(A("state.vTimes").join(","), "0,1.3,8", "the second sentence is no longer hidden behind the first");
+    const p = await waitFor(() => A("state.vp && state.vp.ready") && lastPlayer(), "player ready");
+    const fs = fakeFs();
+    try {
+      Q("#videoplay .vfsbtn").click();
+      eq(Q("#videoplay .vs-lab").textContent, "Altyazı 0,0 sn");
+      tick(p, 0.5);
+      eq(capText(), "Hello and welcome.", "whole sentence as caption");
+      tick(p, 2);
+      eq(capText(), "Today we start Python courses.");
+      A("vpExitFs()");
+    } finally { fs.restore(); }
+    eq(A("state.videos").find((x) => x.id === "vold1").parseV, undefined, "nothing to re-read");
+    // a raw transcript read by an older version: read again, same sentences, now with segments
+    const raw = "0:00 Hello and welcome. Today we start\n0:08 Python courses.";
+    A("state.videos").push({ kind: "video", id: "vold2", videoId: "CCCCCCCCCCC", title: "Old 2", timed: true, createdAt: 2, pos: 0, dur: 0, raw, parseV: 1,
+      units: [], taps: [{ i: 0 }], chapters: [{ title: "", start: 0, sentences: [{ t: 0, text: "Hello and welcome." }, { t: 0, text: "Today we start Python courses." }] }] });
+    A('openVideo("vold2")');
+    await waitFor(() => visible("videoplay") && A("state.doc.id") === "vold2");
+    const v2 = A("state.doc");
+    eq(v2.parseV, A("PARSE_V"), "re-read");
+    eq(v2.chapters[0].segments.length, 2, "segments now");
+    eq(A("state.vTimes").join(","), "0,3.1", "\"Today\" 19 characters into a 33-character line: 0 + 19/34 x 5.5 s");
+    // leave only the ocean video for the tests below
+    A("showVideos()");
+    A("state.videos").filter((x) => x.videoId !== "dQw4w9WgXcQ").forEach((x) => A("deleteVideo")(x));
+    eq(A("state.videos.length"), 1);
+    noScriptErrors();
+  });
   t("YouTube yüklenemezse Türkçe mesaj, transkript okunuyor", async () => {
     A("showVideos()");
     const keep = W.YT;
