@@ -681,6 +681,135 @@ suite("Akış: video", (t) => {
     eq(p.opts.playerVars.start, 4, "starts at the word's sentence");
     noScriptErrors();
   });
+  // A stand-in for the browser's Fullscreen API: records the full screen element and fires fullscreenchange.
+  const fakeFs = () => {
+    const proto = W.Element.prototype, doc = W.document;
+    const keep = { req: proto.requestFullscreen, wreq: proto.webkitRequestFullscreen };
+    const f = { el: null, on: true };
+    Object.defineProperty(doc, "fullscreenElement", { configurable: true, get: () => f.el });
+    proto.requestFullscreen = function () { if (!f.on) return W.Promise.reject(new W.TypeError("no")); f.el = this; doc.dispatchEvent(new W.Event("fullscreenchange")); return W.Promise.resolve(); };
+    doc.exitFullscreen = function () { f.el = null; doc.dispatchEvent(new W.Event("fullscreenchange")); return W.Promise.resolve(); };
+    f.none = () => { proto.requestFullscreen = undefined; proto.webkitRequestFullscreen = undefined; };
+    f.restore = () => { proto.requestFullscreen = keep.req; proto.webkitRequestFullscreen = keep.wreq; delete doc.exitFullscreen; delete doc.fullscreenElement; };
+    return f;
+  };
+  t("tam ekran: düğme var, oynatıcı yeniden yüklenmiyor, altyazı o anki cümle; ◀ ▶ cümle atlıyor", async () => {
+    const p = await waitFor(() => A("state.vp && state.vp.ready") && lastPlayer(), "player ready");
+    eq(p.opts.playerVars.fs, 0, "YouTube's own full screen button off");
+    eq(p.opts.playerVars.cc_load_policy, 0); eq(p.opts.playerVars.iv_load_policy, 3);
+    const b = Q("#videoplay .vfsbtn");
+    assert(b && !b.hidden && b.textContent.includes("Tam ekran"), "button");
+    assert(b.getBoundingClientRect().height >= 44, "44 px");
+    eq(W.getComputedStyle(Q("#videoplay .vcap")).display, "none", "no caption outside full screen");
+    const n = ytPlayers().length, frameEl = Q("#vpFrame") || Q("#videoplay .vframe > *");
+    const fs = fakeFs();
+    try {
+      b.click();
+      const box = Q("#videoplay .vplayer");
+      eq(W.document.fullscreenElement, box, "the player box is the full screen element");
+      assert(A("state.vp.fs.real"), "real full screen");
+      assert(box.classList.contains("vfs") && W.document.body.classList.contains("vfs-on"));
+      eq(ytPlayers().length, n, "no new player");
+      assert(!p.destroyed && box.contains(frameEl), "same player element, not reloaded");
+      assert(box.contains(Q("#sheet")) && box.contains(Q("#pickbar")), "card and pick bar moved inside");
+      eq(W.getComputedStyle(Q("#videoplay .vcap")).display, "flex", "caption shown");
+      eq(Q("#videoplay .vcapline").textContent, "Scientists study the deep sea with special machines.", "current sentence");
+      assert(Q("#videoplay .vcapline").classList.contains("text") && QA("#videoplay .vcapline .w").length === 8, "tappable words");
+      p.time = 8; p.fire(1);
+      await waitFor(() => Q("#videoplay .vcapline").textContent.startsWith("They discover"), "caption follows the video");
+      p.log = [];
+      Q("#videoplay .vc-prev").click();
+      assert(p.log.some(([k, x]) => k === "seek" && x === 4), "◀ seeks 0:04: " + JSON.stringify(p.log));
+      assert(Q("#videoplay .vcapline").textContent.startsWith("Scientists"), "caption back");
+      p.log = [];
+      Q("#videoplay .vc-next").click();
+      assert(p.log.some(([k, x]) => k === "seek" && x === 7), "▶ seeks 0:07: " + JSON.stringify(p.log));
+      p.fire(1);
+      p.log = [];
+      Q("#videoplay .vc-play").click();
+      assert(p.log.some(([k]) => k === "pause"), "play/pause pauses while playing");
+      eq(Q("#videoplay .vc-play").getAttribute("aria-label"), "Oynat");
+      Q("#videoplay .vc-play").click();
+      eq(Q("#videoplay .vc-play").getAttribute("aria-label"), "Duraklat");
+      A("vpExitFs()");
+      eq(W.document.fullscreenElement, null, "left full screen");
+    } finally { fs.restore(); }
+    noScriptErrors();
+  });
+  t("tam ekran: altyazıdaki kelimeye dokununca video duruyor, kart tam ekranın içinde; kapatınca devam ediyor; geri önce kartı, sonra tam ekranı kapatıyor", async () => {
+    setKey();
+    const p = lastPlayer();
+    const fs = fakeFs();
+    try {
+      Q("#videoplay .vfsbtn").click();
+      const box = Q("#videoplay .vplayer");
+      eq(W.document.fullscreenElement, box);
+      p.fire(1);
+      await waitFor(() => Q("#videoplay .vcapline").textContent.startsWith("They discover"), "third sentence");
+      p.log = []; NET.calls = [];
+      const w = QA("#videoplay .vcapline .w").find((x) => x.textContent === "animals");
+      w.click();
+      assert(p.log.some(([k]) => k === "pause"), "paused");
+      assert(A("state.vp.fs.resume"), "remembers it was playing");
+      await waitFor(() => Q("#sheet").classList.contains("open") && Q("#front h3") && !Q("#front .wait"), "card filled");
+      assert(box.contains(Q("#sheet")), "card inside the full screen element");
+      assert(Q("#videoplay .vcapline .w.here"), "tapped word marked in the caption");
+      const nw = A("state.nb.words")["animals"];
+      assert(nw && nw.video && nw.video.t === 7 && nw.video.end === 15, "notebook keeps the video source: " + JSON.stringify(nw && nw.video));
+      await wait(350);
+      const r = Q("#sheet .flip").getBoundingClientRect();
+      assert(r.top >= -1 && r.bottom <= W.innerHeight + 1, "card inside the screen " + r.top + "-" + r.bottom + " of " + W.innerHeight);
+      p.log = [];
+      A("closeCard()");
+      await waitFor(() => p.log.some(([k]) => k === "play"), "playing again after the card closes");
+      // A tap while paused: closing does not start the video.
+      p.fire(2);
+      await wait(20);
+      QA("#videoplay .vcapline .w").find((x) => x.textContent === "animals").click();
+      await waitFor(() => Q("#sheet").classList.contains("open"), "card again");
+      assert(!A("state.vp.fs.resume"), "was paused");
+      // Back: the card first, then full screen.
+      A("goBack()");
+      await waitFor(() => !Q("#sheet").classList.contains("open"), "card closed by back");
+      assert(A("vpFsOn()"), "still full screen");
+      p.log = [];
+      await wait(30);
+      assert(!p.log.some(([k]) => k === "play"), "not resumed: it was paused");
+      A("goBack()");
+      await waitFor(() => !A("vpFsOn()"), "full screen closed by back");
+      eq(W.document.fullscreenElement, null, "browser full screen ended");
+      eq(A("curView()"), "videoplay", "still on the video");
+      eq(Q("#sheet").parentNode, W.document.body, "card back in the page");
+      assert(!box.classList.contains("vfs") && !W.document.body.classList.contains("vfs-on"));
+      assert(!p.destroyed, "player kept");
+      // The system's own exit (Android back, Esc) restores the page too.
+      Q("#videoplay .vfsbtn").click();
+      assert(A("vpFsOn()"));
+      W.document.exitFullscreen();
+      assert(!A("vpFsOn()"), "system exit restores the layout");
+      eq(Q("#sheet").parentNode, W.document.body);
+    } finally { fs.restore(); }
+    noScriptErrors();
+  });
+  t("tam ekran yedeği: Fullscreen API yoksa oynatıcı pencereyi kaplıyor, ✕ ile çıkılıyor", async () => {
+    const fs = fakeFs();
+    try {
+      fs.none();
+      Q("#videoplay .vfsbtn").click();
+      const box = Q("#videoplay .vplayer");
+      assert(A("vpFsOn()") && !A("state.vp.fs.real"), "CSS full screen");
+      eq(W.getComputedStyle(box).position, "fixed");
+      const r = box.getBoundingClientRect();
+      assert(Math.abs(r.top) < 1 && Math.abs(r.left) < 1 && Math.abs(r.width - W.innerWidth) < 2 && Math.abs(r.height - W.innerHeight) < 2, "covers the window " + JSON.stringify([r.left, r.top, r.width, r.height]));
+      const c = Q("#videoplay .vcapline").getBoundingClientRect();
+      assert(c.left >= 0 && c.right <= W.innerWidth && c.bottom <= W.innerHeight, "caption inside");
+      eq(W.document.documentElement.scrollWidth, W.document.documentElement.clientWidth, "no sideways scroll");
+      Q("#videoplay .vfsx").click();
+      assert(!A("vpFsOn()"), "✕ exits");
+      eq(W.getComputedStyle(box).position, "sticky");
+    } finally { fs.restore(); }
+    noScriptErrors();
+  });
   t("YouTube yüklenemezse Türkçe mesaj, transkript okunuyor", async () => {
     A("showVideos()");
     const keep = W.YT;
@@ -703,6 +832,7 @@ suite("Akış: video", (t) => {
     const v = A("state.videos[0]");
     eq(v.title, "Benim videom"); eq(v.timed, false);
     eq(QA("#videoplay .vline .vt").length, 0, "no time buttons");
+    eq(Q("#videoplay .vfsbtn"), null, "no full screen button without times");
     assert(QA("#videoplay .vline").length >= 3, "sentences");
     const p = await waitFor(() => lastPlayer() && lastPlayer().opts.videoId === "abcdefghijk" && lastPlayer());
     p.time = 5; p.fire(1);

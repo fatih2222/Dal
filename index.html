@@ -544,6 +544,38 @@ body.modal-open{overflow:hidden}
 .vclip{position:relative;width:100%;aspect-ratio:16/9;margin-top:.75rem;border-radius:var(--r-field);overflow:hidden;background:#000}
 .vclip iframe,.vclip>div{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vclipnote{margin:.5rem 0 0}
+.vfsbtn{display:inline-flex;align-items:center;gap:.45rem;min-height:2.75rem;padding:0 1rem;margin:0 0 .5rem;border:1px solid var(--outline);border-radius:999px;background:none;color:var(--ink);font-size:.875rem;font-weight:700;cursor:pointer}
+.vfsbtn svg{width:1.1rem;height:1.1rem}
+.vfsbtn:active{background:var(--accent-soft)}
+/* Full screen video: the player box itself fills the screen (real Fullscreen API, or fixed as a fallback).
+   Over the video: the current sentence with tappable words, a few controls that fade after 3 s, and the word card.
+   Fixed colours on purpose: they sit over video, not over the theme. */
+.vcap,.vfsx{display:none}
+.vplayer.vfs{position:fixed;inset:0;z-index:30;margin:0;padding:0;background:#000;width:100%;height:100%}
+body.vfs-on{overflow:hidden}
+.vfs .vframe{width:100%;height:100%;aspect-ratio:auto;border-radius:0}
+.vfs .vcap{display:flex;flex-direction:column;align-items:center;position:absolute;left:0;right:0;bottom:calc(3.5rem + env(safe-area-inset-bottom,0px));padding:0 max(1rem,env(safe-area-inset-left,0px)) 0 max(1rem,env(safe-area-inset-right,0px));z-index:2;pointer-events:none}
+.vfs .vcap>*{pointer-events:auto}
+.vcapline{max-width:48rem;font-family:var(--serif);font-size:clamp(1.125rem,.75rem + 1.6vw,1.5rem);line-height:1.4;color:#fff;background:rgba(0,0,0,.74);padding:.3em .7em;border-radius:var(--r-field);text-align:center;max-height:calc(4.2em + .6em);overflow-y:auto;overscroll-behavior:contain}
+.vcapline:empty{display:none}
+.vcapline .w.hl{background:rgba(255,213,74,.35);box-shadow:0 0 0 2px rgba(255,213,74,.35)}
+.vcapline .w.here{background:#FFD54A;color:#111;box-shadow:0 0 0 2px #FFD54A}
+.vctl{display:flex;gap:.75rem;margin-bottom:.6rem}
+.vctl button,.vfsx{display:inline-flex;align-items:center;justify-content:center;width:3rem;height:3rem;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;transition:opacity .25s var(--ease)}
+.vctl svg,.vfsx svg{width:1.35rem;height:1.35rem}
+.vfs .vfsx{display:inline-flex;position:absolute;top:max(.5rem,env(safe-area-inset-top,0px));right:max(.5rem,env(safe-area-inset-right,0px));z-index:3}
+.vfs.idle .vctl,.vfs.idle .vfsx{opacity:0;pointer-events:none}
+.vfs .sheet{padding:.5rem max(.5rem,env(safe-area-inset-right,0px)) calc(.5rem + env(safe-area-inset-bottom,0px)) .5rem}
+.vfs .face{max-height:calc(100vh - 1.5rem);max-height:calc(100dvh - 1.5rem)}
+@media (orientation:landscape){
+  .vfs .sheet{left:auto;width:min(26rem,62vw)}
+  .vfs .flip.peek .face{max-height:calc(100dvh - 1.5rem)}
+  body.sheet-open .vfs .vcap,body.picking .vfs .vcap{right:min(26rem,62vw)}
+}
+@media (orientation:portrait){
+  body.sheet-open .vfs .vcap,body.picking .vfs .vcap{bottom:auto;top:calc(4rem + env(safe-area-inset-top,0px))}
+  .vfs .face{max-height:60vh}
+}
 
 @media (prefers-reduced-motion: reduce){
   .sheet,.w,.setpanel,.setback,.appbar,.tabs,.tabs button svg,.chap summary::after{transition:none}
@@ -1869,6 +1901,7 @@ function syncGuard() {
 }
 function handleBack() {
   if (overlayOpen()) { closeOverlays(); return true; }
+  if (vpFsOn()) { vpExitFs(); return true; }
   if (!$("#loading").hidden && state.ctl) state.ctl.abort();
   if (nav.stack.length > 1) {
     nav.stack.pop();
@@ -1893,6 +1926,8 @@ function goBack() {
 function toast(msg) {
   let t = $("#toast");
   if (!t) { t = el("div", "toast"); t.id = "toast"; t.setAttribute("role", "status"); document.body.append(t); }
+  const host = state.vp && state.vp.fs ? state.vp.fs.box : document.body;
+  if (t.parentNode !== host) host.append(t);
   t.textContent = msg;
   t.classList.add("on");
   clearTimeout(toast.t);
@@ -2981,12 +3016,14 @@ function renderPick() {
     : all ? "Cümle seçildi"
     : idx.map((t, n) => (n && t !== idx[n - 1] + 1 ? "… " : "") + state.tokens[t].el.textContent).join(" ");
   $("#pickGo").disabled = !idx.length;
+  if (vpFsOn()) vpCapRender();
 }
 function endPick() {
   state.pick = null;
   document.body.classList.remove("picking");
   $("#pickbar").hidden = true;
   clearMarks();
+  vpMaybeResume();
 }
 $("#pickAll").onclick = () => { if (!state.pick) return; state.pick.sel = new Set(state.sentTok[state.pick.s]); renderPick(); };
 $("#pickGo").onclick = () => {
@@ -3010,7 +3047,7 @@ function setPeek(on) { $("#flip").classList.toggle("peek", on); if (!on) request
 // When the card grows, scroll so the tapped word stays just above it.
 function keepWordVisible() {
   const t = state.active && state.tokens[state.active.i];
-  if (!t) return;
+  if (!t || vpFsOn()) return;
   const r = t.el.getBoundingClientRect();
   const top = $("#sheet").getBoundingClientRect().top;
   if (r.bottom > top - 16) window.scrollBy({ top: r.bottom - top + 48, behavior: "smooth" });
@@ -3021,6 +3058,7 @@ function openCard() {
   $("#sheet").classList.add("open");
   document.body.classList.add("sheet-open");
   syncGuard();
+  if (vpFsOn()) { vpCapRender(); return; }
   requestAnimationFrame(() => {
     const t = state.active && state.tokens[state.active.i];
     if (!t) return;
@@ -3036,6 +3074,7 @@ function closeCard() {
   document.body.classList.remove("sheet-open");
   clearMarks();
   state.active = null;
+  vpMaybeResume();
 }
 function closeBtn() {
   const b = el("button", "x", "×");
@@ -4567,6 +4606,33 @@ function openVideo(id, at) {
   const head = el("div", "vhead");
   const n = vSentCount(v);
   head.append(el("h1", null, v.title), el("p", "lvl", `${n} cümle${v.chapters.length > 1 ? `, ${v.chapters.length} bölüm` : ""}. ${v.timed ? "Bir kelimeye dokununca video durur ve kartı açılır; ▶ ile o cümleye atlarsın." : "Transkriptte zaman bilgisi yok: metin videoyla birlikte ilerlemez."}`));
+  if (v.timed) {
+    const fb = el("button", "vfsbtn");
+    fb.type = "button";
+    fb.innerHTML = FS_ICON.expand + "<span>Tam ekran</span>";
+    fb.onclick = () => vpEnterFs();
+    head.append(fb);
+    // Over the video in full screen: the current sentence, controls and an exit button.
+    const cap = el("div", "vcap"), ctl = el("div", "vctl");
+    [["prev", "Önceki cümle", () => vpStep(-1)], ["play", "Oynat ya da duraklat", () => vpToggle()], ["next", "Sonraki cümle", () => vpStep(1)]].forEach(([k, label, fn]) => {
+      const b = el("button", "vc-" + k);
+      b.type = "button";
+      b.setAttribute("aria-label", label);
+      b.innerHTML = FS_ICON[k];
+      b.onclick = (e) => { e.stopPropagation(); fn(); vpCtlWake(); };
+      ctl.append(b);
+    });
+    const line = el("div", "vcapline text");
+    line.setAttribute("aria-live", "polite");
+    cap.append(ctl, line);
+    const x = el("button", "vfsx");
+    x.type = "button";
+    x.setAttribute("aria-label", "Tam ekrandan çık");
+    x.innerHTML = FS_ICON.close;
+    x.onclick = (e) => { e.stopPropagation(); vpExitFs(); };
+    pl.append(cap, x);
+    pl.addEventListener("pointerdown", () => { if (state.vp && state.vp.fs) vpCtlWake(); });
+  }
   box.append(pl, head);
   const text = el("div", "text vtext");
   const heads = [];
@@ -4655,6 +4721,9 @@ const ytVars = (start) => ({ playsinline: 1, rel: 0, modestbranding: 1, start: M
 function vpNote(msg) {
   const fr = $("#videoplay .vframe");
   if (!fr) return;
+  vpExitFs();
+  const fb = $("#videoplay .vfsbtn");
+  if (fb) fb.hidden = true;
   fr.innerHTML = "";
   fr.append(el("div", "vpmsg", msg));
 }
@@ -4664,11 +4733,13 @@ function startPlayer(v) {
   loadYT().then((YT) => {
     if (state.vp !== vp) return;
     vp.player = new YT.Player("vpFrame", {
-      videoId: v.videoId, width: "100%", height: "100%", playerVars: ytVars(v.pos),
+      videoId: v.videoId, width: "100%", height: "100%", playerVars: { ...ytVars(v.pos), fs: 0, cc_load_policy: 0, iv_load_policy: 3 },
       events: {
         onReady: () => {
           if (state.vp !== vp) return;
           vp.ready = true;
+          // Our own captions replace YouTube's.
+          ["captions", "cc"].forEach((m) => { try { vp.player.unloadModule(m); } catch (e) {} });
           let d = 0;
           try { d = vp.player.getDuration(); } catch (e) {}
           if (d > 0 && Math.round(d) !== v.dur) { v.dur = Math.round(d); saveDoc(v); }
@@ -4682,6 +4753,7 @@ function startPlayer(v) {
 // 1 = playing: follow the video about 4 times a second. Anything else: stop following, remember the place.
 function vpState(vp, st) {
   if (state.vp !== vp) return;
+  vpCtlSync(vp, st);
   if (st === 1) {
     if (!vp.timer) vp.timer = setInterval(() => vpTick(vp), 250);
     vpTick(vp);
@@ -4728,10 +4800,12 @@ function vpHighlight(t, force) {
   const old = vp.cur >= 0 && state.sentEls[vp.cur];
   if (old) old.parentNode.classList.remove("now");
   vp.cur = i;
+  if (vp.fs) vpCapRender();
   if (i < 0) return;
   const line = state.sentEls[i].parentNode;
   line.classList.add("now");
   // Follow the video only while the reader is not scrolling the text and no word card is open.
+  if (vp.fs) return;
   if (force || (Date.now() - vp.userAt > 4000 && !$("#sheet").classList.contains("open"))) vpScrollTo(line, force);
 }
 function vpTop() { const p = $("#videoplay .vplayer"); return p && !$("#videoplay").hidden ? p.getBoundingClientRect().bottom : 70; }
@@ -4755,17 +4829,139 @@ function vpSeek(t) {
 function vpPause() {
   const vp = state.vp;
   if (!vp || !vp.ready) return;
+  if (vp.fs && !vp.fs.resume) { let st = -1; try { st = vp.player.getPlayerState(); } catch (e) {} vp.fs.resume = st === 1 || st === 3; }
   try { vp.player.pauseVideo(); } catch (e) {}
 }
 function stopVideo() {
   const vp = state.vp;
   if (!vp) return;
+  vpExitFs(vp);
   state.vp = null;
   clearInterval(vp.timer);
   try { if (vp.ready) { const t = vp.player.getCurrentTime(); if (typeof t === "number" && isFinite(t)) vp.time = t; } } catch (e) {}
   vpSavePos(vp, true);
   try { if (vp.player) vp.player.destroy(); } catch (e) {}
   if (state.doc === vp.v) state.doc = null;
+}
+/* Full screen with tappable captions. YouTube's own full screen cannot show anything of ours, so the player box
+   (.vplayer, which already holds the iframe) becomes the full screen element: the iframe is never moved, so the
+   video does not reload. Anything outside a full screen element is invisible, so the word card, the pick bar and
+   the toast move into the box while it is full screen and go back afterwards. Without the Fullscreen API (or when
+   it is refused) the same box simply covers the window (CSS fallback). */
+const FS_ICON = {
+  expand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+  close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  prev: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2.5v14H6zM19 5v14L9.5 12z"/></svg>',
+  next: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 5H18v14h-2.5zM5 5v14l9.5-7z"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/></svg>',
+};
+const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+const vpFsOn = () => !!(state.vp && state.vp.fs);
+function vpEnterFs() {
+  const vp = state.vp, box = $("#videoplay .vplayer");
+  if (!vp || !vp.v.timed || vp.fs || !box) return;
+  if (state.pick) endPick();
+  vp.fs = { box, real: false, resume: false, moved: [] };
+  ["#sheet", "#pickbar", "#toast"].forEach((sel) => { const n = $(sel); if (n) { vp.fs.moved.push([n, n.parentNode, n.nextSibling]); box.append(n); } });
+  box.classList.add("vfs");
+  document.body.classList.add("vfs-on");
+  vpCapRender();
+  let st = -1;
+  try { if (vp.ready) st = vp.player.getPlayerState(); } catch (e) {}
+  vpCtlSync(vp, st);
+  const req = box.requestFullscreen || box.webkitRequestFullscreen;
+  if (req) {
+    try {
+      const r = box.requestFullscreen ? req.call(box, { navigationUI: "hide" }) : req.call(box);
+      if (r && r.catch) r.catch(() => {});
+    } catch (e) {}
+  }
+  syncGuard();
+}
+function vpExitFs(vp = state.vp) {
+  if (!vp || !vp.fs) return;
+  const fs = vp.fs;
+  vp.fs = null;
+  clearTimeout(vp.ctlT);
+  fs.moved.reverse().forEach(([n, parent, next]) => { if (next && next.parentNode === parent) parent.insertBefore(n, next); else parent.append(n); });
+  const t = $("#toast");
+  if (t && fs.box.contains(t)) document.body.append(t);
+  fs.box.classList.remove("vfs", "idle");
+  document.body.classList.remove("vfs-on");
+  const line = fs.box.querySelector(".vcapline");
+  if (line) line.textContent = "";
+  if (fsElement()) {
+    try { const r = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (r && r.catch) r.catch(() => {}); } catch (e) {}
+  }
+  try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+  if (state.vp === vp && vp.cur >= 0 && state.sentEls[vp.cur]) {
+    const node = state.sentEls[vp.cur].parentNode;
+    requestAnimationFrame(() => vpScrollTo(node, true));
+  }
+}
+// The system's own way out (Android back, Esc) ends our full screen too; entering it turns the phone sideways when allowed.
+["fullscreenchange", "webkitfullscreenchange"].forEach((ev) => document.addEventListener(ev, () => {
+  const vp = state.vp;
+  if (!vp || !vp.fs) return;
+  if (fsElement() === vp.fs.box) {
+    vp.fs.real = true;
+    try { const o = screen.orientation; if (o && o.lock) { const r = o.lock("landscape"); if (r && r.catch) r.catch(() => {}); } } catch (e) {}
+  } else if (vp.fs.real) vpExitFs(vp);
+}));
+// The caption: a copy of the playing sentence; its words carry the same token numbers, so taps work as in the transcript.
+function vpCapRender() {
+  const vp = state.vp;
+  if (!vp || !vp.fs) return;
+  const line = vp.fs.box.querySelector(".vcapline");
+  if (!line) return;
+  line.textContent = "";
+  const s = state.sentEls[vp.cur];
+  if (vp.cur >= 0 && s) line.append(s.cloneNode(true));
+  line.scrollTop = 0;
+  // A long sentence scrolls inside its box: keep the tapped word in view.
+  const h = line.querySelector(".w.here");
+  if (h) { const hr = h.getBoundingClientRect(), lr = line.getBoundingClientRect(); if (hr.bottom > lr.bottom - 4) line.scrollTop += hr.top - lr.top - lr.height / 3; }
+}
+// Controls show on any touch and while paused; while playing they fade after 3 s. The caption stays.
+function vpCtlWake() {
+  const vp = state.vp;
+  if (!vp || !vp.fs) return;
+  vp.fs.box.classList.remove("idle");
+  clearTimeout(vp.ctlT);
+  vp.ctlT = setTimeout(() => { if (state.vp === vp && vp.fs && vp.timer) vp.fs.box.classList.add("idle"); }, 3000);
+}
+function vpCtlSync(vp, st) {
+  const b = document.querySelector("#videoplay .vc-play");
+  if (b) { const on = st === 1 || st === 3; b.innerHTML = FS_ICON[on ? "pause" : "play"]; b.setAttribute("aria-label", on ? "Duraklat" : "Oynat"); }
+  if (!vp.fs) return;
+  if (st === 1) vpCtlWake();
+  else { clearTimeout(vp.ctlT); vp.fs.box.classList.remove("idle"); }
+}
+function vpToggle() {
+  const vp = state.vp;
+  if (!vp || !vp.ready) return;
+  let st = -1;
+  try { st = vp.player.getPlayerState(); } catch (e) {}
+  try { if (st === 1 || st === 3) vp.player.pauseVideo(); else vp.player.playVideo(); } catch (e) {}
+}
+// ◀ ▶: the previous or next sentence that has a time.
+function vpStep(d) {
+  const vp = state.vp, T = state.vTimes || [];
+  if (!vp) return;
+  for (let j = vp.cur + d; j >= 0 && j < T.length; j += d) if (T[j] != null) { vpSeek(T[j]); return; }
+  if (d < 0 && vp.cur >= 0 && T[vp.cur] != null) vpSeek(T[vp.cur]);
+}
+// After a word card (or a phrase pick) closes in full screen, the video goes on if it was playing before the tap.
+function vpMaybeResume() {
+  const vp = state.vp;
+  if (!vp || !vp.fs || !vp.fs.resume) return;
+  setTimeout(() => {
+    if (state.vp !== vp || !vp.fs || !vp.fs.resume) return;
+    if ($("#sheet").classList.contains("open") || state.pick) return;
+    vp.fs.resume = false;
+    try { vp.player.playVideo(); } catch (e) {}
+  }, 0);
 }
 // The reader's own scrolling: the transcript stops following the video for a few seconds.
 ["wheel", "touchmove"].forEach((ev) => window.addEventListener(ev, () => { if (state.vp) state.vp.userAt = Date.now(); }, { passive: true }));
