@@ -19,6 +19,23 @@ Telefonda Chrome'la aç, menüden "Ana ekrana ekle" de; uygulama gibi açılır 
 - **Defter ve Tekrar:** baktığın kelimeler, takvimli aralıklı tekrar (1, 3, 7, 16, 35, 80 gün; günde en fazla 20 kelime).
 - **Seviye:** okuduğun metinlerdeki dokunuşlardan hesaplanır; 4 dakikalık kelime testiyle de belirlenebilir.
 - **Görünüm:** yazı boyu, satır aralığı; Açık, Koyu, Sepya, Akşam ve kendi renklerinle Özel tema.
+- **Video:** YouTube videosunu transkriptiyle birlikte izleyip oku; kelimelere dokunarak Defter'e ekle (aşağıda).
+
+## Video sekmesi
+
+YouTube videosunu transkriptiyle birlikte izleyip okuyabilirsin.
+
+- **Ne lazım:** videonun linki ve transkript metni. youtube.com'da videonun açıklamasının altındaki "Transkripti göster"e basıp
+  paneldeki metni seç ve kopyala. Ya da hazır bir .srt, .vtt veya .txt dosyası kullanabilirsin.
+- **Telefona aktarma:** metni .txt dosyası olarak Google Drive'a koy, sonra Dal'daki dosya düğmesiyle seç.
+- **Paylaş ile ekleme:** YouTube uygulamasında Paylaş → Dal dersen link doğrudan Dal'a gelir.
+- **Okuma:** video üstte oynar, altında transkript durur; o an okunan cümle vurgulanır. Bir kelimeye dokununca video durur,
+  kelime kartı açılır ve kelime Defter'e girer. Tekrar kartındaki "▶ O anı dinle" ile kelimenin geçtiği an yeniden dinlenir.
+- **Tam ekran:** videonun üstünde dokunulabilir altyazı çıkar. "Aa" ile altyazının yerini ve görünümünü ayarlarsın.
+  Hız 0,5×–2× arasında seçilir; satır tekrarlanabilir veya satır sonunda durdurulabilir.
+- **TR:** o cümlenin Türkçesini gösterir (API kullanır; cümle başına çok küçük bir ücret).
+- **Zamanlama:** altyazıyı ±0,5 sn ayarıyla kaydırabilirsin.
+- **Sınırlar:** bazı videolar başka sitelerde oynatılamaz. Çevrimdışıyken video oynamaz, ama transkript okunabilir.
 
 ## Kurulum notları
 
