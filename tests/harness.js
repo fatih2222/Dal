@@ -242,6 +242,10 @@ function installFakeYT(w) {
     p.getAvailablePlaybackRates = () => [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
     p.unloadModule = (m) => { p.log.push(["unload", m]); };
     p.setOption = (m, k, v) => { p.log.push(["option", m, k, JSON.stringify(v)]); };
+    p.muted = false;
+    p.mute = () => { p.log.push(["mute"]); p.muted = true; };
+    p.unMute = () => { p.log.push(["unmute"]); p.muted = false; };
+    p.isMuted = () => p.muted;
     setTimeout(() => { if (!p.destroyed && opts.events && opts.events.onReady) opts.events.onReady({ target: p }); }, 20);
   };
   w.YT = YT;
