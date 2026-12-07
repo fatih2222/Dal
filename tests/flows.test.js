@@ -1032,6 +1032,9 @@ suite("Akış: video", (t) => {
       r = cap.getBoundingClientRect();
       assert(r.top < box.top + box.height * 0.3 && r.top >= top.bottom - 1, "at the top, under the top buttons: " + r.top);
       // Drag by the grip: follows the finger, stored as a fraction.
+      const box0 = Q("#videoplay .vplayer");
+      box0.classList.add("idle");
+      r = cap.getBoundingClientRect();
       const g = Q("#videoplay .vgrip"), gr = g.getBoundingClientRect();
       const pe = (type, target, x, y) => target.dispatchEvent(new W.PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, clientX: x, clientY: y, button: 0, isPrimary: true, pointerType: "touch" }));
       const x0 = gr.left + gr.width / 2, y0 = gr.top + gr.height / 2;
@@ -1041,6 +1044,7 @@ suite("Akış: video", (t) => {
       pe("pointerup", g, x0, y0 + 60);
       const y = A("state.settings.cap")[key];
       assert(y > 0.05 && y < 0.95, "stored " + y);
+      box0.classList.add("idle");
       const r2 = cap.getBoundingClientRect();
       assert(Math.abs(r2.top - r.top - 60) < 2, "stays there " + r2.top + " vs " + r.top);
       // Far down: clamped above the controls.
@@ -1671,19 +1675,79 @@ suite("Akış: video kolaylıkları", (t) => {
     await waitFor(() => A("state.vp && state.vp.ready"), "player");
     noScriptErrors();
   });
-  t("hız: çip 1 → 1,25 → 0,5; oynatıcıya iletiliyor, saklanıyor, açılışta uygulanıyor", async () => {
+  t("altyazı yeri: Üst/Alt ve sürükleme gerçek kenarlara varıyor (denetimler gizliyken); denetimler görünürken çakışma yok; 70–180 % yazı ve önceki satırla", async () => {
+    setKey();
+    const p = await waitFor(() => A("state.vp && state.vp.ready") && lastPlayer(), "player ready");
+    const fs = fakeFs();
+    const saved = JSON.stringify(A("state.settings.cap"));
+    try {
+      if (!A("vpFsOn()")) Q("#videoplay .vfsbtn").click();
+      tick(p, 7.5);
+      const fsBox = Q("#videoplay .vplayer"), cap = Q("#videoplay .vcap"), line = Q("#videoplay .vcapline");
+      const key = A("isLand()") ? "yl" : "yp";
+      const pe = (type, target, x, y) => target.dispatchEvent(new W.PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 9, clientX: x, clientY: y, button: 0, isPrimary: true, pointerType: "touch" }));
+      const setY = (v, size, prev) => { const c = A("capPrefs()"); c[key] = v; c.size = size; c.prev = prev; A("applyCap()"); };
+      const edges = () => { const b = fsBox.getBoundingClientRect(), r = cap.getBoundingClientRect(), l = line.getBoundingClientRect(); return { top: Math.min(r.top, l.top) - b.top, bottom: b.bottom - Math.max(r.bottom, l.bottom), b }; };
+      for (const [size, prev] of [[1, false], [0.7, true], [1.8, false], [1.8, true]]) {
+        fsBox.classList.add("idle");
+        setY(1, size, prev);
+        let e = edges();
+        assert(e.bottom >= -1 && e.bottom <= 16, "Alt: caption bottom is " + e.bottom + " px from the video edge (size " + size + ")");
+        setY(0, size, prev);
+        e = edges();
+        assert(e.top >= -1 && e.top <= 16, "Üst: caption top is " + e.top + " px from the video edge (size " + size + ")");
+        // controls visible: no overlap with the control row nor the top buttons
+        fsBox.classList.remove("idle");
+        const ctl = Q("#videoplay .vctl").getBoundingClientRect(), top = Q("#videoplay .vfsx").getBoundingClientRect(), lr = line.getBoundingClientRect();
+        assert(lr.top >= top.bottom - 1, "controls visible, top: " + lr.top + " vs " + top.bottom);
+        setY(1, size, prev);
+        assert(line.getBoundingClientRect().bottom <= ctl.top + 1, "controls visible, bottom: " + line.getBoundingClientRect().bottom + " vs " + ctl.top);
+      }
+      // Drag to the far ends with the grip: stored 0 / 1, and the real edges are reached.
+      setY(0.5, 1, false);
+      fsBox.classList.add("idle");
+      const g = Q("#videoplay .vgrip"), gr = g.getBoundingClientRect(), x0 = gr.left + gr.width / 2, y0 = gr.top + gr.height / 2;
+      pe("pointerdown", g, x0, y0); pe("pointermove", g, x0, y0 + 5000); pe("pointerup", g, x0, y0 + 5000);
+      eq(A("state.settings.cap")[key], 1);
+      fsBox.classList.add("idle");
+      const e1 = edges();
+      assert(e1.bottom >= -1 && e1.bottom <= 16, "drag to the bottom: " + e1.bottom);
+      const g2 = Q("#videoplay .vgrip").getBoundingClientRect(), x1 = g2.left + g2.width / 2, y1 = g2.top + g2.height / 2;
+      pe("pointerdown", g, x1, y1); pe("pointermove", g, x1, y1 - 5000); pe("pointerup", g, x1, y1 - 5000);
+      eq(A("state.settings.cap")[key], 0);
+      fsBox.classList.add("idle");
+      const e2 = edges();
+      assert(e2.top >= -1 && e2.top <= 16, "drag to the top: " + e2.top);
+      console.log("caption edges " + (A("isLand()") ? "landscape" : "portrait") + " bottom " + e1.bottom.toFixed(1) + " top " + e2.top.toFixed(1));
+      A("vpExitFs()");
+    } finally { fs.restore(); A("Object.assign(capPrefs(), " + saved + ")"); A("saveSettings()"); }
+    noScriptErrors();
+  });
+  t("hız: çip 1 → menü; 1,25 ve 0,5 seçiliyor; oynatıcıya iletiliyor, saklanıyor, açılışta uygulanıyor", async () => {
     let p = lastP();
     const chip = () => Q("#videoplay .vl-rate");
     eq(chip().textContent, "Hız 1×");
     assert(chip().getBoundingClientRect().height >= 44, "44 px");
     eq(p.log.filter(([k]) => k === "rate").length, 0, "normal speed: not asked");
     p.log = [];
+    const bar = Q("#videoplay .vl-rates"), pick = (t) => QA("#videoplay .vl-rates .chip").find((c) => c.textContent === t);
+    assert(bar.hidden, "menu closed at first");
     chip().click();
-    assert(p.log.some(([k, r]) => k === "rate" && r === 1.25), "1,25 " + JSON.stringify(p.log));
-    eq(chip().textContent, "Hız 1,25×");
+    assert(!bar.hidden, "menu open");
+    eq(QA("#videoplay .vl-rates .chip").map((c) => c.textContent).join("|"), "0,5×|0,75×|1×|1,25×|1,5×|1,75×|2×");
+    QA("#videoplay .vl-rates .chip").forEach((c) => assert(c.getBoundingClientRect().height >= 44, "chip 44 px"));
+    pick("2×").click();
+    assert(p.log.some(([k, r]) => k === "rate" && r === 2), "2× " + JSON.stringify(p.log));
+    eq(p.rate, 2);
+    eq(chip().textContent, "Hız 2×");
+    eq(A("state.settings.vrate"), 2);
+    eq(pick("2×").getAttribute("aria-pressed"), "true", "menu redrawn");
+    pick("1,25×").click();
     eq(A("state.settings.vrate"), 1.25);
+    pick("0,5×").click();
+    eq(A("state.settings.vrate"), 0.5);
     chip().click();
-    eq(A("state.settings.vrate"), 0.5, "wraps to 0,5");
+    assert(bar.hidden, "menu closed again");
     eq(p.rate, 0.5);
     A("flushSaves && flushSaves()"); A("writeSettings()"); await wait(800);
     await loadApp({ fresh: false });
@@ -1712,13 +1776,17 @@ suite("Akış: video kolaylıkları", (t) => {
       assert(A("vpMoreOn()"), "menu open");
       eq(Q("#videoplay .vc-rate").getAttribute("aria-expanded"), "true");
       const chips = QA("#videoplay .vmore .chip");
-      eq(chips.map((c) => c.textContent).join("|"), "0,5×|0,75×|1×|1,25×|Satır sonunda dur");
+      eq(chips.map((c) => c.textContent).join("|"), "0,5×|0,75×|1×|1,25×|1,5×|1,75×|2×|Satır sonunda dur");
       chips.forEach((c) => assert(c.getBoundingClientRect().height >= 44, "chip 44 px"));
       const m = Q("#videoplay .vmore").getBoundingClientRect();
       assert(m.left >= 0 && m.right <= W.innerWidth && m.bottom <= row.top + 1, "menu inside, above the row");
       p.log = [];
       chips[2].click();
       assert(p.log.some(([k, r]) => k === "rate" && r === 1), "1×");
+      chips[6].click();
+      eq(p.rate, 2, "2× from the full screen menu");
+      eq(Q("#videoplay .vc-rate").textContent, "2×");
+      chips[2].click();
       eq(Q("#videoplay .vc-rate").textContent, "1×");
       eq(Q('#videoplay .vmore .chip[aria-pressed="true"]').textContent, "1×", "menu redrawn");
       A("goBack()");

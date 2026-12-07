@@ -573,6 +573,8 @@ body.modal-open{overflow:hidden}
 /* Learner row under the player (normal view): speed, repeat the line, stop at line ends, Turkish of the sentence. */
 .vlearn{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 .5rem}
 .vlearn .chip{min-height:2.75rem}
+.vl-rates{display:flex;flex-wrap:wrap;gap:.5rem;flex-basis:100%}
+.vl-rates[hidden]{display:none}
 .vtext .vtrl{margin:0 0 .4rem;padding:0 .5rem 0 3.75rem;color:var(--muted);font-family:var(--sans);font-size:.875rem;line-height:1.45}
 .vtext .vtrl.err{color:var(--danger)}
 .vrot{position:fixed;left:50%;bottom:calc(5.5rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:35;box-shadow:var(--sh-float)}
@@ -591,10 +593,12 @@ body.vfs-on{overflow:hidden}
 .vfs .vframe{width:100%;height:100%;aspect-ratio:auto;border-radius:0}
 .vfs .vcap{display:flex;flex-direction:column;align-items:center;position:absolute;left:0;right:0;z-index:2;pointer-events:none;
   /* The reader's place for the caption: --cap-y 0 = just under the top controls, 1 = just above the bottom ones (always inside). */
-  --cap-top:calc(4rem + env(safe-area-inset-top,0px));--cap-bot:calc(4.25rem + env(safe-area-inset-bottom,0px));--cap-y:var(--cap-yl,1);
+  --cap-top:calc(.625rem + env(safe-area-inset-top,0px));--cap-bot:calc(.625rem + env(safe-area-inset-bottom,0px));--cap-y:var(--cap-yl,1);
   top:calc(var(--cap-top) + var(--cap-y) * (100% - var(--cap-top) - var(--cap-bot)));transform:translateY(calc(var(--cap-y) * -100%));
   max-height:calc(100% - var(--cap-top) - var(--cap-bot));padding:0 max(1rem,env(safe-area-inset-right,0px)) 0 max(1rem,env(safe-area-inset-left,0px))}
 .vfs .vcap>*{pointer-events:auto}
+/* While the controls show (not .idle) the caption keeps clear of them; hidden, or while being dragged, it reaches the true edges. */
+.vfs:not(.idle) .vcap:not(.drag):not(.meas){--cap-top:calc(4rem + env(safe-area-inset-top,0px));--cap-bot:calc(4.25rem + env(safe-area-inset-bottom,0px))}
 /* The caption's look comes from the reader's settings (applyCap) as --cap-* variables on .vcap and .vcapdemo. */
 .vcapline,.vcapprev{max-width:var(--cap-w,100%);min-height:0;font-family:var(--cap-font,var(--serif));font-weight:var(--cap-fw,400);font-size:calc(clamp(1.125rem,.75rem + 1.6vw,1.5rem) * var(--cap-fs,1));line-height:1.4;color:var(--cap-ink,#fff);background:var(--cap-bgc,rgba(0,0,0,.74));text-shadow:var(--cap-sh,none);padding:.3em .7em;border-radius:var(--r-field);text-align:center;overflow-y:auto;overscroll-behavior:contain}
 .vcapline{max-height:calc(var(--cap-lines,3) * 1.4em + .6em)}
@@ -5726,8 +5730,8 @@ function vpNudge(d, hint) {
   }
 }
 /* Learner tools (normal view row and full screen controls), global settings for all videos:
-   state.settings.vrate = playback speed (0.5 / 0.75 / 1 / 1.25), state.settings.vstop = stop at the end of each caption line. */
-const V_RATES = [0.5, 0.75, 1, 1.25];
+   state.settings.vrate = playback speed (0.5 ... 2), state.settings.vstop = stop at the end of each caption line. */
+const V_RATES = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 const vRate = () => (V_RATES.includes(state.settings.vrate) ? state.settings.vrate : 1);
 const vRateText = (r) => String(r).replace(".", ",") + "×";
 const vStopOn = () => state.settings.vstop === true;
@@ -5735,7 +5739,8 @@ const vStopOn = () => state.settings.vstop === true;
 function vpRates(vp) {
   let a = null;
   try { if (vp && vp.ready && vp.player.getAvailablePlaybackRates) a = vp.player.getAvailablePlaybackRates(); } catch (e) {}
-  const list = Array.isArray(a) && a.length ? V_RATES.filter((r) => a.includes(r)) : V_RATES;
+  // YouTube normally offers up to 2; a list that stops at 1.25 (or none before playing) does not hide the higher ones.
+  const list = Array.isArray(a) && a.length && Math.max(...a) > 1.25 ? V_RATES.filter((r) => a.includes(r)) : V_RATES;
   return list.length ? list : [1];
 }
 function vpApplyRate(vp = state.vp) {
@@ -5751,11 +5756,24 @@ function vpSetRate(r) {
   vpApplyRate();
   vpLearnSync();
 }
-// The normal view's chip: the next speed in turn.
+// The normal view's chip: opens / closes the row of speeds under it.
 function vpRateNext() {
-  const list = vpRates(state.vp), i = list.indexOf(vRate());
-  vpSetRate(list[(i + 1) % list.length]);
-  toast("Hız: " + vRateText(vRate()));
+  const bar = document.querySelector("#videoplay .vl-rates");
+  if (!bar) return;
+  bar.hidden = !bar.hidden;
+  if (!bar.hidden) vpRatesRender();
+}
+function vpRatesRender() {
+  const bar = document.querySelector("#videoplay .vl-rates");
+  if (!bar) return;
+  bar.innerHTML = "";
+  vpRates(state.vp).forEach((r) => {
+    const b = el("button", "chip", vRateText(r));
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(r === vRate()));
+    b.onclick = (e) => { e.stopPropagation(); vpSetRate(r); };
+    bar.append(b);
+  });
 }
 function vpStopToggle() {
   state.settings.vstop = !vStopOn();
@@ -5772,6 +5790,8 @@ function vpLearnSync() {
   document.querySelectorAll("#videoplay .vl-rate").forEach((b) => { b.textContent = "Hız " + r; });
   document.querySelectorAll("#videoplay .vl-stop").forEach((b) => b.setAttribute("aria-pressed", String(stop)));
   if (vpMoreOn()) vpMoreRender();
+  const bar = document.querySelector("#videoplay .vl-rates");
+  if (bar && !bar.hidden) vpRatesRender();
 }
 function vLearnRow() {
   const row = el("div", "vlearn");
@@ -5787,6 +5807,9 @@ function vLearnRow() {
   chip("vl-rep", "↻ Satırı tekrarla", "Satırı tekrarla", vpRepeat);
   chip("vl-stop", "Satır sonunda dur", null, vpStopToggle).setAttribute("aria-pressed", String(vStopOn()));
   chip("vl-tr", "Türkçesi", "O anki cümlenin Türkçesi", vpTr);
+  const rates = el("div", "vl-rates");
+  rates.hidden = true;
+  row.append(rates);
   return row;
 }
 // ↻: the current caption line again from its start (with the caption offset), playing.
@@ -6082,11 +6105,13 @@ function vpCapDragBind(cap) {
     if (document.body.classList.contains("sheet-open") || state.pick || (vpCapSetOn() && !isLand())) return;
     const key = isLand() ? "yl" : "yp", y0 = capPrefs()[key], cs = cap.style;
     // The free height: where the caption's top is at 0 and at 1.
+    cap.classList.add("meas");
     cs.setProperty("--cap-y", "0");
     const t0 = cap.getBoundingClientRect().top;
     cs.setProperty("--cap-y", "1");
     const t1 = cap.getBoundingClientRect().top;
     cs.removeProperty("--cap-y");
+    cap.classList.remove("meas");
     const d = { id: e.pointerId, x: e.clientX, y: e.clientY, on: grip, cur: null };
     const move = (ev) => {
       if (ev.pointerId !== d.id) return;
