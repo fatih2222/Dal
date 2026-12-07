@@ -131,7 +131,10 @@ article h1,#tree h1,#importdoc h1{font-family:var(--serif);font-weight:600;font-
 .nbsearch:focus,.imptext:focus,.keyin:focus,.nbedit:focus,.wnum:focus,.scorein input:focus{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);outline:none}
 .nbsearch{margin-top:.25rem}
 .imptext{min-height:14rem;margin:.6rem 0;font-family:var(--serif);font-size:1rem;line-height:1.6;resize:vertical}
-.nbedit{padding:.55rem .8rem;margin:.4rem 0}
+.nbedit{padding:.55rem .8rem;margin:.4rem 0;min-height:2.75rem}
+.nbdue{color:var(--accent);font-size:.75rem;line-height:1;align-self:center}
+.nbbody .acts button.sure{border-color:var(--danger);color:var(--danger)}
+.nbex .rvsent{font-size:.9375rem;margin:.2rem 0 .5rem}
 .keyin{padding:.65rem .85rem}
 .scorein{display:inline-flex;align-items:center;gap:.4rem;color:var(--muted)}
 .scorein input,.wnum{width:5rem;min-height:2.25rem;font:inherit;padding:.3rem .6rem;border:1px solid var(--outline);border-radius:var(--r-chip);background:var(--paper);color:var(--ink);text-align:center}
@@ -140,6 +143,9 @@ article h1,#tree h1,#importdoc h1{font-family:var(--serif);font-weight:600;font-
 .lvcard,.tile,.endsec,.lib ul,.nblist,.rvcard,.cal,.dtree,.seclist,.chaps,.readpanel{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-card)}
 .notice{margin-top:1rem;padding:.85rem 1rem;border-radius:var(--r-card);background:color-mix(in srgb,var(--danger) 10%,var(--paper));color:var(--ink);font-size:.9375rem}
 .notice .linkbtn{padding:.2rem 0;display:inline}
+.robanner{margin:.5rem 0 1rem}
+.robanner p{margin:0}
+.robanner .acts{margin-top:.6rem}
 .auditnote{margin:1rem 0 0;font-size:.875rem;color:var(--muted);line-height:1.45}
 .auditnote.warn{color:var(--ink);background:var(--mark-soft);border-radius:var(--r-field);padding:.7rem .85rem}
 .auditflag{flex:none;font-size:.75rem;font-weight:700;color:var(--danger);border:1px solid currentColor;border-radius:999px;padding:.05rem .5rem;white-space:nowrap}
@@ -447,6 +453,14 @@ details.endsec[open] summary::after{content:"Gizle"}
 .rvword{font-family:var(--serif);font-size:2.25rem;font-weight:600;line-height:1.15;margin:.4rem 0 .7rem}
 .rvsent{font-family:var(--serif);font-size:1.125rem;line-height:1.7;margin:.4rem 0}
 .rvans{margin-top:.9rem;padding-top:.9rem;border-top:1px solid var(--line)}
+/* The answer keeps its place while hidden, so revealing it does not shift the page. */
+.rvstage{position:relative}
+.rvstage .rvans:not(.on){visibility:hidden}
+.rvreveal{position:absolute;inset:0;align-items:flex-start;padding-top:1.1rem;margin:0}
+.rvreveal button{flex:1 1 auto}
+.rvgrade button{flex:1 1 0;padding-left:.6rem;padding-right:.6rem}
+.rvend{display:flex;margin:.6rem auto 0;min-height:2.75rem;padding:.6rem 1.2rem}
+.rvtoday .linkbtn{min-height:2.75rem}
 .rvans .rvtr{font-family:var(--serif);font-size:1.375rem;font-weight:600;margin:0 0 .3rem}
 .rvcard .acts{gap:.6rem}
 .rvcard .acts button{flex:1 1 auto;min-height:3rem}
@@ -470,7 +484,7 @@ details.endsec[open] summary::after{content:"Gizle"}
 .calwd{font-size:.75rem;color:var(--muted);text-align:center;padding:.15rem 0}
 .calday{min-height:3.4rem;min-width:0;border:1px solid transparent;border-radius:12px;background:var(--bg);padding:.25rem .1rem;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;color:var(--ink);font:inherit;overflow:hidden}
 .calday .n{font-size:.875rem;font-weight:700}
-.calday .b{font-size:.6875rem;line-height:1.15;white-space:nowrap;min-height:.76rem}
+.calday .b{font-size:.75rem;line-height:1.15;white-space:nowrap;min-height:.86rem}
 .calday .bm{color:var(--accent)}
 .calday .bd{color:var(--muted)}
 .calday.past .n{color:var(--muted)}
@@ -504,6 +518,13 @@ details.endsec[open] summary::after{content:"Gizle"}
 .setsec .row{margin:.55rem 0 .5rem}
 .setsec .row .lbl{width:100%;font-size:.875rem;margin:0}
 .setsec .hint{margin:.3rem 0 .4rem}
+.setsec .acts{margin-top:.5rem}
+.bkcheck{margin:.7rem 0 .2rem;padding:.85rem 1rem;border-radius:var(--r-field);background:var(--surf)}
+.bkcheck p{margin:0 0 .4rem}
+.bkcheck .bksum{font-weight:700}
+.bkremind{margin-top:1rem;padding:.9rem 1rem;border:1px solid var(--line);border-radius:var(--r-card);background:var(--paper)}
+.bkremind p{margin:0}
+.bkremind .hint{margin-top:.3rem}
 body.modal-open{overflow:hidden}
 .themeed{margin:.2rem 0 .6rem}
 .themeed .lbl{display:block;font-size:.875rem;margin:.5rem 0 .45rem}
@@ -836,6 +857,7 @@ body.vfs-on{overflow:hidden}
 </div></div>
 <div id="readprog"></div>
 <main class="wrap">
+  <div class="notice robanner" id="roBanner" role="alert" hidden><p id="roText"></p><div class="acts"><button class="main" id="roTake" type="button">Burada devam et</button></div></div>
   <section class="home" id="home">
     <h1>Bugün neyi merak ediyorsun?</h1>
     <form class="ask" id="askForm">
@@ -846,6 +868,7 @@ body.vfs-on{overflow:hidden}
     <p class="asksub">Türkçe ya da İngilizce yazabilirsin. Metin Wikipedia’dan alınıp seviyene göre yazılır.</p>
     <div class="notice" id="noSample" hidden>Metin hazırlamak için önce Anthropic API anahtarını gir. <button class="linkbtn" id="noSampleOpen" type="button">Ayarları aç</button></div>
     <div id="resumeBox"></div>
+    <div class="bkremind" id="bkRemind" hidden></div>
     <div class="lvcard" id="lvcard">
       <div class="gauge" id="gauge" aria-hidden="true"></div>
       <p class="levelinfo" id="levelInfo"></p>
@@ -984,6 +1007,23 @@ body.vfs-on{overflow:hidden}
     <section class="setsec">
       <h3>Video altyazısı</h3>
       <div id="setCap"></div>
+    </section>
+    <section class="setsec" id="bkBox">
+      <h3>Yedek</h3>
+      <p class="hint" id="bkState"></p>
+      <p class="hint" id="bkPersist"></p>
+      <div class="acts">
+        <button class="main" id="bkSave" type="button">Yedekle</button>
+        <button id="bkShare" type="button" hidden>Paylaş</button>
+        <span class="filebtn">Geri yükle<input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" aria-label="Geri yüklenecek yedek dosyasını seç"></span>
+      </div>
+      <div class="bkcheck" id="bkCheck" role="status" hidden></div>
+      <p class="hint">Yedek; metinlerini, kitaplarını, videolarını, Defter’ini, tekrar planını ve ayarlarını tek bir dosyada toplar. API anahtarı yedeğe girmez. Dosya İndirilenler klasörüne iner. “Paylaş” ile Drive’a ya da kendine e-postayla gönderebilirsin (dosyanın sonu .txt olabilir; geri yüklerken sorun olmaz).</p>
+    </section>
+    <section class="setsec">
+      <h3>Hata kaydı</h3>
+      <p class="hint" id="errState"></p>
+      <div class="acts"><button id="errCopy" type="button">Hata kaydını kopyala</button></div>
     </section>
     <section class="setsec" id="keyBox">
       <h3>API anahtarı</h3>
@@ -1350,29 +1390,53 @@ const col = () => state.db.collection("data/users/" + state.uid);
 // Every document lives in one IndexedDB store under the key "<collection path>/<doc id>".
 // "?test" in the address (used by tests/run.html) keeps tests away from the real data and key.
 const TEST_MODE = new URLSearchParams(location.search).has("test");
+// Database transactions still running (waitIdle uses it before a backup or a hand-over to another window).
+let dbBusy = 0;
+// No writes at all in a second window (state.readOnly) or while a backup is being restored (state.frozen):
+// set and delete then do nothing. Only replaceAll (the restore itself) writes regardless.
+const writesBlocked = () => !!(state.readOnly || state.frozen);
 function localDb() {
   const opened = new Promise((res, rej) => {
     const r = indexedDB.open(TEST_MODE ? "dal-test" : "dal", 1);
     r.onupgradeneeded = () => r.result.createObjectStore("docs");
-    r.onsuccess = () => res(r.result);
+    // Another page wants to upgrade or delete the database: let it, instead of blocking it.
+    r.onsuccess = () => { const db = r.result; db.onversionchange = () => db.close(); res(db); };
     r.onerror = () => rej(r.error);
   });
+  // fn returns a request (its result is the answer) or a function that builds the answer when the transaction ends.
   const run = (mode, fn) => opened.then((db) => new Promise((res, rej) => {
-    const t = db.transaction("docs", mode);
-    const req = fn(t.objectStore("docs"));
-    t.oncomplete = () => res(req.result);
-    t.onerror = t.onabort = () => rej(t.error || { code: "db_error" });
+    let ended = false;
+    const end = () => { if (!ended) { ended = true; dbBusy--; } };
+    dbBusy++;
+    let t, req;
+    try { t = db.transaction("docs", mode); req = fn(t.objectStore("docs")); } catch (e) { end(); rej(e); return; }
+    t.oncomplete = () => { end(); res(typeof req === "function" ? req() : req && req.result); };
+    t.onerror = t.onabort = () => { end(); rej(t.error || { code: "db_error" }); };
   }));
   return {
     ready: opened,
-    collection: (path) => ({
-      doc: (id) => ({
-        set: (data) => run("readwrite", (s) => s.put(data, path + "/" + id)).then(() => {}),
-        delete: () => run("readwrite", (s) => s.delete(path + "/" + id)).then(() => {}),
-      }),
-      get: () => run("readonly", (s) => s.getAll(IDBKeyRange.bound(path + "/", path + "/￿")))
-        .then((arr) => ({ docs: (arr || []).map((v) => ({ data: () => v })) })),
-    }),
+    collection: (path) => {
+      const range = () => IDBKeyRange.bound(path + "/", path + "/\uffff");
+      return {
+        doc: (id) => ({
+          set: (data) => (writesBlocked() ? Promise.resolve() : run("readwrite", (s) => s.put(data, path + "/" + id)).then(() => {})),
+          delete: () => (writesBlocked() ? Promise.resolve() : run("readwrite", (s) => s.delete(path + "/" + id)).then(() => {})),
+        }),
+        get: () => run("readonly", (s) => s.getAll(range()))
+          .then((arr) => ({ docs: (arr || []).map((v) => ({ data: () => v })) })),
+        // Every document with its id (for backups).
+        entries: () => run("readonly", (s) => {
+          const k = s.getAllKeys(range()), v = s.getAll(range());
+          return () => (k.result || []).map((key, i) => ({ id: String(key).slice(path.length + 1), data: v.result[i] }));
+        }),
+        // Restoring a backup: everything in the collection is replaced in one transaction (all or nothing).
+        replaceAll: (entries) => run("readwrite", (s) => {
+          s.delete(range());
+          entries.forEach((e) => s.put(e.data, path + "/" + e.id));
+          return () => entries.length;
+        }),
+      };
+    },
   };
 }
 
@@ -1662,6 +1726,13 @@ async function wikiSource(topic, signal, isTitle) {
 }
 const byId = (id) => state.library.find((d) => d.id === id);
 
+// A write that failed twice: tell the reader once in a while (a full phone is the usual cause), not on every save.
+function warnSaveFailed(e) {
+  const quota = !!e && (e.name === "QuotaExceededError" || /quota/i.test(String(e.message || "")));
+  if (Date.now() - (warnSaveFailed.at || 0) < 30000) return;
+  warnSaveFailed.at = Date.now();
+  toast(quota ? "Kaydedilemedi: telefonun depolaması dolu olabilir. Biraz yer açınca yeniden denenecek." : "Kaydedilemedi. Biraz sonra yeniden denenecek.", 6000);
+}
 let settingsTimer, settingsDirty = false;
 function saveSettings() {
   if (!state.db) return;
@@ -1676,6 +1747,7 @@ function writeSettings(retried) {
     console.warn(e);
     settingsDirty = true;
     if (!retried) settingsTimer = setTimeout(() => writeSettings(true), 2000);
+    else warnSaveFailed(e);
   });
 }
 // One write at a time per text; a newer copy waits for the running write. Pending saves flush when the app is hidden.
@@ -1711,6 +1783,7 @@ async function writeDoc(id, retried) {
       setTimeout(() => writeDoc(id, true), 1500 + Math.random() * 1000);
       return;
     }
+    warnSaveFailed(e);
   }
   inflight[id] = false;
   if (pendingDocs[id]) writeDoc(id);
@@ -1722,6 +1795,15 @@ function flushSaves() {
 }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushSaves(); });
 window.addEventListener("pagehide", flushSaves);
+// Resolves true once no save is waiting or running (false after `ms`).
+async function waitIdle(ms) {
+  const t0 = Date.now();
+  for (;;) {
+    if (!dbBusy && !nbDirty && !settingsDirty && !Object.keys(pendingDocs).length && !Object.values(inflight).some(Boolean)) return true;
+    if (Date.now() - t0 > ms) return false;
+    await sleep(50);
+  }
+}
 // Repairs ligatures in a text saved before fixLig existed. Taps store word positions, and joining
 // "signi cant" into one word shifts the positions after it, so each tap is moved to its word's new position.
 function ligView(v) {
@@ -1758,19 +1840,32 @@ function ligDoc(d) {
 // in the reader's level history are on the same scale. 2: frequency fallback, Turkish cognates, phrase words.
 // 3: listed words inside institution names count; person names are recognised.
 const SCORE_V = 5;
-function rescoreHistory() {
+// chunked (at startup): a few texts at a time, so a long history does not freeze the first screen.
+function rescoreHistory(chunked) {
   const s = state.settings;
-  if (s.scoreV === SCORE_V) return;
-  s.history = (s.history || []).map((e) => {
+  if (s.scoreV === SCORE_V || rescoreHistory.running) return;
+  const one = (e) => {
     const d = byId(e.id);
     if (!d || !d.finished || !Array.isArray(d.paragraphs) || !d.paragraphs.length) return e;
     const r = readerResult(d, measure(d.paragraphs, d.target, d.terms));
     d.result = Object.assign({}, d.result, r);
     saveDoc(d);
     return Object.assign({}, e, { text: r.text, reader: r.reader, capped: r.capped });
-  });
-  s.scoreV = SCORE_V;
-  saveSettings();
+  };
+  const done = () => { s.scoreV = SCORE_V; saveSettings(); renderLevels(); };
+  if (!chunked) { s.history = (s.history || []).map(one); done(); return; }
+  // Entries are replaced in place, so a text finished meanwhile is not lost.
+  const todo = (s.history || []).slice();
+  rescoreHistory.running = true;
+  const step = () => {
+    try {
+      todo.splice(0, 4).forEach((e) => { const i = s.history.indexOf(e); if (i >= 0) s.history[i] = one(e); });
+      if (todo.length) { setTimeout(step, 0); return; }
+      rescoreHistory.running = false;
+      done();
+    } catch (e) { rescoreHistory.running = false; logErr("rescore", e); }
+  };
+  step();
 }
 async function loadAll() {
   let all = null;
@@ -1787,8 +1882,9 @@ async function loadAll() {
   // (state.loadFailed): half-loaded data must never be saved over what is stored.
   let core = false;
   if (all) try {
-    all.forEach((d) => { try { if ((d.kind === "text" || d.kind === "import") && ligDoc(d)) saveDoc(d); } catch (e) { console.warn(e); } });
     const s = all.find((d) => d.kind === "settings");
+    // Texts saved before fixLig existed are repaired once; everything made since is already clean.
+    if (!(s && s.ligChecked)) all.forEach((d) => { try { if ((d.kind === "text" || d.kind === "import") && ligDoc(d)) saveDoc(d); } catch (e) { console.warn(e); } });
     if (s) {
       if (s.level && !s.start) { s.start = s.level; s.manual = s.level; }
       Object.assign(state.settings, s);
@@ -1806,8 +1902,9 @@ async function loadAll() {
       else nbMigrate();
     } catch (e) { console.warn(e); if (nb && nb.words) state.nb = nb; }
     core = true;
+    if (!state.settings.ligChecked) { state.settings.ligChecked = true; saveSettings(); }
     // Repairs: each one on its own, so one that fails does not skip the others.
-    bootStep("rescore", () => rescoreHistory());
+    bootStep("rescore", () => rescoreHistory(true));
     bootStep("schedule", () => { if (scheduleMissing()) saveNb(); });
     bootStep("errlog", () => {
       const oldLog = all.find((d) => d.kind === "errlog");
@@ -1829,6 +1926,85 @@ async function loadAll() {
 function bootStep(name, fn) {
   try { fn(); } catch (e) { console.warn(e); logErr("boot:" + name, e); }
 }
+
+/* Two windows at once (two tabs, or the installed app and a browser tab): each keeps its own copy of the data in
+   memory, so the one that saves last would undo the other's changes. Only the window holding the writer lock
+   (Web Locks; a BroadcastChannel question where locks are missing) saves. Another window shows a banner and
+   saves nothing; "Burada devam et" asks the first window to save and step back, then reloads with fresh data. */
+const LOCK_NAME = TEST_MODE ? "dal-test-writer" : "dal-writer";
+const WIN_ID = Math.random().toString(36).slice(2);
+const winChan = (() => { try { return typeof BroadcastChannel === "function" ? new BroadcastChannel(LOCK_NAME) : null; } catch (e) { return null; } })();
+let lockRelease = null;
+// mode: "try" (only if free), "steal" (take it even from another window). Resolves true when this window may write.
+function claimWriter(mode) {
+  if (navigator.locks && navigator.locks.request) {
+    return new Promise((res) => {
+      let held = false;
+      navigator.locks.request(LOCK_NAME, mode === "steal" ? { steal: true } : { ifAvailable: true }, (lock) => {
+        if (!lock) { res(false); return; }
+        held = true;
+        res(true);
+        return new Promise((r) => { lockRelease = r; });
+      }).catch(() => {
+        // Taken over by another window: stop writing here.
+        if (held) { lockRelease = null; if (!state.readOnly) setReadOnly(true, "taken"); } else res(true);
+      });
+    });
+  }
+  if (!winChan || mode !== "try") return Promise.resolve(true);
+  return new Promise((res) => {
+    let other = false;
+    const on = (ev) => { if (ev.data && ev.data.type === "here") other = true; };
+    winChan.addEventListener("message", on);
+    winChan.postMessage({ type: "hello", from: WIN_ID });
+    setTimeout(() => { winChan.removeEventListener("message", on); res(!other); }, 300);
+  });
+}
+function setReadOnly(on, why) {
+  state.readOnly = !!on;
+  const b = $("#roBanner");
+  if (!b) return;
+  b.hidden = !on;
+  $("#roText").textContent = why === "taken"
+    ? "Dal başka bir pencerede açıldı. Bu pencerede yaptıkların artık kaydedilmiyor."
+    : "Dal başka bir pencerede de açık. Veriler birbirinin üstüne yazılmasın diye bu pencerede yaptıkların kaydedilmiyor.";
+  const t = $("#roTake");
+  t.disabled = false;
+  t.textContent = "Burada devam et";
+}
+// The other window wants to continue: save what is waiting, then step back.
+async function handOver() {
+  if (state.readOnly) return;
+  flushSaves();
+  await waitIdle(3000);
+  setReadOnly(true, "taken");
+  if (lockRelease) { lockRelease(); lockRelease = null; }
+  if (winChan) winChan.postMessage({ type: "released", from: WIN_ID });
+}
+async function takeOver() {
+  const t = $("#roTake");
+  t.disabled = true;
+  t.textContent = "Bekleniyor…";
+  let released = false;
+  const on = (ev) => { if (ev.data && ev.data.type === "released") released = true; };
+  if (winChan) { winChan.addEventListener("message", on); winChan.postMessage({ type: "takeover", from: WIN_ID }); }
+  for (let i = 0; i < 70 && !released; i++) await sleep(50);
+  if (winChan) winChan.removeEventListener("message", on);
+  // Even if the other window did not answer (frozen in the background), this one takes the lock.
+  await claimWriter("steal");
+  // The reloaded page takes the lock even if this page's copy has not let go of it yet.
+  try { sessionStorage.setItem(LOCK_NAME + "-take", "1"); } catch (e) {}
+  reloadPage();
+}
+// Separate so tests can replace it.
+function reloadPage() { location.reload(); }
+if (winChan) winChan.onmessage = (ev) => {
+  const m = ev.data || {};
+  if (m.from === WIN_ID) return;
+  if (m.type === "hello" && !state.readOnly && state.db) winChan.postMessage({ type: "here", from: WIN_ID });
+  if (m.type === "takeover") handOver();
+};
+$("#roTake").onclick = () => takeOver();
 
 // Daily safety copy of the reading record (level history, taps, results), last 3 days kept.
 // Texts themselves stay in their own documents; this protects the record against a faulty update.
@@ -2276,6 +2452,7 @@ function openSettings() {
   renderReadPanel($("#setRead"));
   renderCapPanel($("#setCap"), { demo: true });
   renderLevels();
+  bootStep("backupbox", () => { $("#bkCheck").hidden = true; $("#bkCheck").innerHTML = ""; renderBackupBox(); renderErrBox(); });
   void st.offsetWidth;
   st.classList.add("open");
   document.body.classList.add("modal-open");
@@ -3712,7 +3889,8 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if (stat
 /* =========================================================
    Notebook
    ========================================================= */
-state.nb = { kind: "notebook", words: {} };
+// sv 2: review steps counted the new way (see gradeWord); an older notebook is converted once in nbUpgrade.
+state.nb = { kind: "notebook", words: {}, sv: 2 };
 const STATUS_TR = { new: "Yeni", partial: "Tahmin", familiar: "Tanıdık", learned: "Öğrenildi" };
 let nbTimer, nbDirty = false;
 function updateBadges() {
@@ -3720,6 +3898,7 @@ function updateBadges() {
   $("#rvCount").textContent = dueWords().length || "";
 }
 function renderResume() {
+  bootStep("bkremind", () => renderBkRemind());
   const box = $("#resumeBox");
   if (!box) return;
   box.innerHTML = "";
@@ -3751,10 +3930,16 @@ function renderResume() {
 function vResumable() {
   return (state.videos || []).filter((v) => v.openedAt && v.pos > 10 && !(v.dur > 0 && v.pos > v.dur - 15)).sort((a, b) => b.openedAt - a.openedAt)[0] || null;
 }
-function writeNb() {
+function writeNb(retried) {
   if (!state.db || !nbDirty || state.loadFailed) return;
   nbDirty = false;
-  col().doc("notebook").set(JSON.parse(JSON.stringify(state.nb))).catch((e) => { nbDirty = true; logErr("notebook", e); });
+  col().doc("notebook").set(JSON.parse(JSON.stringify(state.nb))).catch((e) => {
+    nbDirty = true;
+    logErr("notebook", e);
+    // Tried once more; if that fails too it waits for the next save or flush.
+    if (!retried) { clearTimeout(nbTimer); nbTimer = setTimeout(() => writeNb(true), 2000); }
+    else warnSaveFailed(e);
+  });
 }
 function saveNb() {
   updateBadges();
@@ -3767,11 +3952,15 @@ function saveNb() {
 function nbAdd(u, d, sentence, guess) {
   const key = norm(u.lemma);
   const w = state.nb.words[key] || { key, lemma: u.lemma, firstAt: Date.now(), docs: [], seenIn: [], seen: 0 };
-  w.tr = u.tr || w.tr || "";
-  w.def = u.def || w.def || "";
+  // A meaning the reader corrected by hand in the Defter is kept.
+  const ed = w.edited || {};
+  if (!ed.tr) w.tr = u.tr || w.tr || "";
+  if (!ed.def) w.def = u.def || w.def || "";
   w.cefr = u.cefr || w.cefr || "";
   w.type = u.type;
   w.forms = [...new Set([...(w.forms || []), u.text, ...(u.forms || [])])].slice(0, 12);
+  // A new sentence becomes the main example; the earlier ones are kept (at most 5).
+  if (sentence && w.sentence && w.sentence !== sentence) w.examples = [w.sentence, ...(w.examples || [])].filter((x, i, a) => x !== sentence && a.indexOf(x) === i).slice(0, 5);
   w.sentence = sentence || w.sentence || "";
   w.docId = d.id;
   w.docTitle = d.title;
@@ -3782,8 +3971,11 @@ function nbAdd(u, d, sentence, guess) {
   w.guess = !!guess;
   w.enc = 0;
   w.seen = 0;
-  // Looked up (again): the review plan starts over, first review tomorrow.
-  w.recall = { n: (w.recall && w.recall.n) || 0, streak: 0, okDates: [], due: planDay(1, key) };
+  // Looked up again: it comes back tomorrow at the latest. A word already answered in review keeps what it earned
+  // there (answers, step, days remembered); only a word never reviewed starts its plan over.
+  const r = w.recall;
+  if (r && r.n > 0) { const t1 = planDay(1, key); if (!r.due || r.due > t1) r.due = t1; }
+  else w.recall = { n: 0, streak: 0, okDates: [], due: planDay(1, key) };
   w.status = nbStatus(w);
   state.nb.words[key] = w;
   saveNb();
@@ -3795,7 +3987,13 @@ function setTapState(t, st) {
   const key = t.key.slice(2);
   const w = state.nb.words[key];
   if (st === "known") {
-    if (w) { w.docs = (w.docs || []).filter((x) => x !== d.id); if (!w.docs.length) delete state.nb.words[key]; saveNb(); }
+    // "Biliyordum": the word leaves this text. It leaves the Defter only if it has no history there (never
+    // reviewed, not learned); otherwise its progress would be lost.
+    if (w) {
+      w.docs = (w.docs || []).filter((x) => x !== d.id);
+      if (!w.docs.length && !(w.recall && w.recall.n > 0) && w.status !== "learned") delete state.nb.words[key];
+      saveNb();
+    }
   } else {
     const u = d.units.find((x) => norm(x.lemma) === key);
     const free = !t.idx.some((i) => state.m && state.m.counted[i]);
@@ -3809,13 +4007,15 @@ function setTapState(t, st) {
 function nbAfterFinish(d) {
   const tapped = new Set(d.taps.filter((t) => !t.known).map((t) => t.key.slice(2)));
   const text = " " + norm(d.paragraphs.join(" ")).replace(/[^a-z0-9'\- ]+/g, " ").replace(/\s+/g, " ") + " ";
-  const toks = text.split(" ").filter(Boolean).map((t) => new Set(candidates(t)));
+  // How many tokens can be each word: counted once for the text, not once per Defter word.
+  const counts = new Map();
+  text.split(" ").filter(Boolean).forEach((t) => new Set(candidates(t)).forEach((k) => counts.set(k, (counts.get(k) || 0) + 1)));
   let changed = false;
   Object.values(state.nb.words).forEach((w) => {
     if (tapped.has(w.key) || (w.seenIn || []).includes(d.id) || (w.docs || []).includes(d.id)) return;
     const count = w.key.includes(" ")
       ? (w.forms || [w.lemma]).reduce((a, f) => a + (text.split(" " + norm(f) + " ").length - 1), 0)
-      : toks.filter((c) => c.has(w.key)).length;
+      : counts.get(w.key) || 0;
     if (!count) return;
     w.seenIn = [...(w.seenIn || []), d.id].slice(-20);
     w.enc = (w.enc || 0) + Math.min(3, count);
@@ -3896,6 +4096,13 @@ function nbStatus(w) {
 }
 function nbUpgrade() {
   let changed = false;
+  // Before sv 2 the first review after a lookup waited 1 day again (1, 1, 3, 7…), so a stored step was one ahead
+  // of the interval the word actually waited. One step back keeps each word's next interval where it was meant to be.
+  if (state.nb.sv !== 2) {
+    Object.values(state.nb.words).forEach((w) => { if (w.recall && w.recall.streak > 0) w.recall.streak--; });
+    state.nb.sv = 2;
+    changed = true;
+  }
   Object.values(state.nb.words).forEach((w) => {
     if (w.enc == null) { w.enc = w.seen || 0; w.guess = w.status === "partial"; changed = true; }
     const st = nbStatus(w);
@@ -3903,7 +4110,11 @@ function nbUpgrade() {
   });
   if (changed) saveNb();
 }
-const dueOf = (w) => (w.recall && w.recall.due) || today();
+// A word without a review day (made by an older version, or restored) gets one at once, the same way startup does.
+const dueOf = (w) => {
+  if (!(w.recall && w.recall.due) && state.nb.words[w.key] === w && scheduleMissing()) saveNb();
+  return (w.recall && w.recall.due) || today();
+};
 function dueWords() {
   const t = today();
   return Object.values(state.nb.words)
@@ -3914,18 +4125,61 @@ function dueLabel(w) {
   const days = daysBetween(today(), dueOf(w));
   return days <= 0 ? "bugün" : days === 1 ? "yarın" : `${days} gün sonra`;
 }
+// The app may stay open past midnight: when it comes back, "today" moves on (badges, calendar, Defter).
+let lastDay = today();
+function dayCheck() {
+  const t = today();
+  if (t === lastDay) return false;
+  lastDay = t;
+  state.calSel = null;
+  state.calMonth = null;
+  bootStep("day", () => {
+    updateBadges();
+    if (curView() === "review" && !state.rv) renderReview();
+    if (curView() === "notebook") renderNotebook();
+  });
+  return true;
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") dayCheck(); });
+window.addEventListener("focus", () => dayCheck());
 // The Tekrar tab opens on the calendar; a session starts from its button (or from the notebook).
 function showReviewHome() {
   state.rv = null;
   show("review");
   renderReview();
 }
+// One session: at most RV_SESSION words, oldest due first; the rest wait for "Devam et".
+const RV_SESSION = 20;
 function startReview() {
-  const queue = dueWords().slice(0, 50).map((w) => w.key);
+  const queue = dueWords().slice(0, RV_SESSION).map((w) => w.key);
   if (!queue.length) return showReviewHome();
-  state.rv = { queue, i: 0, ok: 0 };
+  // first: queue length before forgotten words are added again at the end; asked: first answers given.
+  state.rv = { queue, i: 0, ok: 0, asked: 0, first: queue.length };
   state.rvLast = null;
   show("review");
+  renderReview();
+}
+// Words left over from missed days: the oldest RV_CAP stay on today, the rest move to the coming days, at most RV_CAP
+// a day counting what is already planned there. Only on the reader's request.
+function spreadOverdue() {
+  const t = today(), rest = dueWords().slice(RV_CAP);
+  if (!rest.length) return 0;
+  const load = dueLoad();
+  let d = addDays(t, 1);
+  rest.forEach((w) => {
+    load[w.recall.due] = (load[w.recall.due] || 1) - 1;
+    while ((load[d] || 0) >= RV_CAP) d = addDays(d, 1);
+    w.recall.due = d;
+    load[d] = (load[d] || 0) + 1;
+  });
+  saveNb();
+  return rest.length;
+}
+function endReview() {
+  const rv = state.rv;
+  if (rv) state.rvLast = { n: rv.asked, ok: rv.ok };
+  state.rv = null;
+  updateBadges();
   renderReview();
 }
 function markSentence(sentence, forms) {
@@ -3947,27 +4201,34 @@ function renderReview() {
   stopClip();
   box.innerHTML = "";
   box.append(el("h1", null, "Tekrar"));
-  if (rv && rv.i >= rv.queue.length) { state.rvLast = { n: rv.queue.length, ok: rv.ok }; state.rv = null; updateBadges(); }
+  // A word deleted from the Defter during the session leaves the queue, so the counter stays right.
+  while (rv && rv.i < rv.queue.length && !state.nb.words[rv.queue[rv.i]]) { rv.queue.splice(rv.i, 1); if (rv.i < rv.first) rv.first--; }
+  if (rv && rv.i >= rv.queue.length) { state.rvLast = { n: rv.asked, ok: rv.ok }; state.rv = null; updateBadges(); }
   if (!state.rv) return renderReviewHome(box);
   const w = state.nb.words[rv.queue[rv.i]];
-  if (!w) { rv.i++; return renderReview(); }
+  const again = rv.i >= rv.first;
   const card = el("div", "rvcard");
-  card.append(el("div", "rvprog", `${rv.i + 1} / ${rv.queue.length}`), el("div", "rvword", w.lemma));
+  card.append(el("div", "rvprog", `${rv.i + 1} / ${rv.queue.length}` + (again ? " · yeniden" : "")), el("div", "rvword", w.lemma));
   if (w.sentence) card.append(markSentence(w.sentence, [w.lemma, ...(w.forms || [])]));
   if (w.video && w.video.t != null) card.append(clipBox(w.video));
   card.append(el("p", "hint", "Anlamını hatırlamaya çalış, sonra göster."));
-  const acts = el("div", "acts");
-  acts.append(actBtn("Anlamını göster", () => {
-    acts.remove();
-    const ans = el("div", "rvans");
-    ans.append(el("p", "rvtr", w.tr || "…"));
-    if (w.def) ans.append(el("p", "def", w.def));
-    const a2 = el("div", "acts");
-    a2.append(actBtn("Hatırladım", () => answerReview(w, true), true), actBtn("Hatırlayamadım", () => answerReview(w, false)));
-    ans.append(a2);
-    card.append(ans);
-  }, true));
-  card.append(acts);
+  // The answer is laid out from the start but hidden under the button, so showing it does not move the page.
+  const stage = el("div", "rvstage");
+  const ans = el("div", "rvans");
+  ans.setAttribute("aria-hidden", "true");
+  ans.append(el("p", "rvtr", w.tr || "…"));
+  if (w.def) ans.append(el("p", "def", w.def));
+  const a2 = el("div", "acts rvgrade");
+  a2.append(actBtn("Bilemedim", () => answerReview(w, 0)), actBtn("Zor", () => answerReview(w, 1)), actBtn("Bildim", () => answerReview(w, 2), true));
+  ans.append(a2);
+  const reveal = el("div", "acts rvreveal");
+  reveal.append(actBtn("Anlamını göster", () => { reveal.remove(); ans.classList.add("on"); ans.removeAttribute("aria-hidden"); }, true));
+  stage.append(ans, reveal);
+  card.append(stage);
+  const end = el("button", "linkbtn rvend", "Bitir");
+  end.type = "button";
+  end.onclick = () => endReview();
+  card.append(end);
   box.append(card);
 }
 /* Review home: calendar and the word list */
@@ -4001,18 +4262,34 @@ function renderReviewHome(box) {
   const t = today(), due = dueWords();
   // Today
   const card = el("div", "rvcard rvtoday");
-  if (state.rvLast) card.append(el("p", "rvdone", `${state.rvLast.n} kelimeden ${state.rvLast.ok} tanesini hatırladın.`));
-  if (due.length) {
-    card.append(el("p", "rvnow", `Bugün ${due.length} kelime tekrar edilecek.`));
+  const last = state.rvLast;
+  if (last && last.n) card.append(el("p", "rvdone", `${last.n} kelimeden ${last.ok} tanesini hatırladın.`));
+  if (!Object.keys(state.nb.words).length) {
+    card.append(el("p", "rvnow", "Henüz tekrar edilecek kelime yok."),
+      el("p", "hint", "Okurken bilmediğin bir kelimeye dokun: Defter’e girer ve ertesi gün burada sorulur."));
     const acts = el("div", "acts");
-    acts.append(actBtn("Tekrara başla", () => startReview(), true));
+    acts.append(actBtn("Okumaya git", () => goTab("home"), true));
     card.append(acts);
+  } else if (due.length) {
+    card.append(el("p", "rvnow", last ? `${due.length} kelime daha bekliyor.` : `Bugün ${due.length} kelime tekrar edilecek.`));
+    const acts = el("div", "acts");
+    const label = last ? `Devam et (${due.length} kaldı)` : due.length > RV_SESSION ? `Bugün ${RV_SESSION} kelimeyle başla (${due.length} birikti)` : "Tekrara başla";
+    acts.append(actBtn(label, () => startReview(), true));
+    card.append(acts);
+    if (due.length > RV_CAP) {
+      const sp = el("button", "linkbtn", "Birikenleri sonraki günlere yay");
+      sp.type = "button";
+      sp.onclick = () => { const n = spreadOverdue(); toast(`${n} kelime sonraki günlere dağıtıldı.`); renderReview(); };
+      card.append(sp);
+    }
   } else {
     card.append(el("p", "rvnow", "Bugün tekrar edilecek kelime yok."));
+  }
+  if (Object.keys(state.nb.words).length && (!due.length || last)) {
     const next = Object.values(state.nb.words).map(dueOf).filter((d) => d > t).sort()[0];
     if (next) card.append(el("p", "hint", `Sıradaki tekrar ${daysBetween(t, next) === 1 ? "yarın" : dayTitle(next)}: ${Object.values(state.nb.words).filter((w) => dueOf(w) === next).length} kelime.`));
   }
-  card.append(el("p", "hint", `Yeni baktığın kelimeler ertesi gün gelir; hatırladıkça 1, 3, 7, 16, 35 ve 80 gün arayla, hatırlayamadıkların ertesi gün yeniden. Bir güne en fazla ${RV_CAP} kelime planlanır; dolan günün kelimesi en yakın boş güne geçer.`));
+  card.append(el("p", "hint", `Yeni baktığın kelimeler ertesi gün gelir. “Bildim” dedikçe aralık büyür: 3, 7, 16, 35, 80 gün. “Zor” aynı aralığı bir kez daha verir; “Bilemedim” ertesi güne alır ve kelimeyi bu tekrarın sonunda bir kez daha sorar. Bir güne en fazla ${RV_CAP} kelime planlanır; dolan günün kelimesi en yakın boş güne geçer.`));
   box.append(card);
   // Month
   const sel = state.calSel || t;
@@ -4060,8 +4337,9 @@ function renderReviewHome(box) {
   listOf("Baktığın kelimeler", [...((marked[sel] && marked[sel].entries()) || [])].map(([k, l]) => [l, trOf(k)]));
   if (sel <= t) {
     const seen = new Map();
-    (state.nb.log || []).filter((e) => e.d === sel).forEach((e) => seen.set(e.k, e.ok));
-    listOf("Tekrar ettiklerin", [...seen].map(([k, ok]) => [(nbw[k] && nbw[k].lemma) || k, ok ? "✓ hatırladın" : "✗ hatırlayamadın"]));
+    // Old entries have only ok (true/false); newer ones also g (0 Bilemedim, 1 Zor, 2 Bildim).
+    (state.nb.log || []).filter((e) => e.d === sel).forEach((e) => seen.set(e.k, e.g != null ? e.g : e.ok ? 2 : 0));
+    listOf("Tekrar ettiklerin", [...seen].map(([k, g]) => [(nbw[k] && nbw[k].lemma) || k, g === 2 ? "✓ hatırladın" : g === 1 ? "~ zorlandın" : "✗ bilemedin"]));
   }
   if (sel >= t) {
     const ws = sel === t ? due : Object.values(nbw).filter((w) => dueOf(w) === sel);
@@ -4075,9 +4353,7 @@ function renderReviewHome(box) {
 const WG_TR = { mine: "Seçtiklerim", seen: "Görüp seçmediklerim", unseen: "Hiç görmediklerim" };
 // Rows: the main list, the hand-checked opaque words, notebook words, and frequency-list words met in finished texts.
 // "Seen" means met in a finished text (the same rule as the notebook's encounters).
-function wordUniverse() {
-  const seen = new Map();
-  state.library.filter((d) => d.finished).forEach((d) => {
+function wuScan(d, seen) {
     (d.paragraphs || []).forEach((p) => splitSentences(p).forEach((s) => {
       let first = true;
       for (const m of s.matchAll(WORD_RE)) {
@@ -4090,7 +4366,20 @@ function wordUniverse() {
         seen.get(info.key).add(d.id);
       }
     }));
-  });
+}
+function wordUniverse() {
+  const seen = new Map();
+  state.library.filter((d) => d.finished).forEach((d) => wuScan(d, seen));
+  return wuRows(seen);
+}
+// The same, a few texts at a time, so a long history does not freeze the screen.
+async function wordUniverseAsync() {
+  const seen = new Map(), docs = state.library.filter((d) => d.finished);
+  for (let i = 0; i < docs.length; i++) { wuScan(docs[i], seen); if (i % 3 === 2) await sleep(0); }
+  await sleep(0);
+  return wuRows(seen);
+}
+function wuRows(seen) {
   const rows = new Map();
   const add = (k) => { if (rows.has(k)) return; const i = wordInfo(k); rows.set(k, { key: k, lemma: k, l: i ? i.l : 0 }); };
   LEXMAP.forEach((_, k) => add(k));
@@ -4108,7 +4397,20 @@ function wordUniverse() {
   return [...rows.values()];
 }
 function renderWordsPage(box) {
-  const all = (state.wu = state.wu && state.wu.v === wuVersion() ? state.wu : { v: wuVersion(), rows: wordUniverse() }).rows;
+  const v = wuVersion();
+  if (!(state.wu && state.wu.v === v)) {
+    box.append(el("p", "hint wucalc", "Hesaplanıyor…"));
+    if (!(state.wuP && state.wuP.v === v)) {
+      state.wuP = { v };
+      wordUniverseAsync().then((rows) => {
+        state.wu = { v, rows };
+        state.wuP = null;
+        if (curView() === "review" && !state.rv && state.rvTab === "words") renderReview();
+      }).catch((e) => { state.wuP = null; logErr("words", e); });
+    }
+    return;
+  }
+  const all = state.wu.rows;
   const g = state.wuG || "mine", lv = state.wuL || 0;
   box.append(el("p", "lvl", "Uygulamanın kelime listesi ve senin kelimelerin. “Gördüm” sayılması için kelimenin bitirdiğin bir metinde geçmesi gerekir."));
   const groups = el("div", "row wgroups");
@@ -4154,25 +4456,42 @@ function renderWordsPage(box) {
 // The word list is rebuilt only when finished texts or the notebook change.
 const wuVersion = () => (state.nbRev || 0) + ":" + state.library.map((d) => d.id + (d.finished ? "+" : "")).join(",");
 
-function answerReview(w, ok) {
+/* Scheduling. grade: 0 Bilemedim, 1 Zor, 2 Bildim (true/false from older callers mean 2/0).
+   recall.streak is the word's step on the INTERVALS ladder (1, 3, 7, 16, 35, 80 days). A word looked up waits
+   INTERVALS[0] = 1 day, at step 0. Then:
+   - Bildim: it climbs one step and waits that long: INTERVALS[streak + 1]. So 1 → 3 → 7 → 16 → 35 → 80.
+   - Zor: remembered with effort; it stays on its step and waits the same again: INTERVALS[streak].
+   - Bilemedim: two steps down (not to zero: what was learned is not all gone), back tomorrow, and the
+     days it was remembered on (okDates, which decide "Öğrenildi") are kept.
+   Bildim and Zor both count as remembered that day. planDay may move a day a little if it is full. */
+function gradeWord(w, grade) {
+  if (grade === true) grade = 2; else if (grade === false || grade == null) grade = 0;
   const r = w.recall || (w.recall = { n: 0, streak: 0, okDates: [] });
+  if (!Array.isArray(r.okDates)) r.okDates = [];
+  const top = INTERVALS.length - 1, s = Math.min(r.streak || 0, top);
   r.n = (r.n || 0) + 1;
   r.lastAt = Date.now();
-  if (ok) {
-    if (!r.okDates.includes(today())) r.okDates.push(today());
-    r.due = planDay(INTERVALS[Math.min(r.streak || 0, INTERVALS.length - 1)], w.key);
-    r.streak = (r.streak || 0) + 1;
-    state.rv.ok++;
-  } else {
-    r.streak = 0;
-    r.okDates = [];
-    r.due = planDay(1, w.key);
-  }
-  // Day-by-day answers, for the calendar.
-  state.nb.log = [...(state.nb.log || []), { d: today(), k: w.key, ok }].slice(-3000);
+  if (grade > 0 && !r.okDates.includes(today())) r.okDates.push(today());
+  if (grade === 2) { r.streak = Math.min(s + 1, top); r.due = planDay(INTERVALS[r.streak], w.key); }
+  else if (grade === 1) { r.streak = s; r.due = planDay(INTERVALS[s], w.key); }
+  else { r.streak = Math.max(0, s - 2); r.due = planDay(1, w.key); }
+  // Day-by-day answers, for the calendar (ok kept for older readers of the log).
+  state.nb.log = [...(state.nb.log || []), { d: today(), k: w.key, ok: grade > 0, g: grade }].slice(-3000);
   w.status = nbStatus(w);
   saveNb();
-  state.rv.i++;
+  return grade;
+}
+function answerReview(w, grade) {
+  const rv = state.rv;
+  if (!rv) return;
+  // A forgotten word asked again at the end of the session is practice only: its plan was already set.
+  if (rv.i < rv.first) {
+    grade = gradeWord(w, grade);
+    rv.asked++;
+    if (grade > 0) rv.ok++;
+    else rv.queue.push(w.key);
+  }
+  rv.i++;
   renderReview();
 }
 
@@ -4305,7 +4624,7 @@ function renderNotebook() {
   const intro = el("p", "lvl", `${all.length} kelime. Dokunduğun kelimeler buraya kendiliğinden düşer.`);
   intro.style.marginBottom = ".3rem";
   const how = el("details", "nbhow");
-  how.append(el("summary", null, "Kelimeler nasıl ilerler?"), el("p", null, "Sonraki metinlerde dokunmadan 3 kez karşılaşınca ya da tekrarda bir kez hatırlayınca Tanıdık olur. 3 farklı metinde toplam 8 karşılaşmayla ya da tekrarda iki ayrı günde hatırlayınca Öğrenildi olur. Yeniden dokunursan Yeni’ye döner."));
+  how.append(el("summary", null, "Kelimeler nasıl ilerler?"), el("p", null, "Sonraki metinlerde dokunmadan 3 kez karşılaşınca ya da tekrarda bir kez hatırlayınca Tanıdık olur. 3 farklı metinde toplam 8 karşılaşmayla ya da tekrarda iki ayrı günde hatırlayınca Öğrenildi olur. Yeniden dokunursan karşılaşma sayısı sıfırlanır ve kelime en geç ertesi gün tekrarda sorulur; tekrarda kazandığın ilerleme ve elle düzelttiğin anlam korunur."));
   box.append(el("h1", null, "Defterim"), intro, how);
   const q = el("input", "nbsearch");
   q.type = "search"; q.placeholder = "Kelime ya da Türkçesini ara"; q.value = state.nbQ || "";
@@ -4319,25 +4638,50 @@ function renderNotebook() {
     b.onclick = () => { state.nbF = k; renderNotebook(); };
     filters.append(b);
   });
-  const sort = el("button", "chip", state.nbSort === "az" ? "Sıra: A–Z" : "Sıra: son eklenen");
+  const SORTS = { recent: "Sıra: son eklenen", az: "Sıra: A–Z", due: "Sıra: tekrar günü" };
+  const sk = SORTS[state.nbSort] ? state.nbSort : "recent";
+  const sort = el("button", "chip", SORTS[sk]);
   sort.type = "button";
-  sort.onclick = () => { state.nbSort = state.nbSort === "az" ? "recent" : "az"; renderNotebook(); };
+  sort.onclick = () => { state.nbSort = { recent: "az", az: "due", due: "recent" }[sk]; state.nbN = 0; renderNotebook(); };
   filters.append(sort);
   const list = el("ul", "nblist");
+  const more = el("div", "acts");
   const due = dueWords().length;
   if (due) { const ra = el("div", "acts"); ra.append(actBtn(`Tekrar et (${due} kelime)`, () => startReview(), true)); box.append(ra); }
-  box.append(q, filters, list);
+  box.append(q, filters, list, more);
+  const cmp = sk === "az" ? (a, b) => a.lemma.localeCompare(b.lemma)
+    : sk === "due" ? (a, b) => dueOf(a).localeCompare(dueOf(b)) || a.lemma.localeCompare(b.lemma)
+    : (a, b) => (b.lastAt || 0) - (a.lastAt || 0);
+  // Long notebooks are drawn in parts.
   const draw = () => {
     list.innerHTML = "";
+    more.innerHTML = "";
     const qq = norm(q.value);
     const ws = all.filter((w) => cur === "all" || w.status === cur)
       .filter((w) => !qq || norm(w.lemma).includes(qq) || norm(w.tr || "").includes(qq))
-      .sort(state.nbSort === "az" ? (a, b) => a.lemma.localeCompare(b.lemma) : (a, b) => (b.lastAt || 0) - (a.lastAt || 0));
-    ws.forEach((w) => list.append(nbItem(w)));
+      .sort(cmp);
+    const n = Math.max(NB_PAGE, state.nbN || 0);
+    ws.slice(0, n).forEach((w) => list.append(nbItem(w)));
     if (!ws.length) list.append(el("li", "empty", all.length ? "Bu filtrede kelime yok." : "Henüz kelime yok. Okurken dokunduğun kelimeler burada birikir."));
+    if (ws.length > n) more.append(actBtn(`Daha fazla göster (${(ws.length - n).toLocaleString("tr-TR")} kaldı)`, () => { state.nbN = n + NB_PAGE; draw(); }));
   };
-  q.oninput = () => { state.nbQ = q.value; draw(); };
+  q.oninput = () => { state.nbQ = q.value; state.nbN = 0; draw(); };
   draw();
+}
+const NB_PAGE = 150;
+// A button that asks once ("Emin misin?") and goes back to normal if the second tap does not come within 3 s.
+function confirmBtn(label, sureLabel, fn) {
+  let timer;
+  return actBtn(label, (btn) => {
+    if (!btn.classList.contains("sure")) {
+      btn.classList.add("sure");
+      btn.textContent = sureLabel;
+      timer = setTimeout(() => { btn.classList.remove("sure"); btn.textContent = label; }, 3000);
+      return;
+    }
+    clearTimeout(timer);
+    fn(btn);
+  });
 }
 // How far a word is from the next status, along each path.
 function nbProgress(w) {
@@ -4361,7 +4705,9 @@ function nbItem(w) {
   const head = el("button", "nbhead");
   head.type = "button";
   const trEl = el("span", "nbtr", w.tr || "");
-  head.append(el("span", "nbl", w.lemma), trEl, el("span", "nbst st-" + w.status, STATUS_TR[w.status] || ""));
+  head.append(el("span", "nbl", w.lemma), trEl);
+  if (dueOf(w) <= today()) { const dot = el("span", "nbdue", "●"); dot.title = "Bugün tekrarda"; dot.setAttribute("aria-label", "bugün tekrarda"); head.append(dot); }
+  head.append(el("span", "nbst st-" + w.status, STATUS_TR[w.status] || ""));
   const prog = nbProgress(w);
   const bar = el("div", "nbbar");
   const fill = el("i");
@@ -4378,22 +4724,29 @@ function nbItem(w) {
   if (w.cefr) meta.push(w.cefr);
   meta.push(`sonraki metinlerde ${w.enc || 0} kez dokunmadan karşılaştın (${(w.seenIn || []).length} metinde)`);
   if (w.recall && w.recall.n) meta.push(`tekrarda ${(w.recall.okDates || []).length} farklı günde hatırladın, sonraki tekrar ${dueLabel(w)}`);
-  if (w.docTitle) meta.push(`${w.video ? "videosu" : "ilk karşılaştığın metin"}: ${w.docTitle}`);
+  if (w.docTitle) {
+    const gone = w.video ? !vById(w.video.doc) : !(w.docId && byId(w.docId));
+    meta.push(`${w.video ? "videosu" : "ilk karşılaştığın metin"}: ${w.docTitle}${gone ? (w.video ? " (video silindi)" : " (metin silindi)") : ""}`);
+  }
   prog.lines.forEach(([lead, rest]) => { const p = el("p", "nbnext"); p.append(el("b", null, lead), rest); body.append(p); });
   body.append(el("p", "hint", meta.join("; ")));
-  const trIn = el("input", "nbedit"); trIn.value = w.tr || ""; trIn.placeholder = "Türkçe karşılık";
-  const defIn = el("input", "nbedit"); defIn.value = w.def || ""; defIn.placeholder = "İngilizce tanım";
-  trIn.onchange = () => { w.tr = trIn.value.trim(); trEl.textContent = w.tr; saveNb(); };
-  defIn.onchange = () => { w.def = defIn.value.trim(); saveNb(); };
+  if ((w.examples || []).length) {
+    const ex = el("details", "nbhow nbex");
+    ex.append(el("summary", null, `Başka örnekler (${w.examples.length})`));
+    w.examples.forEach((s) => ex.append(markSentence(s, [w.lemma, ...(w.forms || [])])));
+    body.append(ex);
+  }
+  const trIn = el("input", "nbedit"); trIn.value = w.tr || ""; trIn.placeholder = "Türkçe karşılık"; trIn.setAttribute("aria-label", "Türkçe karşılık");
+  const defIn = el("input", "nbedit"); defIn.value = w.def || ""; defIn.placeholder = "İngilizce tanım"; defIn.setAttribute("aria-label", "İngilizce tanım");
+  // Edited by hand: a later lookup of the same word does not overwrite it.
+  trIn.onchange = () => { w.tr = trIn.value.trim(); w.edited = Object.assign({}, w.edited, { tr: true }); trEl.textContent = w.tr; saveNb(); };
+  defIn.onchange = () => { w.def = defIn.value.trim(); w.edited = Object.assign({}, w.edited, { def: true }); saveNb(); };
   const acts = el("div", "acts");
   const src = w.docId && byId(w.docId);
   if (src) acts.append(actBtn("Metne git", () => openDoc(src)));
   if (w.video && vById(w.video.doc)) acts.append(actBtn("Videoya git", () => openVideo(w.video.doc, w.video.t)));
-  if (w.status === "learned" || w.status === "familiar") acts.append(actBtn("Yeniden öğren", () => { w.enc = 0; w.seen = 0; w.guess = false; w.recall = { n: 0, streak: 0, okDates: [], due: planDay(1, w.key) }; w.status = nbStatus(w); saveNb(); renderNotebook(); }));
-  acts.append(actBtn("Sil", (btn) => {
-    if (!btn.dataset.sure) { btn.dataset.sure = "1"; btn.textContent = "Emin misin? Sil"; return; }
-    delete state.nb.words[w.key]; saveNb(); renderNotebook();
-  }));
+  if (w.status === "learned" || w.status === "familiar") acts.append(confirmBtn("Yeniden öğren", "Emin misin? İlerleme sıfırlanır", () => { w.enc = 0; w.seen = 0; w.guess = false; w.recall = { n: 0, streak: 0, okDates: [], due: planDay(1, w.key) }; w.status = nbStatus(w); saveNb(); renderNotebook(); }));
+  acts.append(confirmBtn("Sil", "Emin misin? Sil", () => { delete state.nb.words[w.key]; saveNb(); renderNotebook(); }));
   body.append(trIn, defIn, acts);
   if (w.video && w.video.t != null) body.insertBefore(clipBox(w.video), trIn);
   li.append(head, bar, body);
@@ -4415,9 +4768,22 @@ let pdfjsP = null;
 function loadPdfJs() {
   if (pdfjsP) return pdfjsP;
   const base = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
-  const load = (src) => new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = src; sc.onload = res; sc.onerror = () => rej(new Error("yüklenemedi: " + src)); document.head.append(sc); });
+  // Fetched with CORS (cdnjs allows it), so the service worker can keep a normal copy instead of an "opaque" one that
+  // costs ~7 MB of storage quota each; the hashes (checked against cdnjs's own) make sure the files are exactly these.
+  const load = (src, sri) => new Promise((res, rej) => {
+    const sc = document.createElement("script");
+    sc.crossOrigin = "anonymous";
+    sc.integrity = sri;
+    sc.src = src;
+    sc.onload = res;
+    sc.onerror = () => rej(new Error("yüklenemedi: " + src));
+    document.head.append(sc);
+  });
   // The worker script is loaded on the page itself, so PDF.js runs without a separate worker.
-  pdfjsP = Promise.all([load(base + "pdf.min.js"), load(base + "pdf.worker.min.js")]).then(() => {
+  pdfjsP = Promise.all([
+    load(base + "pdf.min.js", "sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e"),
+    load(base + "pdf.worker.min.js", "sha384-SnzOobpRMLXZ52iJvZm/C0fYw0OQemTXzTjIsdsfMcrCtCEe9qgzxTd3RSklO5x2"),
+  ]).then(() => {
     window.pdfjsLib.GlobalWorkerOptions.workerSrc = base + "pdf.worker.min.js";
     return window.pdfjsLib;
   }).catch((e) => { pdfjsP = null; throw e; });
@@ -7767,6 +8133,198 @@ function setupKeyBox() {
 }
 
 /* =========================================================
+   Backup and restore (Settings → Yedek)
+   One JSON file with every document Dal keeps on this phone (texts, books, videos, Defter with its review plan,
+   settings, safety snapshots, error log), each with its database id. The API key is kept apart, in localStorage,
+   and is never part of it. Restoring replaces everything (one database transaction: all or nothing), after a
+   safety copy of the current data has been downloaded.
+   ========================================================= */
+const BACKUP_FORMAT = 1;
+const BK_KINDS = new Set(["text", "import", "settings", "notebook", "snapshot", "errlog", "video", "writing"]);
+const BK_LS = TEST_MODE ? "dal-last-backup-test" : "dal-last-backup";
+const BK_SNOOZE = TEST_MODE ? "dal-backup-snooze-test" : "dal-backup-snooze";
+const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const longDate = (t) => new Date(t).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+function backupCounts(docs) {
+  const c = { texts: 0, books: 0, words: 0, videos: 0 };
+  docs.forEach(({ data: d }) => {
+    if (!d) return;
+    if (d.kind === "text") { if (!d.importId) c.texts++; }
+    else if (d.kind === "import") c.books++;
+    else if (d.kind === "video") c.videos++;
+    else if (d.kind === "notebook") c.words += Object.keys(d.words || {}).length;
+  });
+  return c;
+}
+const backupSummary = (c) => `${c.texts} metin, ${c.books} kitap, ${c.words} kelime, ${c.videos} video`;
+const backupOf = (docs) => ({ app: "dal", format: BACKUP_FORMAT, scoreV: SCORE_V, exportedAt: new Date().toISOString(), counts: backupCounts(docs), docs });
+// What is stored, after the saves still waiting have been written.
+async function makeBackup() {
+  flushSaves();
+  if (!state.loadFailed) await waitIdle(3000);
+  return backupOf(await col().entries());
+}
+// Separate so tests can catch the file instead of downloading it.
+function downloadFile(name, text) {
+  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+// Android's share sheet takes only some file types; a .json file may be refused, the same text as .txt is not.
+function shareFileOf(name, text) {
+  if (!(navigator.share && navigator.canShare)) return null;
+  const cands = [new File([text], name, { type: "application/json" }), new File([text], name.replace(/\.json$/, ".txt"), { type: "text/plain" })];
+  for (const f of cands) { try { if (navigator.canShare({ files: [f] })) return f; } catch (e) {} }
+  return null;
+}
+async function backupNow(share) {
+  // Asking now, on a tap, is when the browser is most willing to keep the data for good.
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then(() => renderBackupBox()).catch(() => {});
+  const b = await makeBackup();
+  const name = `dal-yedek-${today()}.json`, text = JSON.stringify(b);
+  if (share) {
+    const f = shareFileOf(name, text);
+    if (!f) { downloadFile(name, text); }
+    else {
+      try { await navigator.share({ files: [f], title: "Dal yedeği" }); }
+      catch (e) { if (e && e.name === "AbortError") return; throw e; }
+    }
+  } else downloadFile(name, text);
+  lsSet(BK_LS, String(Date.now()));
+  renderBackupBox();
+  renderBkRemind();
+  toast(`Yedeklendi: ${backupSummary(b.counts)}.`, 4000);
+}
+// Checks a chosen file. Returns { backup, counts, skipped } or { error } (Turkish, for the reader).
+function parseBackup(text) {
+  let b;
+  try { b = JSON.parse(text); } catch (e) { return { error: "Dosya okunamadı: bir Dal yedeği değil ya da bozuk." }; }
+  if (!b || typeof b !== "object" || b.app !== "dal" || !Array.isArray(b.docs)) return { error: "Bu dosya bir Dal yedeği değil." };
+  if (typeof b.format !== "number" || b.format > BACKUP_FORMAT) return { error: "Bu yedek Dal’ın daha yeni bir sürümüyle alınmış. Önce uygulamayı güncelle (kapatıp iki kez aç), sonra yeniden dene." };
+  const ids = new Set();
+  for (const e of b.docs) {
+    if (!e || typeof e.id !== "string" || !e.id || ids.has(e.id) || !e.data || typeof e.data !== "object" || typeof e.data.kind !== "string") return { error: "Yedek dosyası bozuk: bazı kayıtlar eksik ya da hatalı." };
+    ids.add(e.id);
+  }
+  // Kinds this version does not know are left out (named in the summary), the rest is restored.
+  const docs = b.docs.filter((e) => BK_KINDS.has(e.data.kind));
+  if (!docs.some((e) => ["settings", "notebook", "text", "import", "video"].includes(e.data.kind))) return { error: "Bu yedek boş: içinde metin, kelime ya da ayar yok." };
+  return { backup: Object.assign({}, b, { docs }), counts: backupCounts(docs), skipped: b.docs.length - docs.length };
+}
+async function onBackupFile(file) {
+  const box = $("#bkCheck");
+  box.innerHTML = "";
+  box.hidden = false;
+  if (state.readOnly) { box.append(el("p", "err", "Dal başka bir pencerede açık. Geri yüklemeyi o pencerede yap ya da önce bu pencerede “Burada devam et”e bas.")); return; }
+  let text = "";
+  try { text = await file.text(); } catch (e) { box.append(el("p", "err", "Dosya okunamadı.")); return; }
+  const r = parseBackup(text);
+  if (r.error) { box.append(el("p", "err", r.error)); return; }
+  const when = r.backup.exportedAt && !isNaN(Date.parse(r.backup.exportedAt)) ? " (" + longDate(Date.parse(r.backup.exportedAt)) + ")" : "";
+  box.append(el("p", "bksum", `Yedek${when}: ${backupSummary(r.counts)}.`));
+  if (r.skipped) box.append(el("p", "hint", `${r.skipped} kayıt bu sürümde tanınmadığı için atlanacak.`));
+  // A restore is allowed even when the stored data could not be read (state.loadFailed): that is the case it rescues.
+  box.append(el("p", "err", "Geri yüklersen bu telefondaki şu anki Dal verilerinin hepsi silinir, yerine yedektekiler gelir."),
+    el("p", "hint", "Önce şu anki verilerin ayrı bir dosyaya iner (dal-yedek-oncesi-….json); bir yanlışlık olursa onu geri yükleyebilirsin."));
+  const acts = el("div", "acts");
+  acts.append(actBtn("Değiştir ve geri yükle", (btn) => doRestore(r.backup, btn), true), actBtn("Vazgeç", () => { box.hidden = true; box.innerHTML = ""; }));
+  box.append(acts);
+}
+async function doRestore(b, btn) {
+  if (state.readOnly || state.frozen) return;
+  btn.disabled = true;
+  btn.textContent = "Geri yükleniyor…";
+  // 1. Safety copy of what is stored now (it may be unreadable: often the very reason for a restore).
+  try {
+    flushSaves();
+    if (!state.loadFailed) await waitIdle(3000);
+    const cur = await col().entries();
+    if (cur.length) downloadFile(`dal-yedek-oncesi-${today()}.json`, JSON.stringify(backupOf(cur)));
+  } catch (e) { logErr("restore:safety", e); }
+  // 2. From here on nothing in memory is saved, or the old copy would be written over the restored data.
+  state.frozen = true;
+  try { await col().replaceAll(b.docs); }
+  catch (e) {
+    logErr("restore", e);
+    state.frozen = false;
+    btn.disabled = false;
+    btn.textContent = "Değiştir ve geri yükle";
+    $("#bkCheck").append(el("p", "err", e && e.name === "QuotaExceededError" ? "Geri yüklenemedi: telefonda yer yok. Verilerin değişmedi." : "Geri yüklenemedi. Verilerin değişmedi."));
+    return;
+  }
+  toast("Yedek geri yüklendi. Uygulama yeniden açılıyor…", 4000);
+  setTimeout(() => reloadPage(), 700);
+}
+function renderBackupBox() {
+  const last = +lsGet(BK_LS) || 0;
+  $("#bkState").textContent = last ? `Son yedek: ${longDate(last)}.` : "Bu telefonda henüz yedek almadın.";
+  const pe = $("#bkPersist");
+  if (navigator.storage && navigator.storage.persisted) {
+    navigator.storage.persisted().then((on) => {
+      pe.textContent = on ? "Tarayıcı verileri koruyor: evet. Telefonda yer azalsa da Dal’ın verileri kendiliğinden silinmez."
+        : "Tarayıcı verileri koruyor: hayır. Telefonda yer azalırsa tarayıcı Dal’ın verilerini silebilir; ara sıra yedek al.";
+    }).catch(() => { pe.textContent = ""; });
+  } else pe.textContent = "Tarayıcı verileri koruyor: bilinmiyor (bu tarayıcı söylemiyor).";
+  $("#bkShare").hidden = !shareFileOf("dal-yedek.json", "{}");
+}
+// Home: a quiet card when there is data at least a week old and no backup for 30 days. "Şimdi değil" hides it for 30 days.
+function renderBkRemind() {
+  const box = $("#bkRemind");
+  if (!box) return;
+  box.innerHTML = "";
+  box.hidden = true;
+  if (!state.db || state.loadFailed || state.readOnly) return;
+  const now = Date.now(), MONTH = 30 * DAY;
+  const last = +lsGet(BK_LS) || 0, snooze = +lsGet(BK_SNOOZE) || 0;
+  if (now - last < MONTH || now - snooze < MONTH) return;
+  let first = Infinity;
+  state.library.forEach((d) => { if (d.createdAt < first) first = d.createdAt; });
+  (state.videos || []).forEach((v) => { if (v.createdAt < first) first = v.createdAt; });
+  Object.values(state.nb.words).forEach((w) => { if (w.firstAt < first) first = w.firstAt; });
+  if (!(now - first >= 7 * DAY)) return;
+  box.hidden = false;
+  box.append(el("p", null, last ? "Son yedeğinin üzerinden bir ay geçti." : "Metinlerin ve Defter’in yalnızca bu telefonda duruyor."),
+    el("p", "hint", "Yedek alırsan telefon değişse ya da tarayıcı verileri silse de kaybolmazlar."));
+  const acts = el("div", "acts");
+  acts.append(actBtn("Yedekle", () => backupNow(false).catch((e) => { logErr("backup", e); toast("Yedek alınamadı."); }), true),
+    actBtn("Şimdi değil", () => { lsSet(BK_SNOOZE, String(Date.now())); renderBkRemind(); }));
+  box.append(acts);
+}
+function renderErrBox() {
+  const n = (state.errlog || []).length;
+  $("#errState").textContent = n ? `${n} kayıt var. Bir sorun yaşarsan kopyalayıp geliştiriciye gönderebilirsin; metinlerin ve kelimelerin içinde yok.` : "Kayıtlı hata yok.";
+  $("#errCopy").disabled = !n;
+}
+async function copyErrlog() {
+  const text = JSON.stringify({ app: "dal", at: new Date().toISOString(), ua: navigator.userAgent, items: state.errlog || [] }, null, 1);
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; }
+  catch (e) {
+    try {
+      const ta = el("textarea");
+      ta.value = text;
+      ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+      document.body.append(ta);
+      ta.select();
+      ok = document.execCommand("copy");
+      ta.remove();
+    } catch (_) {}
+  }
+  toast(ok ? "Hata kaydı kopyalandı." : "Kopyalanamadı.");
+  return ok;
+}
+$("#bkSave").onclick = () => backupNow(false).catch((e) => { logErr("backup", e); toast("Yedek alınamadı."); });
+$("#bkShare").onclick = () => backupNow(true).catch((e) => { logErr("backup", e); toast("Paylaşılamadı."); });
+$("#bkFile").onchange = (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) onBackupFile(f); };
+$("#errCopy").onclick = () => copyErrlog();
+
+/* =========================================================
    Startup
    ========================================================= */
 // Every step on its own (bootStep): an error in one is logged and the app still opens on Oku with its data.
@@ -7783,6 +8341,10 @@ bootStep("appbar", () => setAppbar("home"));
     await db.ready;
     state.db = db; state.uid = "local";
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    // Another window already writes: this one only reads (decided before loading, which may already save repairs).
+    let take = false;
+    try { take = sessionStorage.getItem(LOCK_NAME + "-take") === "1"; sessionStorage.removeItem(LOCK_NAME + "-take"); } catch (e) {}
+    if (!(await claimWriter(take ? "steal" : "try"))) setReadOnly(true);
   } catch (e) { console.warn(e); }
   $("#noDb").hidden = !!state.db && !state.loadFailed;
   try { if (state.db) await loadAll(); } catch (e) { console.warn(e); logErr("boot", e); }
