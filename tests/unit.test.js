@@ -541,3 +541,131 @@ suite("Ağaç düzeni", (t) => {
     lib.splice(0, lib.length, ...keep);
   });
 });
+
+// Video transcripts: own short fixtures in each format (no real transcripts).
+suite("Video altyazı ayrıştırma", (t) => {
+  const P = (raw) => A("parseTranscript")(raw);
+  const flat = (r) => r.chapters.flatMap((c) => c.sentences);
+  const show = (ss) => ss.map((s) => s.t + "|" + s.text).join(" / ");
+  t("zaman etiketi sayıları tutarsa siliniyor, tutmazsa metin korunuyor", () => {
+    const L = A("trLabel");
+    eq(L("8 saniyePython courses", 8), "Python courses");
+    eq(L("1 dakika 5 saniyeprojects", 65), "projects");
+    eq(L("7 dakikaprogramming", 420), "programming");
+    eq(L("10 dakika 2 saniyethen", 602), "then");
+    eq(L("1 saat 2 dakika 3 saniyeend", 3723), "end");
+    eq(L("8 saniye10 seconds later", 8), "10 seconds later", "text starting with a number");
+    eq(L("1 minute, 1 secondsome", 61), "some", "English, singular unit before s");
+    eq(L(" 5 seconds", 5), "");
+    eq(L("5 minutes later", 5), "5 minutes later", "numbers do not match: kept");
+  });
+  t("Türkçe panel kopyası: ilk satır zamansız, bölüm, [music], saat, rakamla başlayan metin", () => {
+    const r = P(`Hello and welcome. Today we start
+0:088 saniyePython courses. First I will [Music] show you
+0:1515 saniyethe tools.
+2. bölüm: Course roadmap
+1:051 dakika 5 saniye[music]
+1:101 dakika 10 saniyeWe have ten projects. I led
+7:007 dakikaprogramming teams for years.
+7:107 dakika 10 saniye10 people asked me why.
+1:02:031 saat 2 dakika 3 saniyeThat is the end.`);
+    eq(r.timed, true);
+    eq(r.chapters.length, 2, "chapters");
+    eq(r.chapters[0].title, ""); eq(r.chapters[0].start, 0);
+    eq(show(r.chapters[0].sentences), "0|Hello and welcome. / 0|Today we start Python courses. / 8|First I will show you the tools.");
+    eq(r.chapters[1].title, "Course roadmap"); eq(r.chapters[1].start, 65, "starts at its first line, even [music]");
+    eq(show(r.chapters[1].sentences), "70|We have ten projects. / 70|I led programming teams for years. / 430|10 people asked me why. / 3723|That is the end.");
+  });
+  t("İngilizce panel: zaman ayrı satırda, etiket ayrı satırda, boşluklu biçim", () => {
+    const r = P(`0:00
+0 seconds
+Welcome back to the channel.
+0:05
+5 seconds
+1 more thing before we start.
+Chapter 2: Setup
+1:011 minute, 1 secondsome tools are free. Others cost money.
+1:20 Install them now.`);
+    eq(r.timed, true);
+    eq(show(r.chapters[0].sentences), "0|Welcome back to the channel. / 5|1 more thing before we start.");
+    eq(r.chapters[1].title, "Setup"); eq(r.chapters[1].start, 61);
+    eq(show(r.chapters[1].sentences), "61|some tools are free. / 61|Others cost money. / 80|Install them now.");
+  });
+  t("srt: zamanlar, etiketler, [Applause] siliniyor", () => {
+    const r = P(`1
+00:00:01,000 --> 00:00:03,500
+<i>Good morning, everyone.</i>
+
+2
+00:00:03,600 --> 00:00:06,000
+Today we talk about
+rivers &amp; lakes.
+
+3
+00:01:02,250 --> 00:01:04,000
+[Applause] Thank you!
+`);
+    eq(r.timed, true); eq(r.chapters.length, 1);
+    eq(show(flat(r)), "1|Good morning, everyone. / 3.6|Today we talk about rivers & lakes. / 62.25|Thank you!");
+  });
+  t("vtt: YouTube'un kayan tekrarları bir kez sayılıyor, satır içi etiketler siliniyor", () => {
+    const r = P(`WEBVTT
+Kind: captions
+Language: en
+
+00:00:00.000 --> 00:00:02.000 align:start position:0%
+${" "}
+So<00:00:00.400><c> today</c><c> we</c>
+
+00:00:02.000 --> 00:00:02.010 align:start position:0%
+So today we
+${" "}
+
+00:00:02.010 --> 00:00:04.000 align:start position:0%
+So today we
+look<00:00:02.500><c> at</c><c> rivers.</c>
+
+00:00:04.000 --> 00:00:06.000 align:start position:0%
+look at rivers.
+They are long.
+`);
+    eq(show(flat(r)), "0|So today we look at rivers. / 4|They are long.");
+    // the same with the one-space lines stripped by an editor, a NOTE block and cue ids
+    const r2 = P(`WEBVTT
+
+NOTE made by hand
+for a test
+
+c1
+00:00:00.000 --> 00:00:02.000
+
+So<c> today</c> we
+
+c2
+00:00:02.010 --> 00:00:04.000
+So today we
+look at rivers.`);
+    eq(show(flat(r2)), "0|So today we look at rivers.");
+  });
+  t("düz metin: zamansız cümleler ve bölümler", () => {
+    const r = P("The sun is hot. It is very big!\n\nChapter 2: Moon\nThe moon is cold.");
+    eq(r.timed, false);
+    eq(r.chapters.length, 2);
+    eq(show(r.chapters[0].sentences), "null|The sun is hot. / null|It is very big!");
+    eq(r.chapters[1].title, "Moon"); eq(r.chapters[1].start, null);
+  });
+  t("noktalamasız otomatik altyazı 12–25 kelimelik parçalara bölünüyor", () => {
+    const lines = [];
+    for (let i = 0; i < 10; i++) lines.push(`0:${String(i * 5).padStart(2, "0")}word${i}a word${i}b word${i}c word${i}d word${i}e`);
+    const ss = flat(P(lines.join("\n")));
+    eq(ss.length, 3, "pieces");
+    eq(ss.map((s) => s.t).join(","), "0,20,40");
+    ss.slice(0, -1).forEach((s) => { const n = A("wc")(s.text); assert(n >= 12 && n <= 25, n + " words"); });
+    eq(ss.map((s) => s.text).join(" ").split(" ").length, 50, "no word lost");
+    eq(ss[1].text.split(" ")[0], "word4a", "cut at a segment boundary");
+  });
+  t("boş girdi çökmüyor", () => {
+    eq(P("").chapters.length, 0);
+    eq(P("[music]\n♪♪").chapters.length, 0);
+  });
+});

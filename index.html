@@ -4147,6 +4147,181 @@ function chunkBlocks(blocks, maxWords = partWords()) {
   return out;
 }
 
+/* =========================================================
+   Video transcripts (step 1: parsing only, no screen yet)
+   parseTranscript(raw) → { chapters: [{ title, start, sentences: [{ t, text }] }], timed }
+   - t, start: seconds from the start of the video (srt/vtt keep milliseconds); null when
+     the input has no times at all (timed: false).
+   - title: the chapter heading from the transcript; "" for the part before the first heading.
+   Reads: the YouTube "Show transcript" panel copied as text (Turkish or English UI; the
+   spoken time label glued to the text, or the time on its own line), .srt, .vtt (also
+   YouTube's rolling auto captions) and plain text.
+   ========================================================= */
+const TR_UNIT = { saat: 3600, hour: 3600, hours: 3600, dakika: 60, minute: 60, minutes: 60, saniye: 1, second: 1, seconds: 1 };
+// Sounds, not speech: [music], [Applause], (laughter), ♪. A fixed word list, so real
+// bracketed words in a quote ("[he] said") stay.
+const TR_NOISE = /[\[(]\s*(?:[a-zçğıöşü]+\s+)?(?:music|applause|laughter|laughing|laughs|cheering|cheers|clapping|inaudible|silence|foreign|crosstalk|noise|sighs|chuckles|whistling|müzik|alkış|alkışlar|kahkaha|gülüşmeler)(?:\s+[a-zçğıöşü]+)?\s*[\])]|[♪♫]+/gi;
+// H:MM:SS or M:SS at the start of a panel line (the hour form is tried first).
+const TR_TS = /^(?:(\d{1,2}):)?(\d{1,3}):(\d{2})/;
+// srt "00:00:08,120 -->" and vtt "00:08.120 -->"
+const TR_CUE = /^\s*(?:(\d+):)?(\d{1,2}):(\d{2})[.,](\d{1,3})\s*-->/;
+// Chapter headings in the panel: "2. bölüm: Course roadmap", "Bölüm 2: …", "Chapter 2: …"
+const TR_HEAD = /^(?:\d+\.\s*bölüm|bölüm\s+\d+|chapter\s+\d+)(?:\s*[:：.\-–—]\s*|\s*$)(.*)$/i;
+
+// The panel repeats the time in words right after the timestamp ("1:051 dakika 5 saniyeText").
+// Strip it only when its numbers add up to the timestamp, so text that starts with a
+// number ("8 saniye10 people came") keeps its number.
+function trLabel(rest, total) {
+  const re = /^[\s,]*(?:and\s+|ve\s+)?(\d{1,2})\s*(saat|dakika|saniye|hours?|minutes?|seconds?)/i;
+  let i = 0, sum = 0, end = -1;
+  for (let k = 0; k < 3; k++) {
+    const m = re.exec(rest.slice(i));
+    if (!m) break;
+    let unit = m[2].toLowerCase(), len = m[0].length;
+    // "1 second" + "some…": the plural "s" belongs to the text
+    if (+m[1] === 1 && /s$/.test(unit) && TR_UNIT[unit.slice(0, -1)]) { unit = unit.slice(0, -1); len--; }
+    sum += +m[1] * TR_UNIT[unit]; i += len;
+    if (sum === total) end = i;
+  }
+  return end < 0 ? rest : rest.slice(end);
+}
+function trPanelItems(lines) {
+  const items = [];
+  let pend = null, last = null, timed = false;
+  lines.forEach((line0) => {
+    const line = line0.trim();
+    if (!line) return;
+    const m = TR_TS.exec(line);
+    if (m && +m[3] < 60 && (!m[1] || +m[2] < 60)) {
+      const t = (+m[1] || 0) * 3600 + +m[2] * 60 + +m[3];
+      const text = trLabel(line.slice(m[0].length), t).trim();
+      timed = true;
+      if (!text) { pend = t; return; } // time alone on its line: the text follows
+      pend = null;
+      items.push(last = { t, text });
+      return;
+    }
+    const hd = TR_HEAD.exec(line);
+    if (hd) { items.push({ head: hd[1].trim() }); last = null; return; }
+    if (pend !== null) {
+      const text = trLabel(line, pend).trim();
+      if (!text) return; // the label on a line of its own
+      items.push(last = { t: pend, text });
+      pend = null;
+      return;
+    }
+    // lines break mid-sentence: an untimed line continues the segment above it
+    if (last) last.text += " " + line;
+    else items.push(last = { t: null, text: line });
+  });
+  return { items, timed };
+}
+const trEntities = (s) => s.replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, "&");
+function trCueItems(lines) {
+  const items = [], recent = [];
+  let t = null, skip = false;
+  lines.forEach((line0, i) => {
+    const line = line0.trim();
+    const m = TR_CUE.exec(line);
+    if (m) {
+      t = Math.round(((+m[1] || 0) * 3600 + +m[2] * 60 + +m[3] + +("0." + m[4])) * 1000) / 1000;
+      skip = false;
+      return;
+    }
+    // Not "text = lines up to the next blank line": YouTube vtt has blank-looking lines
+    // inside cues, and editors strip their spaces. Instead every line after a timing line
+    // is text, except a cue number or id (the line right before a timing line) and
+    // NOTE/STYLE/REGION blocks.
+    if (!line) return;
+    if (/^(NOTE|STYLE|REGION)\b/.test(line0)) { skip = true; return; }
+    if (t == null || skip || TR_CUE.test(lines[i + 1] || "")) return;
+    const text = trEntities(line.replace(/<[^>]*>/g, "").replace(/\{\\[^}]*\}/g, "")).replace(/\s+/g, " ").trim();
+    if (!text) return;
+    // YouTube auto captions roll: each cue repeats the line before it. Keep a line only
+    // the first time it shows up (with that cue's time).
+    if (recent.includes(text)) return;
+    recent.push(text);
+    if (recent.length > 2) recent.shift();
+    items.push({ t, text });
+  });
+  return { items, timed: items.length > 0 };
+}
+const trTidy = (s) => s.replace(TR_NOISE, " ").replace(/(^|\s)>>+/g, " ").replace(/\s+/g, " ").replace(/\s+([.,!?;:])/g, "$1").trim();
+// Captions without punctuation: cut at segment boundaries into pieces of about 12–25
+// words, so the reader never gets one endless "sentence".
+function trChunks(parts) {
+  const out = [];
+  let cur = null;
+  const close = () => { if (cur && cur.words.length) out.push({ t: cur.t, text: cur.words.join(" ") }); cur = null; };
+  parts.forEach((p) => {
+    let w = p.text.split(" ");
+    while (w.length > 25) { close(); out.push({ t: p.t, text: w.slice(0, 20).join(" ") }); w = w.slice(20); }
+    if (cur && cur.words.length + w.length > 25) close();
+    if (!cur) cur = { t: p.t, words: [] };
+    cur.words.push(...w);
+    const n = cur.words.length;
+    if ((n >= 12 && /[.!?…,;:]["”’)]?$/.test(cur.words[n - 1])) || n >= 18) close();
+  });
+  close();
+  // a tiny tail reads better joined to the piece before it
+  const a = out[out.length - 2], b = out[out.length - 1];
+  if (a && wc(b.text) < 4 && wc(a.text) + wc(b.text) <= 30) { a.text += " " + b.text; out.pop(); }
+  return out;
+}
+function trSentences(segs) {
+  let text = "";
+  const starts = [];
+  segs.forEach((s) => { if (text) text += " "; starts.push(text.length); text += s.text; });
+  const segAt = (pos) => {
+    let lo = 0, hi = starts.length - 1;
+    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (starts[mid] <= pos) lo = mid; else hi = mid - 1; }
+    return lo;
+  };
+  const words = wc(text), ends = (text.match(/[.!?…]["”’)]?(?=\s|$)/g) || []).length;
+  if (words > 40 && words / Math.max(ends, 1) > 40) return trChunks(segs);
+  const out = [];
+  let from = 0;
+  splitSentences(text).forEach((s) => {
+    const pos = text.indexOf(s, from);
+    from = pos + s.length;
+    const a = segAt(pos), b = segAt(from - 1);
+    if (wc(s) > 50 && b > a) {
+      // one very long run inside punctuated text: cut it at the segments it spans
+      const parts = [];
+      for (let i = a; i <= b; i++) {
+        const lo = Math.max(starts[i], pos), hi = Math.min(i + 1 < starts.length ? starts[i + 1] : text.length, from);
+        const p = text.slice(lo, hi).trim();
+        if (p) parts.push({ t: segs[i].t, text: p });
+      }
+      out.push(...trChunks(parts));
+    } else out.push({ t: segs[a].t, text: s.trim() });
+  });
+  return out;
+}
+function parseTranscript(raw) {
+  const lines = String(raw || "").replace(/^﻿/, "").replace(/\r\n?/g, "\n").split("\n");
+  const r = lines.some((l) => TR_CUE.test(l)) ? trCueItems(lines) : trPanelItems(lines);
+  // untimed text in a timed transcript (a first line without a time) gets the time before it, or 0
+  if (r.timed) {
+    let prev = 0;
+    r.items.forEach((it) => { if (it.head === undefined) { if (it.t == null) it.t = prev; else prev = it.t; } });
+  }
+  const chapters = [];
+  let cur = { title: "", start: null, segs: [] };
+  r.items.forEach((it) => {
+    if (it.head !== undefined) { chapters.push(cur); cur = { title: it.head, start: null, segs: [] }; return; }
+    // the chapter starts at its first line, even when that line was only [music]
+    if (cur.start == null) cur.start = it.t;
+    const text = trTidy(it.text);
+    if (text) cur.segs.push({ t: it.t, text });
+  });
+  chapters.push(cur);
+  return {
+    chapters: chapters.filter((c) => c.segs.length).map((c) => ({ title: c.title, start: c.start, sentences: trSentences(c.segs) })),
+    timed: r.timed,
+  };
+}
+
 function createImport(title, secs, source, cover, chapterTitles) {
   const imp = { kind: "import", id: "i" + Date.now().toString(36), title, source, cover: cover || null, createdAt: Date.now(), sections: [], words: secs.reduce((a, s) => a + s.w, 0), cut: !!secs.cut };
   const target = round(targetScore());
