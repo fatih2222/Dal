@@ -94,7 +94,7 @@ article h1,#tree h1,#importdoc h1{font-family:var(--serif);font-weight:600;font-
 .score{font-family:var(--serif);font-size:1.75rem;font-weight:600;margin:0 0 .5rem!important}
 
 /* ---------- Buttons: filled, outlined, tonal (on), text ---------- */
-.primary,.ghost,.acts button,.filebtn,.bookdel{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:2.75rem;padding:.45rem 1.2rem;border-radius:999px;border:1px solid var(--outline);background:transparent;color:var(--ink);font:inherit;font-size:.9375rem;font-weight:700;line-height:1.2;text-align:center;cursor:pointer;transition:transform .12s var(--ease),background-color .15s,border-color .15s,color .15s}
+.primary,.ghost,.acts button,.filebtn,.bookdel,.vplink{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:2.75rem;padding:.45rem 1.2rem;border-radius:999px;border:1px solid var(--outline);background:transparent;color:var(--ink);font:inherit;font-size:.9375rem;font-weight:700;line-height:1.2;text-align:center;cursor:pointer;transition:transform .12s var(--ease),background-color .15s,border-color .15s,color .15s}
 .primary,.acts button.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .acts button.on{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
 .primary:disabled,.acts button:disabled{opacity:.45;cursor:default}
@@ -527,7 +527,19 @@ body.modal-open{overflow:hidden}
 .vplayer{position:sticky;top:calc(var(--ab) + env(safe-area-inset-top,0px));z-index:5;background:var(--bg);margin:0 -1rem;padding:.25rem 1rem .5rem}
 .vframe{position:relative;width:min(100%,calc(36vh * 16 / 9));aspect-ratio:16/9;margin:0 auto;border-radius:var(--r-field);overflow:hidden;background:#000}
 .vframe iframe,.vframe>div{position:absolute;inset:0;width:100%;height:100%;border:0}
-.vframe .vpmsg{display:flex;align-items:center;justify-content:center;text-align:center;padding:1rem;background:var(--surf);color:var(--ink);font-size:.875rem;line-height:1.45}
+.vframe .vpmsg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;text-align:center;padding:.75rem 1rem;background:var(--surf);color:var(--ink);font-size:.875rem;line-height:1.45;overflow-y:auto}
+.vpmsg p{margin:0}
+.vpmsg .acts{justify-content:center;margin:0}
+.vplink{text-decoration:none}
+/* Shorts: an upright 9:16 frame, at most ~40% of the screen high outside full screen. */
+.vplayer.vshort:not(.vfs) .vframe{aspect-ratio:9/16;width:min(100%,calc(40vh * 9 / 16))}
+.vtools{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 .5rem}
+.vtools .vfsbtn{margin:0}
+.vhead .vsync{display:inline-flex;align-items:center;border:1px solid var(--outline);border-radius:999px;color:var(--ink);background:none}
+.vhead .vsync button{color:var(--ink)}
+.vhead .vsync button:active{background:var(--accent-soft)}
+.vnotr .acts{margin-top:.5rem}
+#vMsg .acts{margin-top:.6rem}
 .vhead h1{font-family:var(--serif);font-weight:600;font-size:1.25rem;line-height:1.3;margin:.75rem 0 .25rem}
 .vhead .lvl{margin-bottom:.5rem}
 #videoplay .chaps{margin:.5rem 0 1rem}
@@ -550,7 +562,12 @@ body.modal-open{overflow:hidden}
 /* Full screen video: the player box itself fills the screen (real Fullscreen API, or fixed as a fallback).
    Over the video: the current sentence with tappable words, a few controls that fade after 3 s, and the word card.
    Fixed colours on purpose: they sit over video, not over the theme. */
-.vcap,.vfsx,.vsync,.vfsaa,.vctl,.vcapset{display:none}
+.vcap,.vfsx,.vsync,.vfsaa,.vctl,.vcapset,.vtap,.vseek{display:none}
+/* A clear layer over the video in full screen (taps: controls, double tap ±5 s); off while YouTube is not playing or paused. */
+.vfs .vtap{display:block;position:absolute;inset:0;z-index:1;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.vfs .vtap.off{display:none}
+.vfs .vseek{display:block;position:absolute;top:50%;z-index:2;transform:translateY(-50%);padding:.5rem 1rem;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font-family:var(--sans);font-size:1rem;font-weight:700;pointer-events:none;opacity:0;transition:opacity .2s var(--ease)}
+.vseek.l{left:12%}.vseek.r{right:12%}.vseek.on{opacity:1}
 .vplayer.vfs{position:fixed;inset:0;z-index:30;margin:0;padding:0;background:#000;width:100%;height:100%}
 body.vfs-on{overflow:hidden}
 .vfs .vframe{width:100%;height:100%;aspect-ratio:auto;border-radius:0}
@@ -706,13 +723,14 @@ body.vfs-on{overflow:hidden}
       <p class="empty" id="vidEmpty">Henüz video yok. Aşağıdan bir YouTube videosu ve transkriptini ekle; videoyu izlerken metnini okur, kelimelere dokunursun.</p>
     </section>
     <section class="vsec" id="vidNew">
-      <h2>Yeni video</h2>
-      <p class="lvl">İngilizce bir YouTube videosunun bağlantısını ve transkriptini (konuşmaların yazılı hali) ekle.</p>
+      <h2 id="vFormHead">Yeni video</h2>
+      <p class="lvl">İngilizce bir YouTube videosunun bağlantısını ve transkriptini (konuşmaların yazılı hali) ekle. Transkripti sonra da ekleyebilirsin.</p>
       <input id="vUrl" class="nbsearch" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="YouTube bağlantısı: https://youtu.be/…" aria-label="YouTube bağlantısı">
       <input id="vTitle" class="nbsearch" type="text" autocomplete="off" placeholder="Başlık (boş bırakırsan YouTube’dan alınır)" aria-label="Başlık">
       <textarea id="vTr" class="imptext" placeholder="Transkripti buraya yapıştır" aria-label="Transkript"></textarea>
       <div class="acts">
         <button class="main" id="vGo" type="button">Videoyu ekle</button>
+        <button id="vCancel" type="button" hidden>Vazgeç</button>
         <span class="filebtn">Dosya seç (.srt, .vtt, .txt)<input type="file" id="vFile" accept=".srt,.vtt,.txt,text/plain,text/vtt" aria-label="Transkript dosyası seç"></span>
       </div>
       <p class="hint" id="vMsg"></p>
@@ -1977,6 +1995,7 @@ const VIEW_TITLES = { video: "Video", library: "Kitaplık", trees: "Ağaçlar", 
 const AB_ICON = {
   settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   tree: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="19" r="2"/><path d="M6 7v10M6 12h10"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
 };
 function abButton(label, html, fn) {
   const b = el("button", "abtn");
@@ -2006,6 +2025,7 @@ function setAppbar(view) {
   } else if (view === "videoplay") {
     const v = vById(state.curVideo);
     title.textContent = v ? v.title : "Video";
+    if (v) acts.append(abButton("Videoyu düzenle", AB_ICON.edit, () => vEdit(v.id)));
   } else if (view === "tree") {
     const r = byId(state.treeRoot);
     title.textContent = r ? r.title : VIEW_TITLES.tree;
@@ -4557,14 +4577,27 @@ const PARSE_V = 2;
 // A saved video whose transcript was read by an older parseTranscript is read again from its stored raw text,
 // but its sentences are only replaced when they stay word for word the same (taps and looked-up words point at
 // word numbers in them) or nothing was tapped yet. Videos saved before PARSE_V 2 have no raw text: see vSpread.
+const vKey = (chs) => (chs || []).map((c) => c.title + "\u0001" + c.sentences.map((x) => x.text).join("\u0002")).join("\u0003");
+// Anything of the reader's that points at word or sentence numbers in this video's transcript.
+const vUsed = (v) => ["units", "taps", "sentHelps", "phrasal"].some((k) => Array.isArray(v[k]) && v[k].length)
+  || ["translations", "simplified", "sentTr", "structure"].some((k) => v[k] && typeof v[k] === "object" && Object.keys(v[k]).length);
 function vReparse(v) {
   if (typeof v.raw !== "string" || (v.parseV || 0) >= PARSE_V) return;
   const p = parseTranscript(v.raw);
-  const key = (chs) => chs.map((c) => c.title + "\u0001" + c.sentences.map((x) => x.text).join("\u0002")).join("\u0003");
-  const used = (v.units && v.units.length) || (v.taps && v.taps.length);
-  if (p.chapters.length && (!used || key(p.chapters) === key(v.chapters))) { v.chapters = p.chapters; v.timed = p.timed; }
+  if (p.chapters.length && (!vUsed(v) || vKey(p.chapters) === vKey(v.chapters))) { v.chapters = p.chapters; v.timed = p.timed; }
   v.parseV = PARSE_V;
   saveDoc(v);
+}
+// A new transcript for a saved video (Düzenle, or the same video added again). The same rule as vReparse: the reader's
+// taps, phrases, translations… stay only when the sentences stay word for word the same; otherwise they are cleared
+// (the reader was told first). Defter words keep their own sentence and video time, so they are never affected.
+function vSetTranscript(v, raw, p) {
+  const same = vKey(p.chapters) === vKey(v.chapters);
+  v.chapters = p.chapters; v.timed = p.timed; v.raw = raw; v.parseV = PARSE_V;
+  if (!same) {
+    ["units", "taps", "phrasal", "terms", "sentHelps"].forEach((k) => { v[k] = []; });
+    ["translations", "simplified", "sentTr", "structure"].forEach((k) => { v[k] = {}; });
+  }
 }
 // Videos saved before PARSE_V 2: sentences that began in the same caption line all got that line's time, so only
 // the last of them was ever shown. Spread them at a speaking pace (15 characters a second), evenly before the next time.
@@ -4589,9 +4622,25 @@ function vSpread(T, texts) {
   return out;
 }
 // The 11-character video id from any YouTube link (watch?v=, youtu.be/, shorts/, embed/, live/, m.youtube…), or null.
+// Share text with a link inside ("Watch this https://youtu.be/…") works too: the first YouTube link in it counts.
 function ytId(raw) {
   const s = String(raw || "").trim();
   if (/^[\w-]{11}$/.test(s)) return s;
+  const l = ytIdOne(s) ? null : ytLinkIn(s);
+  return l ? l.id : ytIdOne(s);
+}
+const YT_URL_RE = /(?:https?:\/\/)?(?:[\w-]+\.)*(?:youtube(?:-nocookie)?\.com|youtu\.be)\/[^\s<>"'”’]*/gi;
+// The first YouTube video link inside a text: { url, id }, or null.
+function ytLinkIn(text) {
+  for (const m of String(text || "").matchAll(YT_URL_RE)) {
+    const url = m[0].replace(/[.,;:!?)\]]+$/, ""), id = ytIdOne(url);
+    if (id) return { url, id };
+  }
+  return null;
+}
+const ytShort = (raw) => { const l = ytLinkIn(raw); return !!l && /\/shorts\//i.test(l.url); };
+const ytLink = (id, t) => `https://www.youtube.com/watch?v=${id}&t=${Math.max(0, Math.floor(t || 0))}s`;
+function ytIdOne(s) {
   let u;
   try { u = new URL(/^[a-z]+:\/\//i.test(s) ? s : "https://" + s); } catch (e) { return null; }
   const h = u.hostname.toLowerCase().replace(/^(www|m|music)\./, "");
@@ -4610,18 +4659,20 @@ const fmtTime = (sec) => {
 };
 const vMsg = (t, err) => { const m = $("#vMsg"); m.textContent = t || ""; m.className = err ? "err" : "hint"; };
 const vSentCount = (v) => v.chapters.reduce((a, c) => a + c.sentences.length, 0);
-// The video's title from YouTube's oEmbed service (allowed from any page); "" when it cannot be reached.
-async function ytTitle(id) {
+// The video's title from YouTube's oEmbed service (allowed from any page), and whether its frame is upright (a Short):
+// { title, tall }; title "" when it cannot be reached.
+async function ytInfo(id) {
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 6000);
   try {
     const r = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id), { signal: ctl.signal });
-    if (!r.ok) return "";
-    const j = await r.json();
-    return String((j && j.title) || "").trim().slice(0, 200);
-  } catch (e) { return ""; } finally { clearTimeout(tm); }
+    if (!r.ok) return { title: "", tall: false };
+    const j = (await r.json()) || {};
+    return { title: String(j.title || "").trim().slice(0, 200), tall: j.width > 0 && j.height > j.width };
+  } catch (e) { return { title: "", tall: false }; } finally { clearTimeout(tm); }
 }
 function showVideos() {
   show("video");
+  vFormClear();
   renderVideos();
 }
 function renderVideos() {
@@ -4632,7 +4683,7 @@ function renderVideos() {
     const b = el("button", "open");
     b.type = "button";
     const n = vSentCount(v);
-    const meta = v.dur ? `${fmtTime(Math.min(v.pos || 0, v.dur))} / ${fmtTime(v.dur)}` : `${n} cümle`;
+    const meta = !n ? "transkript yok" : v.dur ? `${fmtTime(Math.min(v.pos || 0, v.dur))} / ${fmtTime(v.dur)}` : `${n} cümle`;
     b.append(el("span", "t", v.title), el("span", "m", meta));
     b.onclick = () => openVideo(v.id);
     const del = el("button", "del", "Sil");
@@ -4665,41 +4716,153 @@ function deleteVideo(v) {
   }
   renderVideos();
 }
+// Does a transcript look English? Of its first ~300 words, at least half must be words the lists know. A transcript
+// that YouTube translated automatically (Turkish, say) fails this; the reader is warned and may still save it.
+function vLooksEnglish(chapters) {
+  const toks = [];
+  for (const c of chapters || []) for (const x of c.sentences) {
+    for (const m of x.text.matchAll(/\p{L}[\p{L}'’]*/gu)) { toks.push(m[0]); if (toks.length >= 300) break; }
+    if (toks.length >= 300) break;
+  }
+  if (toks.length < 8) return true;
+  const known = toks.filter((w) => /^[a-z'’]+$/i.test(w) && (w === "I" || !!wordInfo(norm(w).replace(/'s$/, "")))).length;
+  return known / toks.length >= 0.5;
+}
+const V_NOT_EN = "Bu metin İngilizce görünmüyor — YouTube transkripti otomatik çevirmiş olabilir (transkript panelinde dili İngilizce seç). Yine de kaydetmek için düğmeye bir kez daha bas.";
+// The form serves both a new video and editing a saved one (state.vEdit). A step that needs a second press
+// (empty or non-English transcript, clearing the reader's marks) remembers what it asked about in state.vForce;
+// the same press with the same form contents goes on.
+function vFormClear() {
+  state.vEdit = null; state.vEditRaw = null; state.vForce = null;
+  $("#vUrl").value = ""; $("#vTitle").value = ""; $("#vTr").value = ""; $("#vFile").value = "";
+  $("#vFormHead").textContent = "Yeni video";
+  $("#vGo").textContent = "Videoyu ekle";
+  $("#vCancel").hidden = true;
+  vMsg("");
+}
+// A saved transcript as text for the form; videos saved before the raw text was kept get their sentences back.
+function vRawOf(v) {
+  if (typeof v.raw === "string") return v.raw;
+  return v.chapters.map((c) => (c.title ? c.title + "\n" : "") + c.sentences.map((x) => (v.timed && x.t != null ? fmtTime(x.t) + "\n" : "") + x.text).join("\n")).join("\n");
+}
+function vEdit(id) {
+  const v = vById(id);
+  if (!v) return;
+  showVideos();
+  state.vEdit = id;
+  const raw = vRawOf(v);
+  state.vEditRaw = raw;
+  $("#vUrl").value = v.short ? "https://www.youtube.com/shorts/" + v.videoId : "https://youtu.be/" + v.videoId;
+  $("#vTitle").value = v.title;
+  $("#vTr").value = raw;
+  $("#vFormHead").textContent = "Videoyu düzenle";
+  $("#vGo").textContent = "Kaydet";
+  $("#vCancel").hidden = false;
+  vMsg(v.chapters.length ? "Başlığı, bağlantıyı ya da transkripti değiştirip Kaydet’e bas." : "Transkripti kutuya yapıştır ya da bir dosya seç, sonra Kaydet’e bas.");
+  requestAnimationFrame(() => { const f = $("#vidNew"); if (f && f.scrollIntoView) f.scrollIntoView({ block: "start" }); });
+}
+// A question under the form with its own buttons (same video added twice).
+function vAsk(msg, btns) {
+  const m = $("#vMsg");
+  m.className = "err";
+  m.textContent = msg;
+  const acts = el("span", "acts");
+  btns.forEach(([label, fn, main]) => { const b = el("button", main ? "main" : null, label); b.type = "button"; b.onclick = fn; acts.append(b); });
+  m.append(acts);
+}
 async function addVideo() {
   const btn = $("#vGo");
   if (btn.disabled) return;
-  const id = ytId($("#vUrl").value);
-  if (!id) return vMsg($("#vUrl").value.trim() ? "Bu bir YouTube bağlantısına benzemiyor. Örnek: https://www.youtube.com/watch?v=… ya da https://youtu.be/…" : "Önce videonun YouTube bağlantısını yapıştır.", true);
-  const p = parseTranscript($("#vTr").value);
-  if (!p.chapters.length) return vMsg("Transkript boş görünüyor. Videonun transkriptini kutuya yapıştır ya da bir .srt, .vtt veya .txt dosyası seç.", true);
-  let title = $("#vTitle").value.trim();
-  if (!title) {
+  const ed = state.vEdit ? vById(state.vEdit) : null;
+  if (state.vEdit && !ed) vFormClear();
+  const forced = state.vForce;
+  state.vForce = null;
+  btn.textContent = ed ? "Kaydet" : "Videoyu ekle";
+  const ask = (key, msg, label) => {
+    if (forced === key) return true;
+    state.vForce = key;
+    vMsg(msg, true);
+    btn.textContent = label;
+    return false;
+  };
+  const url = $("#vUrl").value;
+  const id = ytId(url);
+  if (!id) return vMsg(url.trim() ? "Bu bir YouTube bağlantısına benzemiyor. Örnek: https://www.youtube.com/watch?v=… ya da https://youtu.be/…" : "Önce videonun YouTube bağlantısını yapıştır.", true);
+  const raw = $("#vTr").value;
+  const p = parseTranscript(raw);
+  const trChanged = !ed || raw !== state.vEditRaw;
+  if (trChanged && p.chapters.length && !vLooksEnglish(p.chapters) && !ask("lang|" + raw, V_NOT_EN, ed ? "Yine de kaydet" : "Yine de ekle")) return;
+  const other = state.videos.find((x) => x.videoId === id && x !== ed);
+  if (other) {
+    if (ed) return vMsg(`Bu bağlantı listendeki başka bir videoya ait: “${other.title}”.`, true);
+    const open = () => { vFormClear(); openVideo(other.id); };
+    if (!p.chapters.length) return vAsk(`Bu video zaten listende: “${other.title}”.`, [["Var olanı aç", open, true]]);
+    const lose = vUsed(other) && vKey(p.chapters) !== vKey(other.chapters);
+    return vAsk(`Bu video zaten listende: “${other.title}”. Transkriptini bu yeni metinle değiştirebilirsin${lose ? " (bu videoda dokunduğun kelimelerin işaretleri silinir; Defter’deki kelimelerin kalır)" : ""} ya da var olanı açabilirsin.`, [
+      ["Transkriptini değiştir", () => { vSetTranscript(other, raw, p); saveDoc(other); open(); }, true],
+      ["Var olanı aç", open],
+    ]);
+  }
+  if (trChanged && !p.chapters.length && !ask("empty|" + id + "|" + raw,
+    ed ? "Transkript kutusu boş: kaydedersen videonun transkripti kaldırılır. Emin isen düğmeye bir kez daha bas."
+      : "Transkript boş görünüyor. Videonun transkriptini kutuya yapıştır ya da bir .srt, .vtt veya .txt dosyası seç. Transkripti sonra eklemek istersen düğmeye bir kez daha bas.",
+    ed ? "Transkriptsiz kaydet" : "Transkriptsiz ekle")) return;
+  if (ed && trChanged && vUsed(ed) && vKey(p.chapters) !== vKey(ed.chapters) && !ask("reset|" + raw,
+    "Transkript değişti: bu videoda dokunduğun kelimelerin, çevirilerin işaretleri silinecek (Defter’deki kelimelerin kalır). Onaylamak için düğmeye bir kez daha bas.", "Yine de kaydet")) return;
+  let title = $("#vTitle").value.trim(), tall = false;
+  if (!title && !(ed && ed.videoId === id)) {
     btn.disabled = true;
     vMsg("Videonun adı alınıyor…");
-    title = (await ytTitle(id)) || "Video";
+    const info = await ytInfo(id);
     btn.disabled = false;
+    tall = info.tall;
+    title = info.title;
+  }
+  if (ed) {
+    // Deleted meanwhile: nothing to save.
+    if (!vById(ed.id)) return;
+    ed.title = title || ed.title;
+    if (ed.videoId !== id) { ed.videoId = id; ed.pos = 0; ed.dur = 0; delete ed.syncOffset; ed.short = ytShort(url) || tall; }
+    else if (ytShort(url)) ed.short = true;
+    if (trChanged) vSetTranscript(ed, raw, p);
+    saveDoc(ed);
+    vFormClear();
+    if (curView() !== "video") return;
+    renderVideos();
+    openVideo(ed.id);
+    return;
   }
   const v = {
-    kind: "video", id: "v" + Date.now().toString(36), videoId: id, title, chapters: p.chapters, timed: p.timed, raw: $("#vTr").value, parseV: PARSE_V,
+    kind: "video", id: "v" + Date.now().toString(36), videoId: id, title: title || "Video", chapters: p.chapters, timed: p.timed, raw, parseV: PARSE_V,
     createdAt: Date.now(), pos: 0, dur: 0, target: round(targetScore()),
     units: [], taps: [], phrasal: [], terms: [], sentHelps: [], translations: {}, simplified: {}, sentTr: {}, structure: {},
   };
+  if (ytShort(url) || tall) v.short = true;
   state.videos.unshift(v);
   saveDoc(v);
-  $("#vUrl").value = ""; $("#vTitle").value = ""; $("#vTr").value = ""; $("#vFile").value = "";
-  vMsg(p.timed ? "" : "Transkriptte zaman bilgisi yok: metni okuyabilirsin ama videoyla birlikte ilerlemez.");
+  vFormClear();
+  vMsg(p.chapters.length && !p.timed ? "Transkriptte zaman bilgisi yok: metni okuyabilirsin ama videoyla birlikte ilerlemez." : "");
   // Left the screen while the title was on its way: just keep the video in the list.
   if (curView() !== "video") return;
   renderVideos();
   openVideo(v.id);
 }
 $("#vGo").onclick = () => addVideo();
+$("#vCancel").onclick = () => vFormClear();
+// A transcript with a YouTube link in it fills an empty link field.
+function vTrLink() {
+  if ($("#vUrl").value.trim()) return;
+  const l = ytLinkIn($("#vTr").value);
+  if (l) $("#vUrl").value = /^https?:/i.test(l.url) ? l.url : "https://" + l.url;
+}
+$("#vTr").addEventListener("input", vTrLink);
 $("#vFile").onchange = async (e) => {
   const f = e.target.files && e.target.files[0];
   if (!f) return;
   try {
     const text = await f.text();
     $("#vTr").value = text;
+    vTrLink();
     const p = parseTranscript(text);
     const n = p.chapters.reduce((a, c) => a + c.sentences.length, 0);
     vMsg(n ? `Dosya okundu: ${n} cümle${p.timed ? ", zamanlı" : ", zamansız"}.` : "Dosyada okunabilen metin bulunamadı.", !n);
@@ -4726,19 +4889,36 @@ function openVideo(id, at) {
   let g = 0;
   const box = $("#videoplay");
   box.innerHTML = "";
-  const pl = el("div", "vplayer"), fr = el("div", "vframe"), slot = el("div");
+  const pl = el("div", "vplayer" + (v.short ? " vshort" : "")), fr = el("div", "vframe"), slot = el("div");
   slot.id = "vpFrame";
   fr.append(slot);
   pl.append(fr);
   const head = el("div", "vhead");
   const n = vSentCount(v);
-  head.append(el("h1", null, v.title), el("p", "lvl", `${n} cümle${v.chapters.length > 1 ? `, ${v.chapters.length} bölüm` : ""}. ${v.timed ? "Bir kelimeye dokununca video durur ve kartı açılır; ▶ ile o cümleye atlarsın." : "Transkriptte zaman bilgisi yok: metin videoyla birlikte ilerlemez."}`));
+  head.append(el("h1", null, v.title));
+  if (!n) {
+    // Saved without a transcript: the video plays; the transcript can be added any time.
+    const box = el("div", "vnotr"), acts = el("div", "acts");
+    box.append(el("p", "lvl", "Bu videonun transkripti yok. Transkriptini eklersen metnini okuyup kelimelerine dokunabilirsin."));
+    acts.append(actBtn("Transkript ekle", () => vEdit(v.id)));
+    acts.lastChild.classList.add("main");
+    box.append(acts);
+    head.append(box);
+  } else head.append(el("p", "lvl", `${n} cümle${v.chapters.length > 1 ? `, ${v.chapters.length} bölüm` : ""}. ${v.timed ? "Bir kelimeye dokununca video durur ve kartı açılır; ▶ ile o cümleye atlarsın." : "Transkriptte zaman bilgisi yok: metin videoyla birlikte ilerlemez."}`));
   if (v.timed) {
     const fb = el("button", "vfsbtn");
     fb.type = "button";
     fb.innerHTML = FS_ICON.expand + "<span>Tam ekran</span>";
     fb.onclick = () => vpEnterFs();
-    head.append(fb);
+    // Under the player: full screen, and the caption timing (it moves the transcript's highlight too).
+    const tools = el("div", "vtools");
+    tools.append(fb, vSyncRow(v));
+    head.append(tools);
+    // In full screen a clear layer over the video catches taps (see vpTapBind), with a "±5 sn" hint.
+    const tap = el("div", "vtap off"), seekHint = el("div", "vseek");
+    tap.setAttribute("aria-hidden", "true");
+    vpTapBind(tap, seekHint);
+    pl.append(tap, seekHint);
     // Over the video in full screen: the current sentence, controls and an exit button.
     const cap = el("div", "vcap"), ctl = el("div", "vctl");
     [["prev", "Önceki cümle", () => vpStep(-1)], ["play", "Oynat ya da duraklat", () => vpToggle()], ["next", "Sonraki cümle", () => vpStep(1)]].forEach(([k, label, fn]) => {
@@ -4758,16 +4938,7 @@ function openVideo(id, at) {
     line.setAttribute("aria-live", "polite");
     cap.append(grip, el("div", "vcapprev text"), line);
     vpCapDragBind(cap);
-    // Caption timing for this video: −0,5 / +0,5 s (+ = the captions come later).
-    const sync = el("div", "vsync");
-    [["vs-minus", "−0,5", "Altyazı 0,5 saniye erken gelsin", -0.5], ["vs-lab"], ["vs-plus", "+0,5", "Altyazı 0,5 saniye geç gelsin", 0.5]].forEach(([k, txt, label, d]) => {
-      if (k === "vs-lab") { sync.append(el("span", k)); return; }
-      const b = el("button", k, txt);
-      b.type = "button";
-      b.setAttribute("aria-label", label);
-      b.onclick = (e) => { e.stopPropagation(); vpShift(d); vpCtlWake(); };
-      sync.append(b);
-    });
+    const sync = vSyncRow(v);
     const x = el("button", "vfsx");
     x.type = "button";
     x.setAttribute("aria-label", "Tam ekrandan çık");
@@ -4789,7 +4960,7 @@ function openVideo(id, at) {
     csp.append(csh, el("div", "vcs-body"));
     cs.append(csp);
     pl.append(cap, ctl, sync, aa, x, cs);
-    pl.addEventListener("pointerdown", () => { if (state.vp && state.vp.fs) vpCtlWake(); });
+    pl.addEventListener("pointerdown", (e) => { if (state.vp && state.vp.fs && !e.target.closest(".vtap")) vpCtlWake(); });
   }
   box.append(pl, head);
   applyCap();
@@ -4854,6 +5025,19 @@ function openVideo(id, at) {
   const start = v.pos || 0;
   if (v.timed && start > 0) requestAnimationFrame(() => { if (state.vp && state.vp.v === v) vpHighlight(start, true); });
 }
+// Caption timing for a video: −0,5 / +0,5 s (+ = the captions come later). One row in full screen, one under the player.
+function vSyncRow(v) {
+  const sync = el("div", "vsync");
+  [["vs-minus", "−0,5", "Altyazı 0,5 saniye erken gelsin", -0.5], ["vs-lab"], ["vs-plus", "+0,5", "Altyazı 0,5 saniye geç gelsin", 0.5]].forEach(([k, txt, label, d]) => {
+    if (k === "vs-lab") { sync.append(el("span", k, vOffText(vOff(v)))); return; }
+    const b = el("button", k, txt);
+    b.type = "button";
+    b.setAttribute("aria-label", label);
+    b.onclick = (e) => { e.stopPropagation(); vpShift(d); vpCtlWake(); };
+    sync.append(b);
+  });
+  return sync;
+}
 // Time buttons: jump the video to that sentence.
 $("#videoplay").addEventListener("click", (e) => {
   const b = e.target.closest(".vt");
@@ -4868,32 +5052,53 @@ function loadYT() {
   if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
   if (TEST_MODE) return Promise.reject(new Error("YouTube player is not loaded in test mode"));
   if (state.ytP) return state.ytP;
-  state.ytP = new Promise((res, rej) => {
+  // A failed load forgets its promise (only its own: a retry may have started a new one), so "Tekrar dene" loads again.
+  // 30 s: the library is ~100 KB plus YouTube's own scripts, slow on a weak mobile connection.
+  const p = state.ytP = new Promise((res, rej) => {
+    let over = false;
     const prev = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = () => { try { if (prev) prev(); } catch (e) {} res(window.YT); };
+    window.onYouTubeIframeAPIReady = () => { try { if (prev) prev(); } catch (e) {} over = true; res(window.YT); };
     const sc = document.createElement("script");
     sc.src = "https://www.youtube.com/iframe_api";
     sc.async = true;
-    const fail = () => { state.ytP = null; sc.remove(); rej(new Error("YouTube player could not be loaded")); };
+    const fail = () => { if (over) return; over = true; if (state.ytP === p) state.ytP = null; sc.remove(); rej(new Error("YouTube player could not be loaded")); };
     sc.onerror = fail;
-    setTimeout(() => { if (!(window.YT && window.YT.Player)) fail(); }, 20000);
+    setTimeout(() => { if (!(window.YT && window.YT.Player)) fail(); }, 30000);
     document.head.append(sc);
   });
-  return state.ytP;
+  return p;
 }
 const ytVars = (start) => ({ playsinline: 1, rel: 0, modestbranding: 1, start: Math.max(0, Math.floor(start || 0)), origin: location.origin });
-function vpNote(msg) {
+// A message in place of the player, with "Tekrar dene" (o.retry) and/or a link to the video on YouTube (o.link).
+function vpNote(msg, o = {}) {
   const fr = $("#videoplay .vframe");
   if (!fr) return;
   vpExitFs();
   const fb = $("#videoplay .vfsbtn");
   if (fb) fb.hidden = true;
   fr.innerHTML = "";
-  fr.append(el("div", "vpmsg", msg));
+  const box = el("div", "vpmsg"), acts = el("div", "acts");
+  box.append(el("p", null, msg));
+  if (o.retry) { const b = el("button", "main vpretry", "Tekrar dene"); b.type = "button"; b.onclick = () => vpRetry(); acts.append(b); }
+  if (o.link) { const a = el("a", "vplink", "YouTube’da aç"); a.href = o.link; a.target = "_blank"; a.rel = "noopener"; acts.append(a); }
+  if (acts.childNodes.length) box.append(acts);
+  fr.append(box);
+}
+// YouTube's error codes (onError): what happened, and whether trying again can help.
+function ytErr(code) {
+  const tail = " Transkripti yine de okuyabilirsin.";
+  if (code === 2) return { text: "Bu bağlantıdaki video kimliği geçersiz görünüyor. Bağlantıyı Düzenle’den kontrol et." + tail, retry: false };
+  if (code === 5) return { text: "YouTube oynatıcısında bir hata oldu. Tekrar dene ya da videoyu YouTube’da aç." + tail, retry: true };
+  if (code === 100) return { text: "Bu video bulunamadı: silinmiş ya da gizli olabilir." + tail, retry: false };
+  if (code === 101 || code === 150) return { text: "Videonun sahibi başka sitelerde oynatılmasına izin vermiyor ya da video yaş sınırlı. YouTube’da izleyebilirsin." + tail, retry: false };
+  return { text: "Bu video burada oynatılamadı." + tail, retry: true };
 }
 function startPlayer(v) {
-  const vp = state.vp = { v, player: null, ready: false, timer: 0, userAt: 0, cur: -1, cap: -1, capOn: false, savedAt: Date.now(), time: v.pos || 0 };
-  if (!navigator.onLine) { vpNote(YT_OFFLINE); return; }
+  // A video watched to its end starts again from the beginning.
+  if (v.dur && v.pos > v.dur - 5) v.pos = 0;
+  const vp = state.vp = { v, player: null, ready: false, timer: 0, userAt: 0, cur: -1, cap: -1, capOn: false, savedAt: Date.now(), time: v.pos || 0, resume: false };
+  const fail = (msg) => { if (state.vp !== vp) return; vp.failed = true; vpNote(msg, { retry: true, link: navigator.onLine ? ytLink(v.videoId, vp.time) : null }); };
+  if (!navigator.onLine) { fail(YT_OFFLINE); return; }
   loadYT().then((YT) => {
     if (state.vp !== vp) return;
     vp.player = new YT.Player("vpFrame", {
@@ -4907,18 +5112,62 @@ function startPlayer(v) {
           let d = 0;
           try { d = vp.player.getDuration(); } catch (e) {}
           if (d > 0 && Math.round(d) !== v.dur) { v.dur = Math.round(d); saveDoc(v); }
+          // A transcript that goes on well past the video's end probably belongs to another video.
+          const last = vLastT(v);
+          if (d > 0 && last != null && last > d + 30) vpWarn(`Transkriptin son zamanı (${fmtTime(last)}) videonun süresinden (${fmtTime(d)}) uzun: bu transkript başka bir videoya ait olabilir. Düzenle’den değiştirebilirsin.`);
         },
         onStateChange: (e) => vpState(vp, e && e.data),
-        onError: () => { if (state.vp === vp) vpNote("Bu video burada oynatılamıyor (sahibi başka sitelerde oynatılmasını kapatmış olabilir). Transkripti yine de okuyabilirsin."); },
+        onError: (e) => {
+          if (state.vp !== vp) return;
+          const m = ytErr(e && e.data);
+          vp.failed = m.retry;
+          vpNote(m.text, { retry: m.retry, link: ytLink(v.videoId, vp.time) });
+        },
       },
     });
-  }).catch(() => { if (state.vp === vp) vpNote(navigator.onLine ? YT_FAIL : YT_OFFLINE); });
+  }).catch(() => fail(navigator.onLine ? YT_FAIL : YT_OFFLINE));
+}
+// The player again in place of a failure message ("Tekrar dene", or by itself when the connection comes back).
+function vpRetry() {
+  const vp = state.vp, fr = $("#videoplay .vframe");
+  if (!vp || !fr || curView() !== "videoplay") return;
+  clearInterval(vp.timer);
+  try { if (vp.player) vp.player.destroy(); } catch (e) {}
+  if (vp.time > 0) vp.v.pos = Math.round(vp.time);
+  fr.innerHTML = "";
+  const slot = el("div");
+  slot.id = "vpFrame";
+  fr.append(slot);
+  const fb = $("#videoplay .vfsbtn");
+  if (fb) fb.hidden = false;
+  startPlayer(vp.v);
+}
+window.addEventListener("online", () => { const vp = state.vp; if (vp && vp.failed && !vp.ready) vpRetry(); });
+// The last time in a transcript (with this video's caption offset), or null when it has no times.
+function vLastT(v) {
+  if (!v.timed) return null;
+  let m = null;
+  v.chapters.forEach((c) => {
+    (c.segments || []).forEach((g) => { if (g.t != null && (m == null || g.t > m)) m = g.t; });
+    c.sentences.forEach((x) => { if (x.t != null && (m == null || x.t > m)) m = x.t; });
+  });
+  return m == null ? null : m + vOff(v);
+}
+// A note under the title that does not stop anything.
+function vpWarn(msg) {
+  const h = $("#videoplay .vhead");
+  if (!h) return;
+  let p = h.querySelector(".vwarn");
+  if (!p) { p = el("p", "hint err vwarn"); h.querySelector("h1").after(p); }
+  p.textContent = msg;
 }
 // 1 = playing: follow the video about 7 times a second. Anything else: stop following, remember the place.
 function vpState(vp, st) {
   if (state.vp !== vp) return;
   vpCtlSync(vp, st);
   if (st === 1) {
+    // Started again meanwhile (by the reader): nothing left to resume when the card closes.
+    if (vp.resume && Date.now() - (vp.pausedAt || 0) > 500) vp.resume = false;
     if (!vp.timer) vp.timer = setInterval(() => vpTick(vp), 150);
     vpTick(vp);
   } else {
@@ -4936,11 +5185,13 @@ function vpTick(vp) {
   if (state.vp === vp) vpHighlight(t);
   vpSavePos(vp, false);
 }
-// The place is saved at most every 10 s while playing, and at once on pause, on leaving and when the app is hidden.
+// The place is saved at most every 30 s while playing, and at once on pause, on leaving and when the app is hidden
+// (the place lives in the video record, which holds the whole transcript: no need to write it more often).
+const VP_SAVE_MS = 30000;
 function vpSavePos(vp, force) {
   const v = vp.v, t = vp.time;
   if (typeof t !== "number" || deletedIds.has(v.id)) return;
-  if (!force && Date.now() - vp.savedAt < 10000) return;
+  if (!force && Date.now() - vp.savedAt < VP_SAVE_MS) return;
   vp.savedAt = Date.now();
   if (Math.abs((v.pos || 0) - t) < 1) return;
   v.pos = Math.round(t);
@@ -5059,13 +5310,15 @@ function vpShift(d) {
   vpHighlight(t || 0, true);
 }
 function vpSyncLabel() {
-  const vp = state.vp, lab = document.querySelector("#videoplay .vs-lab");
-  if (vp && lab) lab.textContent = vOffText(vOff(vp.v));
+  const vp = state.vp;
+  if (vp) document.querySelectorAll("#videoplay .vs-lab").forEach((lab) => { lab.textContent = vOffText(vOff(vp.v)); });
 }
+// A word tap pauses the video; vp.resume remembers whether it was playing, so closing the card goes on (both views).
 function vpPause() {
   const vp = state.vp;
   if (!vp || !vp.ready) return;
-  if (vp.fs && !vp.fs.resume) { let st = -1; try { st = vp.player.getPlayerState(); } catch (e) {} vp.fs.resume = st === 1 || st === 3; }
+  if (!vp.resume) { let st = -1; try { st = vp.player.getPlayerState(); } catch (e) {} vp.resume = st === 1 || st === 3; }
+  vp.pausedAt = Date.now();
   try { vp.player.pauseVideo(); } catch (e) {}
 }
 function stopVideo() {
@@ -5098,7 +5351,10 @@ function vpEnterFs() {
   const vp = state.vp, box = $("#videoplay .vplayer");
   if (!vp || !vp.v.timed || vp.fs || !box) return;
   if (state.pick) endPick();
-  vp.fs = { box, real: false, resume: false, moved: [] };
+  vp.fs = { box, real: false, moved: [] };
+  // The screen's slide-in animation moves the section with a transform, and a fixed box inside a transformed
+  // parent would cover only that parent: end it now (it can still be running, or held up in a background frame).
+  $("#videoplay").classList.remove("in-push", "in-pop", "in-fade");
   ["#sheet", "#pickbar", "#toast"].forEach((sel) => { const n = $(sel); if (n) { vp.fs.moved.push([n, n.parentNode, n.nextSibling]); box.append(n); } });
   box.classList.add("vfs");
   document.body.classList.add("vfs-on");
@@ -5143,7 +5399,8 @@ function vpExitFs(vp = state.vp) {
   if (!vp || !vp.fs) return;
   if (fsElement() === vp.fs.box) {
     vp.fs.real = true;
-    try { const o = screen.orientation; if (o && o.lock) { const r = o.lock("landscape"); if (r && r.catch) r.catch(() => {}); } } catch (e) {}
+    // A Short is upright: the phone stays as it is.
+    if (!vp.v.short) try { const o = screen.orientation; if (o && o.lock) { const r = o.lock("landscape"); if (r && r.catch) r.catch(() => {}); } } catch (e) {}
   } else if (vp.fs.real) vpExitFs(vp);
 }));
 // The caption: copies of the playing line's words from the transcript; they carry the same token numbers, so a tap
@@ -5190,6 +5447,8 @@ function vpCtlWake() {
 function vpCtlSync(vp, st) {
   const b = document.querySelector("#videoplay .vc-play");
   if (b) { const on = st === 1 || st === 3; b.innerHTML = FS_ICON[on ? "pause" : "play"]; b.setAttribute("aria-label", on ? "Duraklat" : "Oynat"); }
+  const tap = document.querySelector("#videoplay .vtap");
+  if (tap) tap.classList.toggle("off", st !== 1 && st !== 2);
   if (!vp.fs) return;
   if (st === 1) vpCtlWake();
   else { clearTimeout(vp.ctlT); vp.fs.box.classList.remove("idle"); }
@@ -5201,23 +5460,83 @@ function vpToggle() {
   try { st = vp.player.getPlayerState(); } catch (e) {}
   try { if (st === 1 || st === 3) vp.player.pauseVideo(); else vp.player.playVideo(); } catch (e) {}
 }
-// ◀ ▶: the previous or next caption line (at the first, ◀ starts it again).
+// ◀ ▶: the previous or next caption line. ◀ more than 2 s into a line starts that line again (like a music player);
+// at the first line it starts it again.
 function vpStep(d) {
   const vp = state.vp, C = state.vCaps || [];
   if (!vp || !C.length) return;
+  if (d < 0 && vp.cap >= 0) {
+    let t = vp.time || 0;
+    try { if (vp.ready) { const x = vp.player.getCurrentTime(); if (typeof x === "number" && isFinite(x)) t = x; } } catch (e) {}
+    if (t - vOff(vp.v) - C[vp.cap].t > 2) { vpSeek(C[vp.cap].t); return; }
+  }
   const j = Math.max(0, vp.cap + d);
   if (j < C.length) vpSeek(C[j].t);
 }
-// After a word card (or a phrase pick) closes in full screen, the video goes on if it was playing before the tap.
+// After a word card (or a phrase pick) closes, the video goes on if it was playing before the tap (normal view and full screen).
 function vpMaybeResume() {
   const vp = state.vp;
-  if (!vp || !vp.fs || !vp.fs.resume) return;
+  if (!vp || !vp.resume) return;
   setTimeout(() => {
-    if (state.vp !== vp || !vp.fs || !vp.fs.resume) return;
-    if ($("#sheet").classList.contains("open") || state.pick) return;
-    vp.fs.resume = false;
+    if (state.vp !== vp || !vp.resume) return;
+    if ($("#sheet").classList.contains("open") || state.pick || vpCapSetOn()) return;
+    vp.resume = false;
     try { vp.player.playVideo(); } catch (e) {}
   }, 0);
+}
+/* Full screen tap layer. Over YouTube's frame our page hears no taps (the frame is another site), so after the
+   controls fade nothing could bring them back. The layer sits over the video, under the caption and the controls:
+   one tap shows or hides the controls (or closes an open word card), two quick taps on the left or right half go
+   5 s back or forward. It is switched off (taps go to YouTube) unless the video is playing or paused: before the
+   first start, while loading, at the end and in most ads, YouTube's own buttons (start, replay, "Skip ad") work.
+   An ad YouTube reports as playing is covered; ✕ leaves full screen, where YouTube's frame takes taps as usual. */
+const V_DBL = 300;
+function vpTapBind(tap, hint) {
+  let last = null, timer = 0;
+  tap.addEventListener("click", (e) => {
+    const vp = state.vp;
+    if (!vp || !vp.fs) return;
+    e.stopPropagation();
+    const now = Date.now(), r = tap.getBoundingClientRect(), right = e.clientX > r.left + r.width / 2;
+    if (last && now - last.at < V_DBL && last.right === right) {
+      clearTimeout(timer);
+      timer = 0;
+      last = { at: now, right };
+      vpNudge(right ? 5 : -5, hint);
+      return;
+    }
+    last = { at: now, right };
+    clearTimeout(timer);
+    timer = setTimeout(() => { timer = 0; vpTapOnce(); }, V_DBL);
+  });
+}
+function vpTapOnce() {
+  const vp = state.vp;
+  if (!vp || !vp.fs) return;
+  if ($("#sheet").classList.contains("open")) { closeCard(); return; }
+  if (state.pick) { endPick(); return; }
+  const box = vp.fs.box;
+  if (box.classList.contains("idle")) vpCtlWake();
+  else { clearTimeout(vp.ctlT); box.classList.add("idle"); }
+}
+// Double tap: the video d seconds on or back (video time, not transcript time).
+function vpNudge(d, hint) {
+  const vp = state.vp;
+  if (!vp || !vp.ready) return;
+  let t = vp.time || 0, dur = vp.v.dur || 0;
+  try { const x = vp.player.getCurrentTime(); if (typeof x === "number" && isFinite(x)) t = x; } catch (e) {}
+  try { const x = vp.player.getDuration(); if (x > 0) dur = x; } catch (e) {}
+  const nt = Math.max(0, dur ? Math.min(dur - 0.5, t + d) : t + d);
+  vp.time = nt;
+  vp.userAt = 0;
+  try { vp.player.seekTo(nt, true); } catch (e) {}
+  vpHighlight(nt, true);
+  if (hint) {
+    hint.textContent = (d < 0 ? "−" : "+") + Math.abs(d) + " sn";
+    hint.className = "vseek on " + (d < 0 ? "l" : "r");
+    clearTimeout(hint.t);
+    hint.t = setTimeout(() => hint.classList.remove("on"), 700);
+  }
 }
 /* Caption look and place (full screen video), global for all videos: state.settings.cap.
    size 0.7-1.8, bg none/shadow/semi/solid, op 0-100 (semi), color, font sans/serif, bold, w 60-100 (% of the width),
@@ -5321,8 +5640,8 @@ function vpCapSetOpen() {
   if (!s) return;
   let st = -1;
   try { if (vp.ready) st = vp.player.getPlayerState(); } catch (e) {}
-  vp.fs.capResume = st === 1 || st === 3 || !!vp.fs.resume;
-  vp.fs.resume = false;
+  vp.fs.capResume = st === 1 || st === 3 || !!vp.resume;
+  vp.resume = false;
   if (state.pick) endPick();
   if ($("#sheet").classList.contains("open")) closeCard();
   if (st === 1 || st === 3) { try { vp.player.pauseVideo(); } catch (e) {} }

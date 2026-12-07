@@ -733,6 +733,35 @@ suite("Video bağlantısı", (t) => {
     ["", "merhaba", "https://vimeo.com/123456789", "https://www.youtube.com/watch?v=short", "https://www.youtube.com/@kanal",
       "https://www.youtube.com/", "https://example.com/watch?v=dQw4w9WgXcQ", "https://youtu.be/"].forEach((u) => eq(id(u), null, u));
   });
+  t("paylaşım metninin içinden bağlantı; Shorts; YouTube'da aç bağlantısı", () => {
+    const id = (u) => A("ytId")(u);
+    eq(id("Watch this https://youtu.be/dQw4w9WgXcQ"), "dQw4w9WgXcQ");
+    eq(id("Bak: https://www.youtube.com/watch?v=dQw4w9WgXcQ&si=abc, çok güzel!"), "dQw4w9WgXcQ");
+    eq(id("Önce https://example.com/x sonra https://youtube.com/shorts/dQw4w9WgXcQ?feature=share"), "dQw4w9WgXcQ", "first YouTube link");
+    eq(id("izle youtu.be/dQw4w9WgXcQ."), "dQw4w9WgXcQ", "no https, trailing dot");
+    eq(id("Watch this https://vimeo.com/123456789"), null);
+    eq(id("hello world this is text"), null);
+    eq(id("see https://www.youtube.com/@kanal"), null);
+    eq(A("ytShort")("Watch https://youtube.com/shorts/dQw4w9WgXcQ"), true);
+    eq(A("ytShort")("https://youtu.be/dQw4w9WgXcQ"), false);
+    eq(A("ytLink")("dQw4w9WgXcQ", 42.7), "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42s");
+  });
+  t("YouTube hata kodları: Türkçe mesaj, tekrar denemeye değer mi", () => {
+    const m = A("ytErr");
+    assert(m(2).text.includes("geçersiz") && !m(2).retry, "2");
+    assert(m(5).text.includes("oynatıcısında bir hata") && m(5).retry, "5");
+    assert(m(100).text.includes("silinmiş ya da gizli") && !m(100).retry, "100");
+    [101, 150].forEach((c) => assert(m(c).text.includes("izin vermiyor") && m(c).text.includes("yaş sınırlı") && !m(c).retry, String(c)));
+    assert(m(undefined).retry, "unknown: try again");
+    [2, 5, 100, 101, 150].forEach((c) => assert(m(c).text.includes("Transkripti yine de okuyabilirsin"), "transcript note " + c));
+  });
+  t("transkript İngilizce mi", () => {
+    const en = (raw) => A("vLooksEnglish")(A("parseTranscript")(raw).chapters);
+    eq(en("0:00\nWelcome to this short lesson about the ocean.\n0:04\nScientists study the deep sea with special machines.\n0:07\nThey discover strange animals that live in darkness."), true);
+    eq(en("0:00\nBugün okyanus hakkında kısa bir ders yapacağız.\n0:05\nBilim insanları derin denizi özel makinelerle inceliyor.\n0:09\nKaranlıkta yaşayan garip hayvanlar keşfediyorlar."), false);
+    eq(en("0:00\nHeute sprechen wir über das Meer und seine Tiere.\n0:05\nDie Wissenschaftler untersuchen die Tiefsee mit besonderen Maschinen."), false, "German");
+    eq(en("0:00\nOK, Python."), true, "too short to tell");
+  });
   t("zaman biçimi ve cümle bulma", () => {
     eq(A("fmtTime")(0), "0:00"); eq(A("fmtTime")(65.7), "1:05"); eq(A("fmtTime")(3725), "1:02:05");
     A("state").vTimes = [0, 4, 7, 15, 21];
