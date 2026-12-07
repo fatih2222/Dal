@@ -1,13 +1,16 @@
 // Service worker: keeps the app's files on the phone so Dal opens without internet.
 // When you change index.html, raise VERSION so phones pick up the new files.
-const VERSION = "dal-v5";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
+// v6: the PDF library is now fetched with CORS; the old opaque copies are dropped with the old cache.
+const VERSION = "dal-v6";
+// "./" is not listed: the page is always looked up as "./index.html".
+const SHELL = ["./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
 // Fonts and the PDF library come from these hosts; they are saved after first use.
 const NAV_WAIT = 4000;
 const RUNTIME_HOSTS =["fonts.googleapis.com", "fonts.gstatic.com", "cdnjs.cloudflare.com"];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  // cache: "reload" skips the browser's own short-term copy, so a new version never stores yesterday's files.
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (e) => {
@@ -59,12 +62,13 @@ self.addEventListener("fetch", (e) => {
 
   // App files, fonts, PDF library: saved copy first, network if missing.
   e.respondWith(
-    caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+    // An opaque copy cannot answer a CORS request (the PDF library is asked for with CORS): fetch it again.
+    caches.match(req).then((hit) => (hit && !(hit.type === "opaque" && req.mode === "cors") ? hit : fetch(req).then((res) => {
       if (res.ok || res.type === "opaque") {
         const copy = res.clone();
         caches.open(VERSION).then((c) => c.put(req, copy));
       }
       return res;
-    }))
+    })))
   );
 });
