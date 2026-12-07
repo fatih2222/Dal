@@ -3,7 +3,8 @@
 const VERSION = "dal-v4";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
 // Fonts and the PDF library come from these hosts; they are saved after first use.
-const RUNTIME_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com", "cdnjs.cloudflare.com"];
+const NAV_WAIT = 4000;
+const RUNTIME_HOSTS =["fonts.googleapis.com", "fonts.gstatic.com", "cdnjs.cloudflare.com"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -24,21 +25,31 @@ self.addEventListener("fetch", (e) => {
 
   // The page itself: try the network first so updates arrive, fall back to the saved copy offline.
   // "no-cache" makes the browser ask GitHub for the newest file instead of reusing its own short-term copy.
+  // A slow connection must not keep the phone on the start screen: after NAV_WAIT ms the saved copy opens
+  // (when there is one) and the newer page, still downloading, is saved for the next start.
   if (req.mode === "navigate") {
-    e.respondWith(
-      fetch(req.url, { cache: "no-cache", credentials: "same-origin" })
-        .then((res) => {
-          // Only the app page itself, and only a good answer: a test page or a passing GitHub error page
-          // must never become the offline copy of the app.
-          const appPath = new URL("./", self.location).pathname;
-          if (res.ok && (url.pathname === appPath || url.pathname === appPath + "index.html")) {
-            const copy = res.clone();
-            caches.open(VERSION).then((c) => c.put("./index.html", copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match("./index.html"))
-    );
+    const appPath = new URL("./", self.location).pathname;
+    const isApp = url.pathname === appPath || url.pathname === appPath + "index.html";
+    const net = fetch(req.url, { cache: "no-cache", credentials: "same-origin" })
+      .then((res) => {
+        // Only the app page itself, and only a good answer: a test page or a passing GitHub error page
+        // must never become the offline copy of the app.
+        if (res.ok && isApp) {
+          const copy = res.clone();
+          const put = caches.open(VERSION).then((c) => c.put("./index.html", copy)).catch(() => {});
+          try { e.waitUntil(put); } catch (_) {} // too late once the saved copy has answered: the save still runs
+        }
+        return res;
+      });
+    const saved = () => caches.match("./index.html");
+    if (!isApp) { e.respondWith(net.catch(saved)); return; }
+    e.respondWith(new Promise((resolve) => {
+      let done = false;
+      const give = (r) => { if (!done && r) { done = true; resolve(r); } };
+      const timer = setTimeout(() => saved().then(give), NAV_WAIT);
+      net.then((r) => { clearTimeout(timer); give(r); })
+        .catch(() => { clearTimeout(timer); saved().then((r) => (r ? give(r) : resolve(Response.error()))); });
+    }));
     return;
   }
 

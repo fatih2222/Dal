@@ -1495,6 +1495,9 @@ async function loadAll() {
     state.loadFailed = true;
     const nd = $("#noDb"); if (nd) nd.hidden = false;
   }
+  // Set once settings, texts and the notebook are in memory. If something throws before that, nothing is written
+  // (state.loadFailed): half-loaded data must never be saved over what is stored.
+  let core = false;
   if (all) try {
     all.forEach((d) => { try { if ((d.kind === "text" || d.kind === "import") && ligDoc(d)) saveDoc(d); } catch (e) { console.warn(e); } });
     const s = all.find((d) => d.kind === "settings");
@@ -1514,16 +1517,29 @@ async function loadAll() {
       if (nb && nb.words) { state.nb = nb; nbUpgrade(); }
       else nbMigrate();
     } catch (e) { console.warn(e); if (nb && nb.words) state.nb = nb; }
-    try { rescoreHistory(); } catch (e) { console.warn(e); }
-    if (scheduleMissing()) saveNb();
-    const oldLog = all.find((d) => d.kind === "errlog");
-    if (oldLog && Array.isArray(oldLog.items)) state.errlog = oldLog.items.concat(state.errlog || []).slice(-40);
-    try { autoSnapshot(all.filter((d) => d.kind === "snapshot").sort((a, b) => b.at - a.at)); } catch (e) { console.warn(e); }
-  } catch (e) { console.warn(e); }
-  renderLevels();
-  renderLibrary();
-  if (curView() === "video") renderVideos();
-  applyRead();
+    core = true;
+    // Repairs: each one on its own, so one that fails does not skip the others.
+    bootStep("rescore", () => rescoreHistory());
+    bootStep("schedule", () => { if (scheduleMissing()) saveNb(); });
+    bootStep("errlog", () => {
+      const oldLog = all.find((d) => d.kind === "errlog");
+      if (oldLog && Array.isArray(oldLog.items)) state.errlog = oldLog.items.concat(state.errlog || []).slice(-40);
+    });
+    bootStep("snapshot", () => autoSnapshot(all.filter((d) => d.kind === "snapshot").sort((a, b) => b.at - a.at)));
+  } catch (e) {
+    console.warn(e);
+    if (!core) { state.loadFailed = true; const nd = $("#noDb"); if (nd) nd.hidden = false; }
+    logErr("load", e);
+  }
+  bootStep("levels", () => renderLevels());
+  bootStep("library", () => renderLibrary());
+  bootStep("videos", () => { if (curView() === "video") renderVideos(); });
+  bootStep("badges", () => updateBadges());
+  bootStep("theme", () => applyRead());
+}
+// One startup step: an error is logged (errlog) and the app opens anyway.
+function bootStep(name, fn) {
+  try { fn(); } catch (e) { console.warn(e); logErr("boot:" + name, e); }
 }
 
 // Daily safety copy of the reading record (level history, taps, results), last 3 days kept.
@@ -2336,7 +2352,7 @@ function logErr(where, e) {
       doc: state.doc ? state.doc.id : "",
     });
     state.errlog = state.errlog.slice(-40);
-    if (!state.db) return;
+    if (!state.db || state.loadFailed) return;
     clearTimeout(logErr.t);
     logErr.t = setTimeout(() => col().doc("errlog").set({ kind: "errlog", items: JSON.parse(JSON.stringify(state.errlog)) }).catch(() => {}), 1500);
   } catch (_) {}
@@ -5378,14 +5394,15 @@ function setupKeyBox() {
 /* =========================================================
    Startup
    ========================================================= */
-renderLevels();
-renderLibrary();
-applyRead();
+// Every step on its own (bootStep): an error in one is logged and the app still opens on Oku with its data.
+bootStep("levels0", () => renderLevels());
+bootStep("library0", () => renderLibrary());
+bootStep("theme0", () => applyRead());
 nav.stack = [{ view: "home", restore: () => show("home") }];
 document.body.dataset.view = "home";
-setAppbar("home");
+bootStep("appbar", () => setAppbar("home"));
 (async () => {
-  setupKeyBox();
+  bootStep("key", () => setupKeyBox());
   try {
     const db = localDb();
     await db.ready;
@@ -5393,7 +5410,9 @@ setAppbar("home");
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   } catch (e) { console.warn(e); }
   $("#noDb").hidden = !!state.db && !state.loadFailed;
-  if (state.db) await loadAll();
+  try { if (state.db) await loadAll(); } catch (e) { console.warn(e); logErr("boot", e); }
+  // Whatever happened above, the start screen is a usable Oku page.
+  if (curView() === "home" && $("#home").hidden) bootStep("home", () => show("home"));
 })();
 
 </script>

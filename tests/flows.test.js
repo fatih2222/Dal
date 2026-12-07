@@ -506,6 +506,25 @@ suite("Akış: hatalar ve kenar durumları", (t) => {
     eq(saved.paragraphs[0], "A significant idea. People agree.", "repaired copy saved");
     noScriptErrors();
   });
+  t("bozuk eski bir kayıt açılışı durdurmuyor (tema, rozet, defter yine yükleniyor)", async () => {
+    // An old-shape import without `sections` used to throw in renderLibrary, inside loadAll: the steps after it
+    // (theme, badges) never ran and the error escaped as an unhandled rejection.
+    const c = A("col()");
+    const s = (await c.get()).docs.map((x) => x.data()).find((x) => x.kind === "settings");
+    await c.doc("settings").set(Object.assign({}, s, { read: Object.assign({}, s.read, { theme: "sepia" }) }));
+    await c.doc("iold").set({ kind: "import", id: "iold", title: "Old book", createdAt: 2 });
+    W.localStorage.setItem("dal-theme", "light");
+    await loadApp({ fresh: false });
+    await waitFor(() => W.document.documentElement.getAttribute("data-dal") === "sepia", "theme applied after the bad record");
+    assert(visible("home"), "opens on Oku");
+    assert(!A("state.loadFailed"), "no read failure");
+    const n = Object.keys(A("state.nb.words")).length;
+    assert(n > 0, "notebook loaded");
+    eq(Q("#nbCount").textContent, String(n), "badge shows the notebook");
+    assert(A("state.errlog").some((e) => e.where.startsWith("boot:")), "the error is logged");
+    noScriptErrors();
+    await A("col()").doc("iold").delete();
+  });
   t("temizlik: test veritabanı ve anahtar siliniyor", async () => {
     frame.remove(); frame = null;
     await deleteTestDb();
