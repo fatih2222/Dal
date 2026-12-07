@@ -886,7 +886,9 @@ suite("Akış: video", (t) => {
     const fs = fakeFs();
     try {
       if (!A("vpFsOn()")) Q("#videoplay .vfsbtn").click();
-      const plus = Q("#videoplay .vs-plus"), minus = Q("#videoplay .vs-minus");
+      eq(Q("#videoplay .vsync"), null, "no timing row over the video (it is in the Aa sheet)");
+      Q("#videoplay .vfsaa").click();
+      const plus = Q("#videoplay .vcapset .vs-plus"), minus = Q("#videoplay .vcapset .vs-minus");
       [plus, minus].forEach((b) => { const r = b.getBoundingClientRect(); assert(r.width >= 44 && r.height >= 44, "44 px: " + r.width + "x" + r.height); });
       eq(Q("#videoplay .vs-lab").textContent, "Altyazı 0,0 sn");
       tick(p, 7.5);
@@ -899,6 +901,7 @@ suite("Akış: video", (t) => {
       eq(Q("#videoplay .vs-lab").textContent, "Altyazı +0,5 sn");
       eq(capText(), "the land is rich. Farmers grow", "+0.5 s: 7.5 - 0.5 + 0.2 > 7");
       plus.click();
+      Q("#videoplay .vcapset .x").click();
       p.log = [];
       Q("#videoplay .vc-next").click();
       assert(p.log.some(([k, x]) => k === "seek" && x === 8), "▶ to the 0:07 line plays the video at 0:08 with +1 s: " + JSON.stringify(p.log));
@@ -916,7 +919,9 @@ suite("Akış: video", (t) => {
     const fs2 = fakeFs();
     try {
       Q("#videoplay .vfsbtn").click();
-      eq(Q("#videoplay .vs-lab").textContent, "Altyazı +1,0 sn", "offset after reopening");
+      Q("#videoplay .vfsaa").click();
+      eq(Q("#videoplay .vcapset .vs-lab").textContent, "Altyazı +1,0 sn", "offset after reopening");
+      Q("#videoplay .vcapset .x").click();
       tick(p2, 7.5);
       eq(capText(), "people live near them because", "still applied");
       A("vpExitFs()");
@@ -1097,7 +1102,7 @@ suite("Akış: video", (t) => {
     const fs = fakeFs();
     try {
       Q("#videoplay .vfsbtn").click();
-      eq(Q("#videoplay .vs-lab").textContent, "Altyazı 0,0 sn");
+      eq(A("vOff(state.doc)"), 0);
       tick(p, 0.5);
       eq(capText(), "Hello and welcome.", "whole sentence as caption");
       tick(p, 2);
@@ -1143,12 +1148,26 @@ suite("Akış: video", (t) => {
     const v = A("state.videos[0]");
     eq(v.title, "Benim videom"); eq(v.timed, false);
     eq(QA("#videoplay .vline .vt").length, 0, "no time buttons");
-    eq(Q("#videoplay .vfsbtn"), null, "no full screen button without times");
     assert(QA("#videoplay .vline").length >= 3, "sentences");
+    eq(QA("#videoplay .vtb button").map((b) => b.className).join(","), "vfsbtn,vl-rate,vl-more", "untimed: no line tools");
     const p = await waitFor(() => lastPlayer() && lastPlayer().opts.videoId === "abcdefghijk" && lastPlayer());
     p.time = 5; p.fire(1);
     await wait(400);
     eq(QA("#videoplay .vline.now").length, 0, "no highlight");
+    // B5: our full screen works without times too: no caption, no line controls, no Aa; play and ✕ work.
+    await waitFor(() => A("state.vp && state.vp.ready"), "player ready");
+    const fsb = Q("#videoplay .vfsbtn");
+    assert(fsb && !fsb.hidden && fsb.getBoundingClientRect().height >= 44, "full screen button without times");
+    fsb.click();
+    assert(A("vpFsOn()"), "full screen on");
+    const vis = (sel) => { const n = Q("#videoplay " + sel); return !!n && W.getComputedStyle(n).display !== "none" && n.getBoundingClientRect().width > 0; };
+    assert(vis(".vc-play") && vis(".vc-rate") && vis(".vfsx"), "play, speed and ✕");
+    assert(!vis(".vc-prev") && !vis(".vc-next") && !vis(".vc-rep") && !vis(".vc-tr") && !vis(".vfsaa") && !vis(".vcap"), "nothing that needs times");
+    p.log = [];
+    Q("#videoplay .vc-play").click();
+    assert(p.log.some(([k]) => k === "pause"), "play/pause works");
+    Q("#videoplay .vfsx").click();
+    assert(!A("vpFsOn()"), "✕ exits");
     noScriptErrors();
   });
   t("video silme iki dokunuşla, veritabanından da", async () => {
@@ -1156,11 +1175,21 @@ suite("Akış: video", (t) => {
     eq(QA("#vidList li").length, 2);
     const id = Q("#vidList li").dataset.id;
     A("flushSaves()"); await wait(1000);
-    const del = Q("#vidList li .del");
-    del.click();
+    const more = Q("#vidList li .vimore"), mr = more.getBoundingClientRect();
+    assert(mr.width >= 44 && mr.height >= 44, "⋯ 44 px: " + mr.width + "x" + mr.height);
+    eq(Q("#vidList li .del"), null, "no bare Sil button");
+    more.click();
+    eq(more.getAttribute("aria-expanded"), "true");
+    const items = QA(".vpop .vpi");
+    eq(items.map((b) => b.textContent).join("|"), "Düzenle|Sil");
+    items.forEach((b) => assert(b.getBoundingClientRect().height >= 44, "menu item 44 px"));
+    const pr = Q(".vpop").getBoundingClientRect();
+    assert(pr.left >= 0 && pr.right <= W.innerWidth && pr.top >= 0 && pr.bottom <= W.innerHeight, "menu on screen");
+    Q(".vpop .del").click();
     eq(A("state.videos.length"), 2, "first tap only asks");
-    assert(Q("#vidList li .del").textContent.includes("Emin misin"));
-    Q("#vidList li .del").click();
+    assert(Q(".vpop .del").textContent.includes("Emin misin"));
+    Q(".vpop .del").click();
+    eq(Q(".vpop"), null, "menu closed");
     eq(A("state.videos.length"), 1);
     eq(QA("#vidList li").length, 1);
     await wait(300);
@@ -1282,9 +1311,16 @@ suite("Akış: video", (t) => {
       eq(h.textContent, "−5 sn");
       await wait(380);
       p.fire(3);
-      assert(tap.classList.contains("off"), "off while loading (YouTube's own buttons)");
+      assert(!tap.classList.contains("off"), "buffering (after a seek or double tap) keeps the layer");
       p.fire(2);
       assert(!tap.classList.contains("off"), "on while paused");
+      p.fire(0);
+      assert(tap.classList.contains("off"), "off at the end (YouTube's replay)");
+      p.fire(3);
+      assert(tap.classList.contains("off"), "buffering keeps it off");
+      p.fire(5);
+      assert(tap.classList.contains("off"), "off when cued");
+      p.fire(2);
       A("vpExitFs()");
       eq(W.getComputedStyle(tap).display, "none", "no layer outside full screen");
     } finally { fs.restore(); }
@@ -1364,8 +1400,10 @@ suite("Akış: video", (t) => {
   });
   t("normal görünüm: oynatıcının altında altyazı zamanı −0,5 / +0,5", async () => {
     const p = lastPlayer();
-    const row = Q("#videoplay .vhead .vsync");
-    assert(row && W.getComputedStyle(row).display !== "none", "row shown");
+    eq(Q("#videoplay .vhead .vsync"), null, "not in the page any more");
+    Q("#videoplay .vl-more").click();
+    const row = Q(".vpop .vsync");
+    assert(row && W.getComputedStyle(row).display !== "none", "row shown in the Diğer menu");
     const plus = row.querySelector(".vs-plus"), minus = row.querySelector(".vs-minus"), lab = row.querySelector(".vs-lab");
     [plus, minus].forEach((b) => { const r = b.getBoundingClientRect(); assert(r.width >= 44 && r.height >= 44, "44 px: " + r.width + "x" + r.height); });
     assert(row.getBoundingClientRect().right <= W.innerWidth, "fits");
@@ -1380,6 +1418,10 @@ suite("Akış: video", (t) => {
     minus.click(); minus.click();
     eq(A("state.doc.syncOffset"), 0);
     eq(QA("#videoplay .vline").indexOf(Q("#videoplay .vline.now")), 2);
+    assert(Q(".vpop"), "the menu stays open for more taps");
+    A("goBack()");
+    await waitFor(() => !Q(".vpop"), "back closes the menu");
+    eq(A("curView()"), "videoplay", "still on the video");
     noScriptErrors();
   });
   t("yer kaydı: oynarken en çok 30 sn'de bir; duraklatınca ve uygulama gizlenince hemen", async () => {
@@ -1487,7 +1529,7 @@ suite("Akış: video", (t) => {
     eq(A("state.doc.chapters.length"), 0);
     await waitFor(() => A("state.vp && state.vp.ready") && lastPlayer().opts.videoId === "NNNNNNNNNNN", "player");
     eq(QA("#videoplay .vline").length, 0);
-    eq(Q("#videoplay .vfsbtn"), null, "no full screen without times");
+    assert(Q("#videoplay .vfsbtn"), "full screen without a transcript too");
     const add = QA("#videoplay .vnotr button").find((b) => b.textContent === "Transkript ekle");
     assert(add, "add transcript button");
     add.click();
@@ -1726,7 +1768,8 @@ suite("Akış: video kolaylıkları", (t) => {
   t("hız: çip 1 → menü; 1,25 ve 0,5 seçiliyor; oynatıcıya iletiliyor, saklanıyor, açılışta uygulanıyor", async () => {
     let p = lastP();
     const chip = () => Q("#videoplay .vl-rate");
-    eq(chip().textContent, "Hız 1×");
+    eq(chip().getAttribute("aria-label"), "Hız 1×");
+    eq(chip().querySelector(".ic").textContent, "1×", "the speed shows as the icon");
     assert(chip().getBoundingClientRect().height >= 44, "44 px");
     eq(p.log.filter(([k]) => k === "rate").length, 0, "normal speed: not asked");
     p.log = [];
@@ -1734,12 +1777,13 @@ suite("Akış: video kolaylıkları", (t) => {
     assert(bar.hidden, "menu closed at first");
     chip().click();
     assert(!bar.hidden, "menu open");
+    eq(chip().getAttribute("aria-expanded"), "true");
     eq(QA("#videoplay .vl-rates .chip").map((c) => c.textContent).join("|"), "0,5×|0,75×|1×|1,25×|1,5×|1,75×|2×");
     QA("#videoplay .vl-rates .chip").forEach((c) => assert(c.getBoundingClientRect().height >= 44, "chip 44 px"));
     pick("2×").click();
     assert(p.log.some(([k, r]) => k === "rate" && r === 2), "2× " + JSON.stringify(p.log));
     eq(p.rate, 2);
-    eq(chip().textContent, "Hız 2×");
+    eq(chip().getAttribute("aria-label"), "Hız 2×");
     eq(A("state.settings.vrate"), 2);
     eq(pick("2×").getAttribute("aria-pressed"), "true", "menu redrawn");
     pick("1,25×").click();
@@ -1754,7 +1798,7 @@ suite("Akış: video kolaylıkları", (t) => {
     eq(A("state.settings.vrate"), 0.5, "kept after reload");
     p = await openOcean();
     await waitFor(() => p.log.some(([k, r]) => k === "rate" && r === 0.5), "applied when ready");
-    eq(Q("#videoplay .vl-rate").textContent, "Hız 0,5×");
+    eq(Q("#videoplay .vl-rate").getAttribute("aria-label"), "Hız 0,5×");
     noScriptErrors();
   });
   t("tam ekran: denetim satırı sığıyor (hız menüsü, ↻, ◀ ▶, TR); menüden hız ve satır sonunda dur; geri menüyü kapatıyor", async () => {
@@ -1770,7 +1814,7 @@ suite("Akış: video kolaylıkları", (t) => {
       bs.forEach((b) => { const r = b.getBoundingClientRect(); assert(r.width >= 44 && r.height >= 44 && r.left >= 0 && r.right <= W.innerWidth, b.className + " " + JSON.stringify([r.left, r.right, r.width, r.height])); });
       const row = Q("#videoplay .vctl").getBoundingClientRect(), cap = Q("#videoplay .vcap").getBoundingClientRect();
       assert(cap.bottom <= row.top + 1, "caption above the controls " + cap.bottom + " / " + row.top);
-      for (const sel of [".vsync", ".vfsaa", ".vfsx"]) { const o = Q("#videoplay " + sel).getBoundingClientRect(); assert(o.bottom <= row.top || o.top >= row.bottom, sel + " clear of the row"); }
+      for (const sel of [".vfsaa", ".vfsx"]) { const o = Q("#videoplay " + sel).getBoundingClientRect(); assert(o.bottom <= row.top || o.top >= row.bottom, sel + " clear of the row"); }
       eq(Q("#videoplay .vc-rate").textContent, "0,5×");
       Q("#videoplay .vc-rate").click();
       assert(A("vpMoreOn()"), "menu open");
@@ -2047,6 +2091,212 @@ suite("Akış: video kolaylıkları", (t) => {
     noScriptErrors();
   });
   t("temizlik: video kolaylıkları", async () => {
+    frame.remove(); frame = null;
+    await deleteTestDb();
+    localStorage.removeItem("dal-api-key-test");
+  });
+});
+
+suite("Akış: video düzeni (2026-12 telefon incelemesi)", (t) => {
+  const lastP = () => NET.YT.players[NET.YT.players.length - 1];
+  const size = async (w, h) => { frame.style.width = w + "px"; frame.style.height = h + "px"; await wait(120); };
+  const rect = (sel) => { const n = Q(sel); return n ? n.getBoundingClientRect() : null; };
+  const shown = (sel) => { const n = Q(sel); return !!n && W.getComputedStyle(n).display !== "none" && n.getBoundingClientRect().width > 0; };
+  const ready = () => waitFor(() => A("state.vp && state.vp.ready") && lastP() && !lastP().destroyed && lastP(), "player ready");
+  t("ekleme formu: etiketli sıra (bağlantı, başlık, transkript), 'Panodan yapıştır' transkriptin yanında; hata mesajı görünür alanda, alana odak", async () => {
+    await loadApp();
+    await size(375, 812);
+    // a few saved videos push the form down the page
+    for (let i = 0; i < 5; i++) A("state.videos").push({ kind: "video", id: "vx" + i, videoId: "XXXXXXXXXX" + i, title: "Saved video " + i, chapters: [], timed: false, createdAt: i + 1, pos: 0, dur: 0 });
+    click('#tabs button[data-v="video"]');
+    await waitFor(() => visible("video"));
+    ["vUrl", "vTitle", "vTr"].forEach((id) => assert(Q(`#vidNew label[for="${id}"]`), "label for " + id));
+    const order = ["#vUrl", "#vTitle", "#vTrPaste", "#vTr", "#vGo"].map((s) => rect(s).top);
+    assert(order.every((y, i) => !i || y >= order[i - 1] - 1), "order link, title, transcript, add: " + order.join(","));
+    const u = rect("#vUrl"), up = rect("#vUrlPaste");
+    assert(Math.abs(u.height - up.height) <= 1, "link field and its paste button the same height: " + u.height + " / " + up.height);
+    const tp = rect("#vTrPaste"), fb = Q("#vFile").parentNode;
+    assert(fb.classList.contains("filebtn") && Math.abs(fb.getBoundingClientRect().top - tp.top) < 2, "file picker in the app's button style, next to the paste button");
+    assert(tp.bottom <= rect("#vTr").top + 1, "above the transcript box, not next to the add button");
+    W.scrollTo(0, 0);
+    Q("#vUrl").value = "not a link"; Q("#vTr").value = "";
+    click("#vGo");
+    await waitFor(() => Q("#vMsg").className === "err", "message");
+    await wait(80);
+    const m = rect("#vMsg"), tabs = rect("#tabs"), ab = rect("#appbar");
+    assert(m.top >= ab.bottom - 1 && m.bottom <= tabs.top + 1, "message visible between the app bar and the tab bar: " + [m.top, m.bottom, ab.bottom, tabs.top].join(","));
+    eq(W.document.activeElement, Q("#vUrl"), "the link field to fix has the focus");
+    Q("#vUrl").value = "https://youtu.be/dQw4w9WgXcQ";
+    click("#vGo");
+    await waitFor(() => Q("#vMsg").textContent.includes("Transkript boş"), "asks about the transcript");
+    eq(W.document.activeElement, Q("#vTr"), "transcript box focused");
+    noScriptErrors();
+  });
+  t("liste: küçük resim (testte ağa gitmeden), ⋯ menüsünden Düzenle formu açıyor", async () => {
+    A("vFormClear()");
+    A("renderVideos()");
+    const li = Q('#vidList li[data-id="vx0"]');
+    const th = li.querySelector(".vthumb"), tr = th.getBoundingClientRect();
+    assert(Math.abs(tr.width / tr.height - 16 / 9) < 0.08, "16:9 thumbnail " + tr.width + "x" + tr.height);
+    const img = th.querySelector("img");
+    eq(img.dataset.src, "https://i.ytimg.com/vi/XXXXXXXXXX0/mqdefault.jpg");
+    eq(img.getAttribute("src"), null, "no real request in tests");
+    eq(img.loading, "lazy"); assert(img.alt, "alt text");
+    assert(parseFloat(W.getComputedStyle(th).borderTopLeftRadius) > 0, "rounded");
+    li.querySelector(".vimore").click();
+    QA(".vpop .vpi").find((b) => b.textContent === "Düzenle").click();
+    await waitFor(() => Q("#vFormHead").textContent === "Videoyu düzenle", "edit form");
+    eq(Q("#vTitle").value, "Saved video 0");
+    A("vFormClear()");
+    A("state.videos").filter((v) => v.id.startsWith("vx")).forEach((v) => A("deleteVideo")(v));
+    noScriptErrors();
+  });
+  t("oynatıcı 375×812: araç satırı videonun hemen altında ve yapışkan, transkript ekranın ilk %55'inde; Aa ve ✕ normal görünümde yok", async () => {
+    Q("#vUrl").value = "https://youtu.be/dQw4w9WgXcQ"; Q("#vTr").value = VIDEO_TR;
+    click("#vGo");
+    await waitFor(() => visible("videoplay"), "video screen");
+    await ready();
+    await wait(450);
+    Q("#videoplay").classList.remove("in-push", "in-pop", "in-fade"); // the slide-in (a transform) is over
+    const H = W.innerHeight;
+    assert(shown("#videoplay .vhelp"), "one-time help shown at first");
+    const first = rect("#videoplay .vtext .vline"), tb = rect("#videoplay .vtb"), fr = rect("#videoplay .vframe");
+    console.log("375x812: video " + fr.top.toFixed(0) + "–" + fr.bottom.toFixed(0) + ", toolbar " + tb.top.toFixed(0) + "–" + tb.bottom.toFixed(0) + ", first line " + first.top.toFixed(0) + " (" + (first.top / H * 100).toFixed(0) + "%)");
+    assert(first.top < H * 0.55, "transcript starts at " + first.top + " of " + H);
+    assert(tb.top >= fr.bottom - 1 && tb.top - fr.bottom < 12, "toolbar right under the video");
+    const bs = QA("#videoplay .vtb button");
+    eq(bs.map((b) => b.className).join(","), "vfsbtn,vl-rate,vl-rep,vl-stop,vl-tr,vl-more");
+    bs.forEach((b) => { const r = b.getBoundingClientRect(); assert(r.width >= 44 && r.height >= 44 && r.left >= 0 && r.right <= W.innerWidth, b.className + " " + [r.width, r.height]); assert(b.getAttribute("aria-label"), "label"); });
+    bs.forEach((b) => { const l = b.querySelector(".l"); assert(l.scrollWidth <= b.getBoundingClientRect().width + 1, "label fits: " + l.textContent); });
+    // B1: the full screen buttons only inside full screen
+    assert(!shown("#videoplay .vfsaa") && !shown("#videoplay .vfsx") && !shown("#videoplay .vfstop"), "no Aa / ✕ under the player");
+    // U2: the toolbar stays while the transcript scrolls
+    W.scrollTo(0, 400);
+    await wait(60);
+    const tb2 = rect("#videoplay .vtb");
+    assert(Math.abs(tb2.top - tb.top) < 2, "sticky toolbar: " + tb.top + " -> " + tb2.top);
+    W.scrollTo(0, 0);
+    // Help: closed once, it stays closed; "Diğer" brings it back.
+    Q("#videoplay .vhelp .x").click();
+    eq(A("state.settings.vhelp"), true);
+    Q("#videoplay .vl-more").click();
+    eq(QA(".vpop .vpi").map((b) => b.textContent).join("|"), "Bölümler|Videoyu düzenle|Nasıl kullanılır?");
+    QA(".vpop .vpi").find((b) => b.textContent === "Bölümler").click();
+    assert(Q("#videoplay .vchaps").open, "chapters chip opened");
+    eq(QA("#videoplay .vchaps .seclist li").length, 2);
+    const chip = Q("#videoplay .vchaps summary").getBoundingClientRect();
+    assert(chip.height >= 44 && chip.height < 60, "a chip, not a big box: " + chip.height);
+    Q("#videoplay .vchaps").open = false;
+    await size(360, 740);
+    W.scrollTo(0, 0);
+    await wait(60);
+    const f2 = rect("#videoplay .vtext .vline");
+    console.log("360x740 (help closed): first line " + f2.top.toFixed(0) + " (" + (f2.top / W.innerHeight * 100).toFixed(0) + "%)");
+    assert(f2.top < W.innerHeight * 0.55, "360x740 transcript at " + f2.top);
+    QA("#videoplay .vtb button").forEach((b) => { const r = b.getBoundingClientRect(); assert(r.right <= W.innerWidth && r.width >= 44, "fits at 360: " + b.className); });
+    await size(375, 812);
+    noScriptErrors();
+  });
+  t("YouTube'un kendi altyazısı ilk oynatmada (ve her yeni yüklemede) kapatılıyor", async () => {
+    const p = lastP();
+    p.log = [];
+    p.fire(1);
+    const un = () => p.log.filter(([k]) => k === "unload").map(([, m]) => m).join(",");
+    eq(un(), "captions,cc");
+    assert(p.log.some(([k, m, o, v]) => k === "option" && m === "captions" && o === "track" && v === "{}"), "track set to none");
+    p.log = [];
+    p.fire(2); p.fire(1);
+    eq(un(), "", "once per load");
+    p.fire(5); p.fire(1);
+    eq(un(), "captions,cc", "again after a new load");
+    p.fire(2);
+    noScriptErrors();
+  });
+  t("tam ekran dikey: üst sırada yalnız Aa ve ✕, aynı boyda; altyazı videonun hemen altında (varsayılan), seçilen yer korunuyor", async () => {
+    const p = lastP();
+    A("vpEnterFs()");
+    assert(A("vpFsOn()"), "full screen");
+    p.fire(1);
+    p.time = 5; A("vpTick(state.vp)");
+    await wait(60);
+    const aa = rect("#videoplay .vfsaa"), x = rect("#videoplay .vfsx");
+    assert(aa.width >= 44 && Math.abs(aa.height - x.height) < 1 && Math.abs(aa.top - x.top) < 1, "same size and line: " + [aa.height, x.height, aa.top, x.top]);
+    eq(Q("#videoplay .vsync"), null, "caption timing is not over the video");
+    eq(A("state.settings.cap.yp"), null, "no place chosen");
+    const box = rect("#videoplay .vplayer"), W0 = box.width, vb = box.top + box.height / 2 + W0 * 9 / 32;
+    Q("#videoplay .vplayer").classList.add("idle");
+    const cr = rect("#videoplay .vcap");
+    console.log("portrait full screen: video bottom " + vb.toFixed(0) + ", caption top " + cr.top.toFixed(0));
+    assert(cr.top >= vb - 1 && cr.top - vb < 20, "caption just under the video: " + cr.top + " vs " + vb);
+    const c = A("capPrefs()");
+    c.yp = 1; A("applyCap()");
+    const cb = rect("#videoplay .vcapline");
+    assert(cb.bottom > box.bottom - 30, "the reader's own choice (Alt) is kept: " + cb.bottom);
+    c.yp = null; A("applyCap()");
+    noScriptErrors();
+  });
+  t("Aa sayfası: dikeyde ekranın en çok %45'i, video ve altyazı üstünde görünür; hazır görünümler, sık kullanılanlar, gerisi 'Daha fazla'da; yatayda yanda", async () => {
+    const p = lastP();
+    p.fire(1);
+    Q("#videoplay .vfsaa").click();
+    const set = Q("#videoplay .vcapset");
+    assert(set.classList.contains("open"));
+    await wait(60);
+    const H = W.innerHeight, sr = set.getBoundingClientRect(), fr = rect("#videoplay .vframe"), lr = rect("#videoplay .vcapline");
+    console.log("Aa sheet portrait: " + sr.height.toFixed(0) + " px of " + H + " (" + (sr.height / H * 100).toFixed(0) + "%), caption bottom " + lr.bottom.toFixed(0) + ", content " + Q("#videoplay .vcs-panel").scrollHeight);
+    assert(sr.height <= H * 0.45 + 1 && sr.bottom <= H + 1, "sheet at most 45%: " + sr.height);
+    assert(lr.height > 0 && lr.bottom <= sr.top + 1, "caption above the sheet");
+    assert(fr.bottom <= sr.top + 1 && fr.height > H * 0.4, "video area above the sheet: " + [fr.top, fr.bottom]);
+    const chips = (root) => [...root.querySelectorAll(".chip")].map((b) => b.textContent.trim());
+    const top3 = chips(set.querySelector(".cpre"));
+    eq(top3.join("|"), "Sade|Kalın kutulu|Büyük", "presets first");
+    const more = set.querySelector("details.capmore");
+    assert(more && !more.open, "Daha fazla closed");
+    ["Yazı rengi", "Genişlik", "En çok satır", "Önceki satır", "Koyuluk"].forEach((l) => assert(more.textContent.includes(l), l + " under Daha fazla"));
+    ["Yazı boyu", "Yeri", "Arka plan", "Altyazı zamanı"].forEach((l) => { const rows = [...set.querySelectorAll(".row")].filter((r) => !more.contains(r) && r.textContent.includes(l)); eq(rows.length, 1, l + " visible"); });
+    assert(set.querySelector(".vs-plus"), "caption timing in the sheet");
+    const kalin = [...more.querySelectorAll(".row")].find((r) => r.querySelector(".lbl").textContent === "Kalınlık");
+    assert(kalin && chips(kalin).join() === "Kalın", "Kalın is a toggle of its own");
+    [...set.querySelectorAll(".cpre .chip")].find((b) => b.textContent.includes("Kalın kutulu")).click();
+    const c = A("state.settings.cap");
+    eq(c.bg + "," + c.bold, "solid,true", "preset applied");
+    assert([...Q("#videoplay .vcapset .cpre").querySelectorAll(".chip")].find((b) => b.textContent.includes("Kalın kutulu")).getAttribute("aria-pressed") === "true", "preset marked");
+    // Daha fazla stays open while the rows are redrawn
+    Q("#videoplay .vcapset details.capmore summary").click();
+    [...Q("#videoplay .vcapset").querySelectorAll(".chip")].find((b) => b.textContent.trim() === "Sarı").click();
+    assert(Q("#videoplay .vcapset details.capmore").open, "still open after a change");
+    await size(812, 375);
+    const s2 = Q("#videoplay .vcapset").getBoundingClientRect();
+    assert(s2.left > W.innerWidth * 0.3 && s2.height > W.innerHeight * 0.9, "landscape: on the side " + [s2.left, s2.height]);
+    await size(375, 812);
+    Q("#videoplay .vcapset .x").click();
+    A("Object.assign(state.settings.cap, CAP_DEF, { capv: 2 }); applyCap();");
+    A("state.capMore = false");
+    noScriptErrors();
+  });
+  t("dikey tam ekranda kelime kartı açıkken kartın üstünde ⏯ ve ✕", async () => {
+    setKey();
+    const p = lastP();
+    p.fire(1);
+    p.time = 5; A("vpTick(state.vp)");
+    Q("#videoplay .vcapline .w").click();
+    await waitFor(() => Q("#sheet").classList.contains("open"), "card");
+    await wait(400);
+    const row = Q("#sheet .vcardctl");
+    assert(row && shown("#sheet .vcardctl"), "row on the card");
+    const rr = row.getBoundingClientRect(), face = Q("#sheet .face:not([hidden])") || Q("#front"), fr2 = Q("#front").getBoundingClientRect();
+    assert(rr.bottom <= fr2.top + 1, "on the card's top edge");
+    [...row.querySelectorAll("button")].forEach((b) => { const r = b.getBoundingClientRect(); assert(r.width >= 44 && r.height >= 44 && r.top >= 0, "44 px, on screen"); });
+    p.log = [];
+    row.querySelector(".vcc-play").click();
+    assert(p.log.some(([k]) => k === "pause" || k === "play"), "play / pause");
+    row.querySelector(".vcc-x").click();
+    assert(!Q("#sheet").classList.contains("open"), "✕ closes the card");
+    A("vpExitFs()");
+    eq(Q("#sheet .vcardctl"), null, "row removed outside full screen");
+    noScriptErrors();
+  });
+  t("temizlik: video düzeni", async () => {
     frame.remove(); frame = null;
     await deleteTestDb();
     localStorage.removeItem("dal-api-key-test");
