@@ -87,7 +87,7 @@ main.wrap{padding-top:var(--ab);padding-bottom:calc(5.5rem + env(safe-area-inset
 .lbl{color:var(--muted)}
 
 /* ---------- Type: screen titles (sans) and content titles (serif) ---------- */
-#library h1,#trees h1,#notebook h1,#review h1,#importv h1,#placement h1,.home h1{font-family:var(--sans);font-weight:700;font-size:1.75rem;letter-spacing:-.015em;line-height:1.2;margin:.5rem 0 1rem}
+#library h1,#trees h1,#notebook h1,#review h1,#importv h1,#placement h1,#video h1,.home h1{font-family:var(--sans);font-weight:700;font-size:1.75rem;letter-spacing:-.015em;line-height:1.2;margin:.5rem 0 1rem}
 article h1,#tree h1,#importdoc h1{font-family:var(--serif);font-weight:600;font-size:clamp(1.6rem,1.3rem + 1.4vw,2.2rem);letter-spacing:-.01em;line-height:1.18;margin:.5rem 0 .4rem}
 .lvl{color:var(--muted);font-size:.875rem;line-height:1.5;margin:0 0 1.25rem}
 .crumbs{color:var(--muted);font-size:.875rem;margin:.5rem 0 0}
@@ -520,6 +520,31 @@ body.modal-open{overflow:hidden}
 .toast{position:fixed;left:50%;bottom:calc(5.5rem + env(safe-area-inset-bottom,0px));transform:translate(-50%,1rem);max-width:calc(100% - 2rem);background:var(--ink);color:var(--bg);padding:.75rem 1.1rem;border-radius:var(--r-field);font-size:.875rem;box-shadow:var(--sh-float);opacity:0;pointer-events:none;transition:opacity .2s var(--ease),transform .2s var(--ease);z-index:40;white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
+/* Video: sticky player above the transcript. The player is at most ~36% of the screen high. */
+#video .vsec{margin-top:1.75rem}
+#video h2{font-family:inherit;font-size:1.25rem;font-weight:700;margin:0 0 .25rem}
+#video .lib{margin-top:0}
+.vplayer{position:sticky;top:calc(var(--ab) + env(safe-area-inset-top,0px));z-index:5;background:var(--bg);margin:0 -1rem;padding:.25rem 1rem .5rem}
+.vframe{position:relative;width:min(100%,calc(36vh * 16 / 9));aspect-ratio:16/9;margin:0 auto;border-radius:var(--r-field);overflow:hidden;background:#000}
+.vframe iframe,.vframe>div{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vframe .vpmsg{display:flex;align-items:center;justify-content:center;text-align:center;padding:1rem;background:var(--surf);color:var(--ink);font-size:.875rem;line-height:1.45}
+.vhead h1{font-family:var(--serif);font-weight:600;font-size:1.25rem;line-height:1.3;margin:.75rem 0 .25rem}
+.vhead .lvl{margin-bottom:.5rem}
+#videoplay .chaps{margin:.5rem 0 1rem}
+.vtext{margin-top:.5rem}
+.vtext h2.vch{display:flex;align-items:baseline;gap:.6rem;font-family:var(--serif);font-size:1.125rem;font-weight:600;margin:1.5rem 0 .5rem}
+.vtext h2.vch:first-child{margin-top:.5rem}
+.vtext h2.vch .vct{font-family:var(--sans);font-size:.75rem;font-weight:700;color:var(--muted)}
+.vtext p.vline{display:flex;align-items:flex-start;gap:.5rem;margin:0 -.5rem;padding:.3rem .5rem;border-radius:var(--r-field);transition:background-color .2s var(--ease)}
+.vtext p.vline.now{background:color-mix(in srgb,var(--mark-soft) 70%,var(--bg));box-shadow:inset 3px 0 0 var(--mark)}
+.vtext .vt{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:3.25rem;min-height:2.75rem;margin:-.375rem 0;padding:0 .4rem;border:0;border-radius:var(--r-chip);background:none;color:var(--muted);font-family:var(--sans);font-size:.75rem;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer}
+.vtext .vt::before{content:"▶";font-size:.6rem;margin-right:.3rem;color:var(--accent)}
+.vtext .vt:active{background:var(--accent-soft)}
+.vtext p.vline .s{flex:1;min-width:0}
+.vclip{position:relative;width:100%;aspect-ratio:16/9;margin-top:.75rem;border-radius:var(--r-field);overflow:hidden;background:#000}
+.vclip iframe,.vclip>div{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vclipnote{margin:.5rem 0 0}
+
 @media (prefers-reduced-motion: reduce){
   .sheet,.w,.setpanel,.setback,.appbar,.tabs,.tabs button svg,.chap summary::after{transition:none}
   .in-push,.in-pop,.in-fade,.flip.turn-out .face,.flip.turn-in .face{animation:none}
@@ -606,12 +631,43 @@ body.modal-open{overflow:hidden}
   </section>
 
   <section id="importdoc" hidden></section>
+
+  <section id="video" hidden>
+    <h1>Video</h1>
+    <section class="lib" id="vidLib">
+      <ul id="vidList"></ul>
+      <p class="empty" id="vidEmpty">Henüz video yok. Aşağıdan bir YouTube videosu ve transkriptini ekle; videoyu izlerken metnini okur, kelimelere dokunursun.</p>
+    </section>
+    <section class="vsec" id="vidNew">
+      <h2>Yeni video</h2>
+      <p class="lvl">İngilizce bir YouTube videosunun bağlantısını ve transkriptini (konuşmaların yazılı hali) ekle.</p>
+      <input id="vUrl" class="nbsearch" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="YouTube bağlantısı: https://youtu.be/…" aria-label="YouTube bağlantısı">
+      <input id="vTitle" class="nbsearch" type="text" autocomplete="off" placeholder="Başlık (boş bırakırsan YouTube’dan alınır)" aria-label="Başlık">
+      <textarea id="vTr" class="imptext" placeholder="Transkripti buraya yapıştır" aria-label="Transkript"></textarea>
+      <div class="acts">
+        <button class="main" id="vGo" type="button">Videoyu ekle</button>
+        <span class="filebtn">Dosya seç (.srt, .vtt, .txt)<input type="file" id="vFile" accept=".srt,.vtt,.txt,text/plain,text/vtt" aria-label="Transkript dosyası seç"></span>
+      </div>
+      <p class="hint" id="vMsg"></p>
+      <details class="nbhow">
+        <summary>Transkripti nasıl kopyalarım?</summary>
+        <p>1. Bilgisayarda videoyu youtube.com’da aç.</p>
+        <p>2. Videonun altındaki açıklamayı genişlet ve en alttaki “Transkripti göster” düğmesine bas. Sağda zamanlı satırlarla bir panel açılır.</p>
+        <p>3. Paneldeki metnin tamamını seç: ilk satırın başından son satırın sonuna kadar fareyle sürükle, sonra kopyala (Ctrl+C).</p>
+        <p>4. Kopyaladığın metni telefona geçir (kendine e-posta ya da not olarak gönder) ve bu kutuya yapıştır. Zamanlar da gelirse metin videoyla birlikte ilerler.</p>
+        <p>Altyazı dosyan (.srt, .vtt) varsa onu da seçebilirsin. Zaman bilgisi olmayan düz metin de olur; o zaman yalnızca okunur, videoyla eşleşmez.</p>
+      </details>
+    </section>
+  </section>
+
+  <section id="videoplay" hidden></section>
 </main>
 
 
 <nav class="tabs" id="tabs" aria-label="Bölümler">
   <button type="button" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/></svg><span>Oku</span></button>
   <button type="button" data-v="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="4" height="16" rx="1"/><rect x="9.5" y="4" width="4" height="16" rx="1"/><path d="M15.6 5.2l3.7-1 3.5 13.1-3.7 1z"/></svg><span>Kitaplık</span></button>
+  <button type="button" data-v="video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg><span>Video</span></button>
   <button type="button" data-v="trees"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="19" r="2"/><path d="M6 7v10M6 12h10"/></svg><span>Ağaçlar</span></button>
   <button type="button" data-v="notebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>Defter</span><span class="badge" id="nbCount"></span></button>
   <button type="button" data-v="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg><span>Tekrar</span><span class="badge" id="rvCount"></span></button>
@@ -1451,6 +1507,7 @@ async function loadAll() {
     state.library = all.filter((d) => d.kind === "text").sort((a, b) => b.createdAt - a.createdAt);
     state.library.forEach((d) => { if (!d.finished && d.readPct > 95) d.readPct = 95; });
     state.imports = all.filter((d) => d.kind === "import").sort((a, b) => b.createdAt - a.createdAt);
+    state.videos = all.filter((d) => d.kind === "video" && d.videoId && Array.isArray(d.chapters)).sort((a, b) => b.createdAt - a.createdAt);
     // The notebook first: a later repair step that fails must not leave it unloaded.
     const nb = all.find((d) => d.kind === "notebook");
     try {
@@ -1465,6 +1522,7 @@ async function loadAll() {
   } catch (e) { console.warn(e); }
   renderLevels();
   renderLibrary();
+  if (curView() === "video") renderVideos();
   applyRead();
 }
 
@@ -1757,7 +1815,7 @@ async function deleteDocs(ids) {
    guard in place. Nothing ever jumps several history steps, so back can never leave the app by
    accident. On Oku with nothing open, the first back shows a hint and the second one leaves the app.
    ========================================================= */
-const ROOTS = ["home", "library", "trees", "notebook", "review"];
+const ROOTS = ["home", "library", "video", "trees", "notebook", "review"];
 const nav = { stack: [], restoring: false, armed: false };
 const haptic = (ms = 8) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
 const curView = () => document.body.dataset.view || "home";
@@ -1769,6 +1827,8 @@ function restoreFor(view) {
   if (view === "review") return () => showReviewHome();
   if (view === "placement") return () => { state.pt = null; show("placement"); renderPlacement(); };
   if (view === "loading") return () => show("home");
+  if (view === "video") return () => showVideos();
+  if (view === "videoplay") { const id = state.curVideo; return () => openVideo(id); }
   return () => show(view);
 }
 // Updates the app's own stack and says how the screen arrived: "push", "pop", "tab" or "same".
@@ -1823,7 +1883,7 @@ function toast(msg) {
   toast.t = setTimeout(() => t.classList.remove("on"), 2200);
 }
 
-const VIEW_TITLES = { library: "Kitaplık", trees: "Ağaçlar", notebook: "Defter", review: "Tekrar", tree: "Okuma ağacı", importv: "Kendi metnin", placement: "Seviye testi", loading: "Hazırlanıyor" };
+const VIEW_TITLES = { video: "Video", library: "Kitaplık", trees: "Ağaçlar", notebook: "Defter", review: "Tekrar", tree: "Okuma ağacı", importv: "Kendi metnin", placement: "Seviye testi", loading: "Hazırlanıyor" };
 const AB_ICON = {
   settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   tree: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="19" r="2"/><path d="M6 7v10M6 12h10"/></svg>',
@@ -1853,6 +1913,9 @@ function setAppbar(view) {
   } else if (view === "importdoc") {
     const imp = state.imports.find((x) => x.id === state.curImport);
     title.textContent = imp ? imp.title : "Belge";
+  } else if (view === "videoplay") {
+    const v = vById(state.curVideo);
+    title.textContent = v ? v.title : "Video";
   } else if (view === "tree") {
     const r = byId(state.treeRoot);
     title.textContent = r ? r.title : VIEW_TITLES.tree;
@@ -1863,11 +1926,13 @@ function syncAppbarScroll() { $("#appbar").classList.toggle("scrolled", window.s
 $("#abBack").onclick = () => goBack();
 
 function show(view) {
+  if (view !== "videoplay") stopVideo();
+  stopClip();
   const how = navRecord(view);
-  ["home", "loading", "reader", "tree", "trees", "library", "notebook", "review", "importv", "importdoc", "placement"].forEach((v) => ($("#" + v).hidden = v !== view));
+  ["home", "loading", "reader", "tree", "trees", "library", "notebook", "review", "importv", "importdoc", "placement", "video", "videoplay"].forEach((v) => ($("#" + v).hidden = v !== view));
   document.body.dataset.view = view;
   const tab = view === "reader" && state.doc && state.doc.importId ? "library"
-    : { home: "home", loading: "home", reader: "home", tree: "trees", trees: "trees", library: "library", notebook: "notebook", review: "review", importv: "home", importdoc: "library", placement: "home" }[view];
+    : { home: "home", loading: "home", reader: "home", tree: "trees", trees: "trees", library: "library", notebook: "notebook", review: "review", importv: "home", importdoc: "library", placement: "home", video: "video", videoplay: "video" }[view];
   document.querySelectorAll("#tabs button").forEach((b) => { if (b.dataset.v === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   $("#tabs").classList.remove("away");
   $("#appbar").classList.remove("away");
@@ -1888,6 +1953,7 @@ function openTab(v) {
   else if (v === "trees") show("trees");
   else if (v === "library") show("library");
   else if (v === "notebook") { show("notebook"); renderNotebook(); }
+  else if (v === "video") showVideos();
   else showReviewHome();
 }
 function goTab(v) { closeOverlays(); openTab(v); }
@@ -2435,6 +2501,27 @@ function openBranch(parent, bi, force, host) {
 function splitSentences(p) {
   return p.split(/(?<=[.!?…]["”’)]?)\s+(?=["“(]?[A-Z0-9])/).filter((s) => s.trim());
 }
+// One sentence as tappable words: adds it to state.sentences / sentTok / sentEls and its words to state.tokens.
+// The reader and the video transcript both build their text with it, so taps, cards and the notebook work the same.
+function sentenceEl(s) {
+  const sIdx = state.sentences.length;
+  state.sentences.push(s);
+  state.sentTok.push([]);
+  const sEl = el("span", "s");
+  let last = 0;
+  for (const m of s.matchAll(WORD_RE)) {
+    if (m.index > last) sEl.append(s.slice(last, m.index));
+    const w = el("span", "w", m[0]);
+    w.dataset.i = state.tokens.length;
+    state.sentTok[sIdx].push(state.tokens.length);
+    state.tokens.push({ low: norm(m[0]), s: sIdx, el: w });
+    sEl.append(w);
+    last = m.index + m[0].length;
+  }
+  if (last < s.length) sEl.append(s.slice(last));
+  state.sentEls.push(sEl);
+  return sEl;
+}
 function openDoc(d) {
   const h = $("#homeNotice"); if (h) h.remove();
   state.doc = d;
@@ -2488,24 +2575,8 @@ function openDoc(d) {
   d.paragraphs.forEach((p) => {
     const pEl = el("p");
     splitSentences(p).forEach((s, k) => {
-      const sIdx = state.sentences.length;
-      state.sentences.push(s);
-      state.sentTok.push([]);
-      const sEl = el("span", "s");
-      let last = 0;
-      for (const m of s.matchAll(WORD_RE)) {
-        if (m.index > last) sEl.append(s.slice(last, m.index));
-        const w = el("span", "w", m[0]);
-        w.dataset.i = state.tokens.length;
-        state.sentTok[sIdx].push(state.tokens.length);
-        state.tokens.push({ low: norm(m[0]), s: sIdx, el: w });
-        sEl.append(w);
-        last = m.index + m[0].length;
-      }
-      if (last < s.length) sEl.append(s.slice(last));
-      state.sentEls.push(sEl);
       if (k) pEl.append(" ");
-      pEl.append(sEl);
+      pEl.append(sentenceEl(s));
     });
     text.append(pEl);
   });
@@ -2529,7 +2600,7 @@ function openDoc(d) {
 
 function renderEnd() {
   const d = state.doc, box = $("#endBox"), m = state.m;
-  if (!d || !box) return;
+  if (!d || !box || d.kind === "video") return;
   box.innerHTML = "";
 
   // Taps
@@ -2704,19 +2775,18 @@ function indexUnit(u, k) {
   u.ranges.forEach(([a, b]) => { for (let i = a; i <= b; i++) state.tokenUnits[i].push(k); });
 }
 
-$("#article").addEventListener("click", (ev) => {
-  const w = ev.target.closest(".text .w");
-  if (!w) return;
-  const i = +w.dataset.i;
-  if (suppressClick) { suppressClick = false; return; }
-  if (state.pick) { togglePick(i); return; }
-  tapWord(i);
-});
-
-/* Long press = multi-word selection */
+/* Tap = word card, long press = multi-word selection. `before` runs first (the video pauses). */
 let lp = null, suppressClick = false;
-(function () {
-  const art = $("#article");
+function bindWordTaps(art, before) {
+  art.addEventListener("click", (ev) => {
+    const w = ev.target.closest(".text .w");
+    if (!w) return;
+    const i = +w.dataset.i;
+    if (suppressClick) { suppressClick = false; return; }
+    if (before) before();
+    if (state.pick) { togglePick(i); return; }
+    tapWord(i);
+  });
   art.addEventListener("pointerdown", (e) => {
     suppressClick = false;
     const w = e.target.closest(".text .w");
@@ -2726,6 +2796,7 @@ let lp = null, suppressClick = false;
       lp = null;
       suppressClick = true;
       if (navigator.vibrate) navigator.vibrate(15);
+      if (before) before();
       startPick(i);
     }, 450) };
   });
@@ -2734,7 +2805,9 @@ let lp = null, suppressClick = false;
   art.addEventListener("pointerup", cancelLp);
   art.addEventListener("pointercancel", cancelLp);
   art.addEventListener("contextmenu", (e) => { if (e.target.closest(".text .w")) e.preventDefault(); });
-})();
+}
+bindWordTaps($("#article"));
+bindWordTaps($("#videoplay"), () => vpPause());
 
 /* Tap = single word */
 function singleUnitAt(i) {
@@ -2792,7 +2865,7 @@ function tapWord(i) {
   else lookup([i], true);
 }
 function clearMarks() {
-  document.querySelectorAll("#article .w.hl, #article .w.here").forEach((e) => e.classList.remove("hl", "here"));
+  document.querySelectorAll(".text .w.hl, .text .w.here").forEach((e) => e.classList.remove("hl", "here"));
 }
 function markUnit(k, i) {
   clearMarks();
@@ -2806,7 +2879,7 @@ function markUnit(k, i) {
 function selectUnit(k, i) {
   markUnit(k, i);
   state.active = { k, s: state.tokens[i].s, i };
-  const idx = [...document.querySelectorAll("#article .text .w.here")].map((w) => +w.dataset.i);
+  const idx = [...document.querySelectorAll(".text .w.here")].map((w) => +w.dataset.i);
   recordTap(state.doc.units[k], idx.length ? idx : [i]);
   renderCard();
   openCard();
@@ -2937,7 +3010,8 @@ function openCard() {
     if (!t) return;
     const r = t.el.getBoundingClientRect();
     const sheetTop = $("#sheet").getBoundingClientRect().top;
-    if (r.bottom > sheetTop - 24 || r.top < 70) window.scrollBy({ top: r.top - window.innerHeight * 0.3, behavior: "smooth" });
+    const top = curView() === "videoplay" ? vpTop() : 70;
+    if (r.bottom > sheetTop - 24 || r.top < top) window.scrollBy({ top: r.top - Math.max(window.innerHeight * 0.3, top + 16), behavior: "smooth" });
   });
 }
 function closeCard() {
@@ -3118,7 +3192,7 @@ async function translateSentence(s) {
   let target = $("#trBox");
   if (!target) return;
   if (!state.sample) { target.textContent = NO_KEY; return; }
-  const phrase = [...document.querySelectorAll("#article .text .w.here")].map((w) => w.textContent).join(" ") || u.text;
+  const phrase = [...document.querySelectorAll(".text .w.here")].map((w) => w.textContent).join(" ") || u.text;
   state.trPending.add(trKey);
   try {
     const out = await state.sample.json(`Translate this English sentence from a text about "${d.title}" into natural, fluent Turkish.\n\nSentence: "${state.sentences[s]}"\n\nIn your Turkish translation, wrap the words that translate the expression "${phrase}" in double square brackets, like [[bunu]]. Also give the Turkish meaning of that expression in this context (1 to 4 words).\n\nReply with only this JSON: {"sentence": "the full Turkish translation with [[...]] around the matching words", "unit": "Turkish meaning of the expression"}`, { modelTier: "quick" });
@@ -3343,6 +3417,8 @@ function nbAdd(u, d, sentence, guess) {
   w.sentence = sentence || w.sentence || "";
   w.docId = d.id;
   w.docTitle = d.title;
+  // Looked up in a video: where in the video, so the review can play that moment. A text lookup replaces it.
+  if (d.kind === "video") w.video = vClipOf(d, sentence); else delete w.video;
   w.lastAt = Date.now();
   if (!w.docs.includes(d.id)) w.docs.push(d.id);
   w.guess = !!guess;
@@ -3510,6 +3586,7 @@ function markSentence(sentence, forms) {
 }
 function renderReview() {
   const box = $("#review"), rv = state.rv;
+  stopClip();
   box.innerHTML = "";
   box.append(el("h1", null, "Tekrar"));
   if (rv && rv.i >= rv.queue.length) { state.rvLast = { n: rv.queue.length, ok: rv.ok }; state.rv = null; updateBadges(); }
@@ -3519,6 +3596,7 @@ function renderReview() {
   const card = el("div", "rvcard");
   card.append(el("div", "rvprog", `${rv.i + 1} / ${rv.queue.length}`), el("div", "rvword", w.lemma));
   if (w.sentence) card.append(markSentence(w.sentence, [w.lemma, ...(w.forms || [])]));
+  if (w.video && w.video.t != null) card.append(clipBox(w.video));
   card.append(el("p", "hint", "Anlamını hatırlamaya çalış, sonra göster."));
   const acts = el("div", "acts");
   acts.append(actBtn("Anlamını göster", () => {
@@ -3540,7 +3618,7 @@ const dayTitle = (s) => new Date(s + "T12:00").toLocaleDateString("tr-TR", { day
 // Words looked up on each day, from the taps saved with the texts (both views of an imported section).
 function tapsByDay() {
   const out = {};
-  state.library.forEach((d) => {
+  [...state.library, ...state.videos].forEach((d) => {
     const lists = [d.taps || [], ...Object.values(d.views || {}).filter((v) => v && v.taps !== d.taps).map((v) => v.taps || [])];
     lists.forEach((taps) => taps.forEach((t) => {
       if (!t || t.known || t.kind === "sentence" || !t.at || !t.lemma) return;
@@ -3862,6 +3940,7 @@ function nbMigrate() {
 }
 function renderNotebook() {
   const box = $("#notebook");
+  stopClip();
   box.innerHTML = "";
   const all = Object.values(state.nb.words);
   const intro = el("p", "lvl", `${all.length} kelime. Dokunduğun kelimeler buraya kendiliğinden düşer.`);
@@ -3939,7 +4018,7 @@ function nbItem(w) {
   if (w.cefr) meta.push(w.cefr);
   meta.push(`sonraki metinlerde ${w.enc || 0} kez dokunmadan karşılaştın (${(w.seenIn || []).length} metinde)`);
   if (w.recall && w.recall.n) meta.push(`tekrarda ${(w.recall.okDates || []).length} farklı günde hatırladın, sonraki tekrar ${dueLabel(w)}`);
-  if (w.docTitle) meta.push(`ilk karşılaştığın metin: ${w.docTitle}`);
+  if (w.docTitle) meta.push(`${w.video ? "videosu" : "ilk karşılaştığın metin"}: ${w.docTitle}`);
   prog.lines.forEach(([lead, rest]) => { const p = el("p", "nbnext"); p.append(el("b", null, lead), rest); body.append(p); });
   body.append(el("p", "hint", meta.join("; ")));
   const trIn = el("input", "nbedit"); trIn.value = w.tr || ""; trIn.placeholder = "Türkçe karşılık";
@@ -3949,12 +4028,14 @@ function nbItem(w) {
   const acts = el("div", "acts");
   const src = w.docId && byId(w.docId);
   if (src) acts.append(actBtn("Metne git", () => openDoc(src)));
+  if (w.video && vById(w.video.doc)) acts.append(actBtn("Videoya git", () => openVideo(w.video.doc, w.video.t)));
   if (w.status === "learned" || w.status === "familiar") acts.append(actBtn("Yeniden öğren", () => { w.enc = 0; w.seen = 0; w.guess = false; w.recall = { n: 0, streak: 0, okDates: [], due: planDay(1, w.key) }; w.status = nbStatus(w); saveNb(); renderNotebook(); }));
   acts.append(actBtn("Sil", (btn) => {
     if (!btn.dataset.sure) { btn.dataset.sure = "1"; btn.textContent = "Emin misin? Sil"; return; }
     delete state.nb.words[w.key]; saveNb(); renderNotebook();
   }));
   body.append(trIn, defIn, acts);
+  if (w.video && w.video.t != null) body.insertBefore(clipBox(w.video), trIn);
   li.append(head, bar, body);
   return li;
 }
@@ -4148,7 +4229,7 @@ function chunkBlocks(blocks, maxWords = partWords()) {
 }
 
 /* =========================================================
-   Video transcripts (step 1: parsing only, no screen yet)
+   Video transcripts: parsing (the screen follows below)
    parseTranscript(raw) → { chapters: [{ title, start, sentences: [{ t, text }] }], timed }
    - t, start: seconds from the start of the video (srt/vtt keep milliseconds); null when
      the input has no times at all (timed: false).
@@ -4320,6 +4401,421 @@ function parseTranscript(raw) {
     chapters: chapters.filter((c) => c.segs.length).map((c) => ({ title: c.title, start: c.start, sentences: trSentences(c.segs) })),
     timed: r.timed,
   };
+}
+
+/* =========================================================
+   Video (steps 2-3): a YouTube video with its transcript, read like a text.
+   Saved as kind "video": { id, videoId, title, chapters, timed, createdAt, pos, dur } plus the reader's own
+   fields (units, taps, translations…), so tapping a word works exactly as in the reader: openVideo() builds
+   the transcript with sentenceEl() and makes the video the current state.doc. No Anthropic calls here.
+   ========================================================= */
+state.videos = [];
+function vById(id) { return state.videos.find((v) => v.id === id); }
+// The 11-character video id from any YouTube link (watch?v=, youtu.be/, shorts/, embed/, live/, m.youtube…), or null.
+function ytId(raw) {
+  const s = String(raw || "").trim();
+  if (/^[\w-]{11}$/.test(s)) return s;
+  let u;
+  try { u = new URL(/^[a-z]+:\/\//i.test(s) ? s : "https://" + s); } catch (e) { return null; }
+  const h = u.hostname.toLowerCase().replace(/^(www|m|music)\./, "");
+  let id = null;
+  if (h === "youtu.be") id = u.pathname.split("/")[1];
+  else if (h === "youtube.com" || h === "youtube-nocookie.com") {
+    if (u.pathname.replace(/\/$/, "") === "/watch") id = u.searchParams.get("v");
+    else { const m = u.pathname.match(/^\/(?:shorts|embed|live|v|e)\/([^/?#]+)/); if (m) id = m[1]; }
+  }
+  return id && /^[\w-]{11}$/.test(id) ? id : null;
+}
+const fmtTime = (sec) => {
+  sec = Math.max(0, Math.floor(sec || 0));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), x = String(sec % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${x}` : `${m}:${x}`;
+};
+const vMsg = (t, err) => { const m = $("#vMsg"); m.textContent = t || ""; m.className = err ? "err" : "hint"; };
+const vSentCount = (v) => v.chapters.reduce((a, c) => a + c.sentences.length, 0);
+// The video's title from YouTube's oEmbed service (allowed from any page); "" when it cannot be reached.
+async function ytTitle(id) {
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 6000);
+  try {
+    const r = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id), { signal: ctl.signal });
+    if (!r.ok) return "";
+    const j = await r.json();
+    return String((j && j.title) || "").trim().slice(0, 200);
+  } catch (e) { return ""; } finally { clearTimeout(tm); }
+}
+function showVideos() {
+  show("video");
+  renderVideos();
+}
+function renderVideos() {
+  const ul = $("#vidList");
+  ul.innerHTML = "";
+  state.videos.forEach((v) => {
+    const li = el("li");
+    const b = el("button", "open");
+    b.type = "button";
+    const n = vSentCount(v);
+    const meta = v.dur ? `${fmtTime(Math.min(v.pos || 0, v.dur))} / ${fmtTime(v.dur)}` : `${n} cümle`;
+    b.append(el("span", "t", v.title), el("span", "m", meta));
+    b.onclick = () => openVideo(v.id);
+    const del = el("button", "del", "Sil");
+    del.type = "button";
+    let timer;
+    del.onclick = (e) => {
+      e.stopPropagation();
+      if (!del.classList.contains("sure")) {
+        del.classList.add("sure"); del.textContent = "Emin misin? Sil";
+        timer = setTimeout(() => { del.classList.remove("sure"); del.textContent = "Sil"; }, 3500);
+        return;
+      }
+      clearTimeout(timer);
+      deleteVideo(v);
+    };
+    li.append(b, del);
+    ul.append(li);
+  });
+  $("#vidEmpty").hidden = state.videos.length > 0;
+}
+function deleteVideo(v) {
+  state.videos = state.videos.filter((x) => x.id !== v.id);
+  deletedIds.add(v.id);
+  delete pendingDocs[v.id];
+  clearTimeout(saveTimers[v.id]);
+  if (state.db && !state.loadFailed) {
+    const busy = inflight[v.id];
+    col().doc(v.id).delete().catch((e) => console.warn(e));
+    if (busy) setTimeout(() => col().doc(v.id).delete().catch(() => {}), 3000);
+  }
+  renderVideos();
+}
+async function addVideo() {
+  const btn = $("#vGo");
+  if (btn.disabled) return;
+  const id = ytId($("#vUrl").value);
+  if (!id) return vMsg($("#vUrl").value.trim() ? "Bu bir YouTube bağlantısına benzemiyor. Örnek: https://www.youtube.com/watch?v=… ya da https://youtu.be/…" : "Önce videonun YouTube bağlantısını yapıştır.", true);
+  const p = parseTranscript($("#vTr").value);
+  if (!p.chapters.length) return vMsg("Transkript boş görünüyor. Videonun transkriptini kutuya yapıştır ya da bir .srt, .vtt veya .txt dosyası seç.", true);
+  let title = $("#vTitle").value.trim();
+  if (!title) {
+    btn.disabled = true;
+    vMsg("Videonun adı alınıyor…");
+    title = (await ytTitle(id)) || "Video";
+    btn.disabled = false;
+  }
+  const v = {
+    kind: "video", id: "v" + Date.now().toString(36), videoId: id, title, chapters: p.chapters, timed: p.timed,
+    createdAt: Date.now(), pos: 0, dur: 0, target: round(targetScore()),
+    units: [], taps: [], phrasal: [], terms: [], sentHelps: [], translations: {}, simplified: {}, sentTr: {}, structure: {},
+  };
+  state.videos.unshift(v);
+  saveDoc(v);
+  $("#vUrl").value = ""; $("#vTitle").value = ""; $("#vTr").value = ""; $("#vFile").value = "";
+  vMsg(p.timed ? "" : "Transkriptte zaman bilgisi yok: metni okuyabilirsin ama videoyla birlikte ilerlemez.");
+  // Left the screen while the title was on its way: just keep the video in the list.
+  if (curView() !== "video") return;
+  renderVideos();
+  openVideo(v.id);
+}
+$("#vGo").onclick = () => addVideo();
+$("#vFile").onchange = async (e) => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  try {
+    const text = await f.text();
+    $("#vTr").value = text;
+    const p = parseTranscript(text);
+    const n = p.chapters.reduce((a, c) => a + c.sentences.length, 0);
+    vMsg(n ? `Dosya okundu: ${n} cümle${p.timed ? ", zamanlı" : ", zamansız"}.` : "Dosyada okunabilen metin bulunamadı.", !n);
+  } catch (err) { vMsg("Dosya okunamadı.", true); }
+};
+
+/* The video screen */
+function openVideo(id, at) {
+  const v = vById(id);
+  if (!v) return showVideos();
+  stopVideo();
+  ["units", "taps", "phrasal", "terms", "sentHelps"].forEach((k) => { if (!Array.isArray(v[k])) v[k] = []; });
+  ["translations", "simplified", "sentTr", "structure"].forEach((k) => { if (!v[k] || typeof v[k] !== "object") v[k] = {}; });
+  if (typeof v.target !== "number") v.target = round(targetScore());
+  if (at != null && v.timed) v.pos = at;
+  state.doc = v;
+  state.curVideo = id;
+  v.openedAt = Date.now();
+  state.tokens = []; state.sentEls = []; state.sentences = []; state.sentTok = []; state.vTimes = [];
+  const box = $("#videoplay");
+  box.innerHTML = "";
+  const pl = el("div", "vplayer"), fr = el("div", "vframe"), slot = el("div");
+  slot.id = "vpFrame";
+  fr.append(slot);
+  pl.append(fr);
+  const head = el("div", "vhead");
+  const n = vSentCount(v);
+  head.append(el("h1", null, v.title), el("p", "lvl", `${n} cümle${v.chapters.length > 1 ? `, ${v.chapters.length} bölüm` : ""}. ${v.timed ? "Bir kelimeye dokununca video durur ve kartı açılır; ▶ ile o cümleye atlarsın." : "Transkriptte zaman bilgisi yok: metin videoyla birlikte ilerlemez."}`));
+  box.append(pl, head);
+  const text = el("div", "text vtext");
+  const heads = [];
+  const withHeads = v.chapters.length > 1 || v.chapters.some((c) => c.title);
+  v.chapters.forEach((c) => {
+    if (withHeads) {
+      const h = el("h2", "vch", c.title || "Giriş");
+      if (v.timed && c.start != null) h.append(el("span", "vct", fmtTime(c.start)));
+      heads.push(h);
+      text.append(h);
+    }
+    c.sentences.forEach((x) => {
+      const line = el("p", "vline");
+      const sIdx = state.sentences.length;
+      if (v.timed && x.t != null) {
+        const tb = el("button", "vt", fmtTime(x.t));
+        tb.type = "button";
+        tb.dataset.s = sIdx;
+        tb.setAttribute("aria-label", `${fmtTime(x.t)} anından oynat`);
+        line.append(tb);
+      }
+      line.append(sentenceEl(x.text));
+      state.vTimes.push(v.timed && x.t != null ? x.t : null);
+      text.append(line);
+    });
+  });
+  if (v.chapters.length > 1) {
+    const wrap = el("div", "chaps");
+    const det = el("details", "chap");
+    const sm = el("summary");
+    sm.append(el("span", "ct", "Bölümler"), el("span", "cm", `${v.chapters.length} bölüm`));
+    const ol = el("ol", "seclist");
+    v.chapters.forEach((c, ci) => {
+      const li = el("li");
+      const b = el("button", "tt", c.title || "Giriş");
+      b.type = "button";
+      b.onclick = () => {
+        det.open = false;
+        if (v.timed && c.start != null) vpSeek(c.start);
+        requestAnimationFrame(() => vpScrollTo(heads[ci], true));
+      };
+      li.append(b);
+      if (v.timed && c.start != null) li.append(el("span", "st", fmtTime(c.start)));
+      ol.append(li);
+    });
+    det.append(sm, ol);
+    wrap.append(det);
+    box.append(wrap);
+  }
+  box.append(text);
+  state.m = measure(state.sentences, v.target, v.terms);
+  buildMatches();
+  show("videoplay");
+  startPlayer(v);
+  const start = v.pos || 0;
+  if (v.timed && start > 0) requestAnimationFrame(() => { if (state.vp && state.vp.v === v) vpHighlight(start, true); });
+}
+// Time buttons: jump the video to that sentence.
+$("#videoplay").addEventListener("click", (e) => {
+  const b = e.target.closest(".vt");
+  if (!b) return;
+  const t = state.vTimes[+b.dataset.s];
+  if (t != null) vpSeek(t);
+});
+const YT_FAIL = "Video yüklenemedi. İnternet bağlantını kontrol et; transkripti yine de okuyabilirsin.";
+const YT_OFFLINE = "İnternet yok: video oynatılamıyor. Transkripti okuyabilir, kelimelere dokunabilirsin.";
+// YouTube's player library, loaded once and only when a video is opened. Never loaded in test mode (tests bring their own YT).
+function loadYT() {
+  if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
+  if (TEST_MODE) return Promise.reject(new Error("YouTube player is not loaded in test mode"));
+  if (state.ytP) return state.ytP;
+  state.ytP = new Promise((res, rej) => {
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { try { if (prev) prev(); } catch (e) {} res(window.YT); };
+    const sc = document.createElement("script");
+    sc.src = "https://www.youtube.com/iframe_api";
+    sc.async = true;
+    const fail = () => { state.ytP = null; sc.remove(); rej(new Error("YouTube player could not be loaded")); };
+    sc.onerror = fail;
+    setTimeout(() => { if (!(window.YT && window.YT.Player)) fail(); }, 20000);
+    document.head.append(sc);
+  });
+  return state.ytP;
+}
+const ytVars = (start) => ({ playsinline: 1, rel: 0, modestbranding: 1, start: Math.max(0, Math.floor(start || 0)), origin: location.origin });
+function vpNote(msg) {
+  const fr = $("#videoplay .vframe");
+  if (!fr) return;
+  fr.innerHTML = "";
+  fr.append(el("div", "vpmsg", msg));
+}
+function startPlayer(v) {
+  const vp = state.vp = { v, player: null, ready: false, timer: 0, userAt: 0, cur: -1, savedAt: Date.now(), time: v.pos || 0 };
+  if (!navigator.onLine) { vpNote(YT_OFFLINE); return; }
+  loadYT().then((YT) => {
+    if (state.vp !== vp) return;
+    vp.player = new YT.Player("vpFrame", {
+      videoId: v.videoId, width: "100%", height: "100%", playerVars: ytVars(v.pos),
+      events: {
+        onReady: () => {
+          if (state.vp !== vp) return;
+          vp.ready = true;
+          let d = 0;
+          try { d = vp.player.getDuration(); } catch (e) {}
+          if (d > 0 && Math.round(d) !== v.dur) { v.dur = Math.round(d); saveDoc(v); }
+        },
+        onStateChange: (e) => vpState(vp, e && e.data),
+        onError: () => { if (state.vp === vp) vpNote("Bu video burada oynatılamıyor (sahibi başka sitelerde oynatılmasını kapatmış olabilir). Transkripti yine de okuyabilirsin."); },
+      },
+    });
+  }).catch(() => { if (state.vp === vp) vpNote(navigator.onLine ? YT_FAIL : YT_OFFLINE); });
+}
+// 1 = playing: follow the video about 4 times a second. Anything else: stop following, remember the place.
+function vpState(vp, st) {
+  if (state.vp !== vp) return;
+  if (st === 1) {
+    if (!vp.timer) vp.timer = setInterval(() => vpTick(vp), 250);
+    vpTick(vp);
+  } else {
+    clearInterval(vp.timer);
+    vp.timer = 0;
+    vpTick(vp);
+    vpSavePos(vp, true);
+  }
+}
+function vpTick(vp) {
+  let t;
+  try { t = vp.player.getCurrentTime(); } catch (e) { return; }
+  if (typeof t !== "number" || !isFinite(t)) return;
+  vp.time = t;
+  if (state.vp === vp) vpHighlight(t);
+  vpSavePos(vp, false);
+}
+// The place is saved at most every 10 s while playing, and at once on pause, on leaving and when the app is hidden.
+function vpSavePos(vp, force) {
+  const v = vp.v, t = vp.time;
+  if (typeof t !== "number" || deletedIds.has(v.id)) return;
+  if (!force && Date.now() - vp.savedAt < 10000) return;
+  vp.savedAt = Date.now();
+  if (Math.abs((v.pos || 0) - t) < 1) return;
+  v.pos = Math.round(t);
+  saveDoc(v);
+}
+// The sentence playing at time t: the last one starting at or before t (-1 before the first).
+function sentAt(t) {
+  const T = state.vTimes || [];
+  let lo = 0, hi = T.length - 1, best = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if ((T[mid] == null ? -Infinity : T[mid]) <= t) { best = mid; lo = mid + 1; } else hi = mid - 1;
+  }
+  return best;
+}
+function vpHighlight(t, force) {
+  const vp = state.vp;
+  if (!vp || !vp.v.timed) return;
+  const i = sentAt(t);
+  if (i === vp.cur && !force) return;
+  const old = vp.cur >= 0 && state.sentEls[vp.cur];
+  if (old) old.parentNode.classList.remove("now");
+  vp.cur = i;
+  if (i < 0) return;
+  const line = state.sentEls[i].parentNode;
+  line.classList.add("now");
+  // Follow the video only while the reader is not scrolling the text and no word card is open.
+  if (force || (Date.now() - vp.userAt > 4000 && !$("#sheet").classList.contains("open"))) vpScrollTo(line, force);
+}
+function vpTop() { const p = $("#videoplay .vplayer"); return p && !$("#videoplay").hidden ? p.getBoundingClientRect().bottom : 70; }
+// Scrolls so the line sits just under the player, when it is out of view (or always with force).
+function vpScrollTo(node, force) {
+  if (!node || $("#videoplay").hidden) return;
+  const r = node.getBoundingClientRect(), top = vpTop();
+  const bottom = window.innerHeight - ($("#tabs").getBoundingClientRect().height || 0);
+  if (!force && r.top >= top + 4 && r.bottom <= bottom - 8) return;
+  window.scrollTo({ top: Math.max(0, window.scrollY + r.top - top - 12), behavior: force ? "auto" : "smooth" });
+}
+function vpSeek(t) {
+  const vp = state.vp;
+  if (!vp) return;
+  vp.userAt = 0;
+  vp.time = t;
+  vpHighlight(t, true);
+  if (!vp.ready) { if (!navigator.onLine) toast("İnternet yok: video oynatılamıyor."); return; }
+  try { vp.player.seekTo(t, true); vp.player.playVideo(); } catch (e) {}
+}
+function vpPause() {
+  const vp = state.vp;
+  if (!vp || !vp.ready) return;
+  try { vp.player.pauseVideo(); } catch (e) {}
+}
+function stopVideo() {
+  const vp = state.vp;
+  if (!vp) return;
+  state.vp = null;
+  clearInterval(vp.timer);
+  try { if (vp.ready) { const t = vp.player.getCurrentTime(); if (typeof t === "number" && isFinite(t)) vp.time = t; } } catch (e) {}
+  vpSavePos(vp, true);
+  try { if (vp.player) vp.player.destroy(); } catch (e) {}
+  if (state.doc === vp.v) state.doc = null;
+}
+// The reader's own scrolling: the transcript stops following the video for a few seconds.
+["wheel", "touchmove"].forEach((ev) => window.addEventListener(ev, () => { if (state.vp) state.vp.userAt = Date.now(); }, { passive: true }));
+document.addEventListener("visibilitychange", () => {
+  const vp = state.vp;
+  if (document.visibilityState !== "hidden" || !vp) return;
+  try { if (vp.ready) vp.time = vp.player.getCurrentTime(); } catch (e) {}
+  vpSavePos(vp, true);
+  flushSaves();
+});
+
+/* Where a looked-up word was heard, for the notebook: { doc, vid, t, end } (t null in an untimed transcript). */
+function vClipOf(d, sentence) {
+  const out = { doc: d.id, vid: d.videoId, t: null, end: null };
+  if (state.doc !== d || !d.timed) return out;
+  const T = state.vTimes || [], i = state.sentences.indexOf(sentence);
+  if (i < 0 || T[i] == null) return out;
+  out.t = T[i];
+  for (let k = i + 1; k < T.length; k++) if (T[k] != null && T[k] > T[i]) { out.end = T[k]; break; }
+  return out;
+}
+// "▶ O anı dinle": a small player that plays the word's sentence (3–12 s) and stops. Made only when tapped.
+function clipBox(src) {
+  const box = el("div", "vclipbox");
+  const acts = el("div", "acts");
+  acts.append(actBtn("▶ O anı dinle", (btn) => playClip(src, box, btn)));
+  box.append(acts);
+  return box;
+}
+function playClip(src, box, btn) {
+  const len = Math.min(12, Math.max(3, src.end != null ? src.end - src.t : 6));
+  const c0 = state.clip;
+  if (c0 && c0.box === box && c0.ready) {
+    try { c0.armed = true; clearTimeout(c0.timer); c0.timer = 0; c0.player.seekTo(src.t, true); c0.player.playVideo(); } catch (e) {}
+    return;
+  }
+  stopClip();
+  const note = (msg) => { box.querySelectorAll(".vclip, .vclipnote").forEach((x) => x.remove()); box.append(el("p", "hint vclipnote", msg)); };
+  if (!navigator.onLine) return note("İnternet yok: video oynatılamıyor.");
+  const c = state.clip = { box, btn, player: null, ready: false, armed: true, timer: 0 };
+  const fr = el("div", "vclip"), slot = el("div");
+  fr.append(slot);
+  box.append(fr);
+  loadYT().then((YT) => {
+    if (state.clip !== c) return;
+    c.player = new YT.Player(slot, {
+      videoId: src.vid, width: "100%", height: "100%", playerVars: ytVars(src.t),
+      events: {
+        onReady: () => { if (state.clip !== c) return; c.ready = true; try { c.player.seekTo(src.t, true); c.player.playVideo(); } catch (e) {} },
+        onStateChange: (e) => {
+          if (state.clip !== c || !e || e.data !== 1 || !c.armed || c.timer) return;
+          c.timer = setTimeout(() => { c.timer = 0; c.armed = false; try { c.player.pauseVideo(); } catch (x) {} }, len * 1000);
+        },
+        onError: () => { if (state.clip === c) { stopClip(); note("Bu video burada oynatılamıyor."); } },
+      },
+    });
+  }).catch(() => { if (state.clip === c) { stopClip(); note(navigator.onLine ? "Video yüklenemedi. İnternet bağlantını kontrol et." : "İnternet yok: video oynatılamıyor."); } });
+}
+function stopClip() {
+  const c = state.clip;
+  if (!c) return;
+  state.clip = null;
+  clearTimeout(c.timer);
+  try { if (c.player) c.player.destroy(); } catch (e) {}
+  const fr = c.box.querySelector(".vclip");
+  if (fr) fr.remove();
 }
 
 function createImport(title, secs, source, cover, chapterTitles) {

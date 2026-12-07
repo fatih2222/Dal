@@ -70,6 +70,7 @@ async function loadApp({ fresh = true } = {}) {
   await new Promise((r) => { frame.onload = r; frame.src = "../index.html?test&t=" + Date.now(); });
   W = frame.contentWindow;
   installFakeNetwork(W);
+  NET.YT = installFakeYT(W);
   await waitFor(() => A("state.db") && A("state.uid"), "app database ready");
   await wait(100);
   return W;
@@ -80,13 +81,14 @@ function noScriptErrors() { const e = scriptErrors(); assert(!e.length, "script 
 function setKey() { W.localStorage.setItem("dal-api-key-test", "sk-ant-test-fake"); A("setupKeyBox()"); }
 
 /* ---------------- Fake network ---------------- */
-const NET = { calls: [], wiki: [], override: null, delayMs: 0 };
+const NET = { calls: [], wiki: [], yt: [], override: null, delayMs: 0, ytOverride: null, YT: null };
 function installFakeNetwork(w) {
   const realFetch = w.fetch.bind(w);
   w.fetch = async (url, opts) => {
     const u = String(url);
     if (u.startsWith("https://api.anthropic.com/")) return fakeAnthropic(w, opts);
     if (/^https:\/\/(en|tr)\.wikipedia\.org\//.test(u)) return fakeWiki(w, u, opts);
+    if (/^https:\/\/([a-z]+\.)?(youtube\.com|youtu\.be|youtube-nocookie\.com)\//.test(u)) return fakeYouTube(w, u);
     return realFetch(url, opts);
   };
 }
@@ -207,6 +209,37 @@ async function fakeWiki(w, url, opts) {
     return jsonResponse(w, { query: { pages } });
   }
   return jsonResponse(w, { query: {} });
+}
+
+// YouTube: oEmbed answers with a fixed title; nothing else from YouTube is ever fetched.
+async function fakeYouTube(w, url) {
+  NET.yt.push(url);
+  if (NET.ytOverride) { const o = NET.ytOverride(url); if (o) { if (o.throwNetwork) throw new w.TypeError("Failed to fetch"); return jsonResponse(w, o.body || {}, o.status || 200); } }
+  if (url.startsWith("https://www.youtube.com/oembed")) return jsonResponse(w, { title: "Ocean Science for Beginners", author_name: "Test Channel", type: "video" });
+  throw new w.TypeError("Failed to fetch");
+}
+// A stand-in for YouTube's IFrame Player API (window.YT), so the app never loads the real one in tests.
+// Each player keeps a log of calls; tests move its clock with p.time and fire state changes with p.fire(state).
+function installFakeYT(w) {
+  const YT = { players: [], PlayerState: { ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3, CUED: 5 } };
+  YT.Player = function (target, opts) {
+    const p = this;
+    YT.players.push(p);
+    p.opts = opts; p.log = []; p.state = -1; p.destroyed = false;
+    p.el = typeof target === "string" ? w.document.getElementById(target) : target;
+    p.time = (opts.playerVars && opts.playerVars.start) || 0;
+    p.fire = (st) => { p.state = st; const f = opts.events && opts.events.onStateChange; if (f) f({ data: st, target: p }); };
+    p.getCurrentTime = () => p.time;
+    p.getDuration = () => 600;
+    p.getPlayerState = () => p.state;
+    p.seekTo = (t) => { p.log.push(["seek", t]); p.time = t; };
+    p.playVideo = () => { p.log.push(["play"]); p.fire(1); };
+    p.pauseVideo = () => { p.log.push(["pause"]); p.fire(2); };
+    p.destroy = () => { p.log.push(["destroy"]); p.destroyed = true; };
+    setTimeout(() => { if (!p.destroyed && opts.events && opts.events.onReady) opts.events.onReady({ target: p }); }, 20);
+  };
+  w.YT = YT;
+  return YT;
 }
 
 /* ---------------- Fixtures ---------------- */

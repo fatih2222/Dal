@@ -669,3 +669,40 @@ look at rivers.`);
     eq(P("[music]\n♪♪").chapters.length, 0);
   });
 });
+
+suite("Video bağlantısı", (t) => {
+  t("YouTube bağlantısının her biçiminden 11 harflik kimlik", async () => {
+    if (!W) await loadApp();
+    const id = (u) => A("ytId")(u);
+    const ok = [
+      "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42s",
+      "https://www.youtube.com/watch?app=desktop&v=dQw4w9WgXcQ&list=PL1",
+      "youtube.com/watch?v=dQw4w9WgXcQ",
+      "https://m.youtube.com/watch?v=dQw4w9WgXcQ&feature=share",
+      "https://youtu.be/dQw4w9WgXcQ",
+      "https://youtu.be/dQw4w9WgXcQ?t=10&si=abc",
+      "https://www.youtube.com/shorts/dQw4w9WgXcQ",
+      "https://youtube.com/shorts/dQw4w9WgXcQ?feature=share",
+      "https://www.youtube.com/embed/dQw4w9WgXcQ?start=5",
+      "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+      "https://www.youtube.com/live/dQw4w9WgXcQ?si=x",
+      "  https://www.youtube.com/watch?v=dQw4w9WgXcQ  ",
+      "dQw4w9WgXcQ",
+    ];
+    ok.forEach((u) => eq(id(u), "dQw4w9WgXcQ", u));
+    eq(id("https://www.youtube.com/watch?v=a-b_c1D2e3F"), "a-b_c1D2e3F", "dash and underscore");
+  });
+  t("bozuk bağlantı: null", () => {
+    const id = (u) => A("ytId")(u);
+    ["", "merhaba", "https://vimeo.com/123456789", "https://www.youtube.com/watch?v=short", "https://www.youtube.com/@kanal",
+      "https://www.youtube.com/", "https://example.com/watch?v=dQw4w9WgXcQ", "https://youtu.be/"].forEach((u) => eq(id(u), null, u));
+  });
+  t("zaman biçimi ve cümle bulma", () => {
+    eq(A("fmtTime")(0), "0:00"); eq(A("fmtTime")(65.7), "1:05"); eq(A("fmtTime")(3725), "1:02:05");
+    A("state").vTimes = [0, 4, 7, 15, 21];
+    const at = A("sentAt");
+    eq(at(-1), -1); eq(at(0), 0); eq(at(3.9), 0); eq(at(4), 1); eq(at(10), 2); eq(at(16), 3); eq(at(999), 4);
+    A("state").vTimes = [];
+  });
+});
