@@ -550,34 +550,66 @@ body.modal-open{overflow:hidden}
 /* Full screen video: the player box itself fills the screen (real Fullscreen API, or fixed as a fallback).
    Over the video: the current sentence with tappable words, a few controls that fade after 3 s, and the word card.
    Fixed colours on purpose: they sit over video, not over the theme. */
-.vcap,.vfsx,.vsync{display:none}
+.vcap,.vfsx,.vsync,.vfsaa,.vctl,.vcapset{display:none}
 .vplayer.vfs{position:fixed;inset:0;z-index:30;margin:0;padding:0;background:#000;width:100%;height:100%}
 body.vfs-on{overflow:hidden}
 .vfs .vframe{width:100%;height:100%;aspect-ratio:auto;border-radius:0}
-.vfs .vcap{display:flex;flex-direction:column;align-items:center;position:absolute;left:0;right:0;bottom:calc(3.5rem + env(safe-area-inset-bottom,0px));padding:0 max(1rem,env(safe-area-inset-left,0px)) 0 max(1rem,env(safe-area-inset-right,0px));z-index:2;pointer-events:none}
+.vfs .vcap{display:flex;flex-direction:column;align-items:center;position:absolute;left:0;right:0;z-index:2;pointer-events:none;
+  /* The reader's place for the caption: --cap-y 0 = just under the top controls, 1 = just above the bottom ones (always inside). */
+  --cap-top:calc(4rem + env(safe-area-inset-top,0px));--cap-bot:calc(4.25rem + env(safe-area-inset-bottom,0px));--cap-y:var(--cap-yl,1);
+  top:calc(var(--cap-top) + var(--cap-y) * (100% - var(--cap-top) - var(--cap-bot)));transform:translateY(calc(var(--cap-y) * -100%));
+  max-height:calc(100% - var(--cap-top) - var(--cap-bot));padding:0 max(1rem,env(safe-area-inset-right,0px)) 0 max(1rem,env(safe-area-inset-left,0px))}
 .vfs .vcap>*{pointer-events:auto}
-.vcapline{max-width:48rem;font-family:var(--serif);font-size:clamp(1.125rem,.75rem + 1.6vw,1.5rem);line-height:1.4;color:#fff;background:rgba(0,0,0,.74);padding:.3em .7em;border-radius:var(--r-field);text-align:center;max-height:calc(4.2em + .6em);overflow-y:auto;overscroll-behavior:contain}
-.vcapline:empty{display:none}
+/* The caption's look comes from the reader's settings (applyCap) as --cap-* variables on .vcap and .vcapdemo. */
+.vcapline,.vcapprev{max-width:var(--cap-w,100%);min-height:0;font-family:var(--cap-font,var(--serif));font-weight:var(--cap-fw,400);font-size:calc(clamp(1.125rem,.75rem + 1.6vw,1.5rem) * var(--cap-fs,1));line-height:1.4;color:var(--cap-ink,#fff);background:var(--cap-bgc,rgba(0,0,0,.74));text-shadow:var(--cap-sh,none);padding:.3em .7em;border-radius:var(--r-field);text-align:center;overflow-y:auto;overscroll-behavior:contain}
+.vcapline{max-height:calc(var(--cap-lines,3) * 1.4em + .6em)}
+.vcapline.nosc{touch-action:none}
+.vcapprev{flex-shrink:4;opacity:.6;font-size:calc(clamp(1.125rem,.75rem + 1.6vw,1.5rem) * var(--cap-fs,1) * .85);max-height:calc(2.8em + .6em);overflow:hidden;margin-bottom:.3rem}
+.vcapline:empty,.vcapprev:empty{display:none}
+.vgrip{flex:none;display:grid;place-items:center;width:4rem;height:2.75rem;margin:-.75rem 0 -.5rem;padding:0;border:0;background:none;cursor:grab;touch-action:none;transition:opacity .25s var(--ease)}
+.vgrip::before{content:"";width:2.5rem;height:.3rem;border-radius:999px;background:rgba(255,255,255,.9);box-shadow:0 0 0 1px rgba(0,0,0,.45)}
+.vcap.drag .vgrip{cursor:grabbing}
 .vcapline .w.hl{background:rgba(255,213,74,.35);box-shadow:0 0 0 2px rgba(255,213,74,.35)}
 .vcapline .w.here{background:#FFD54A;color:#111;box-shadow:0 0 0 2px #FFD54A}
-.vctl{display:flex;gap:.75rem;margin-bottom:.6rem}
-.vctl button,.vfsx{display:inline-flex;align-items:center;justify-content:center;width:3rem;height:3rem;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;transition:opacity .25s var(--ease)}
+.vfs .vctl{display:flex;gap:.75rem;position:absolute;left:50%;bottom:calc(.5rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:3}
+.vctl button,.vfsx,.vfsaa{display:inline-flex;align-items:center;justify-content:center;width:3rem;height:3rem;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;transition:opacity .25s var(--ease)}
 .vctl svg,.vfsx svg{width:1.35rem;height:1.35rem}
 .vfs .vfsx{display:inline-flex;position:absolute;top:max(.5rem,env(safe-area-inset-top,0px));right:max(.5rem,env(safe-area-inset-right,0px));z-index:3}
+.vfs .vfsaa{display:inline-flex;position:absolute;top:max(.5rem,env(safe-area-inset-top,0px));right:calc(max(.5rem,env(safe-area-inset-right,0px)) + 3.5rem);z-index:3;font-family:var(--sans);font-size:1rem;font-weight:700}
 .vfs .vsync{display:flex;align-items:center;position:absolute;top:max(.5rem,env(safe-area-inset-top,0px));left:max(.5rem,env(safe-area-inset-left,0px));z-index:3;padding:0 .125rem;border-radius:1.5rem;background:rgba(0,0,0,.6);color:#fff;transition:opacity .25s var(--ease)}
 .vsync button{min-width:2.75rem;height:2.75rem;padding:0 .5rem;border:0;border-radius:1.5rem;background:transparent;color:#fff;font:inherit;font-size:.875rem;font-weight:600;cursor:pointer}
 .vs-lab{font-size:.75rem;min-width:7.5em;text-align:center;white-space:nowrap}
-.vfs.idle .vctl,.vfs.idle .vfsx,.vfs.idle .vsync{opacity:0;pointer-events:none}
+.vfs.idle .vctl,.vfs.idle .vfsx,.vfs.idle .vsync,.vfs.idle .vfsaa{opacity:0;pointer-events:none}
+.vfs.idle .vgrip{opacity:.35}
 .vfs .sheet{padding:.5rem max(.5rem,env(safe-area-inset-right,0px)) calc(.5rem + env(safe-area-inset-bottom,0px)) .5rem}
 .vfs .face{max-height:calc(100vh - 1.5rem);max-height:calc(100dvh - 1.5rem)}
 @media (orientation:landscape){
   .vfs .sheet{left:auto;width:min(26rem,62vw)}
   .vfs .flip.peek .face{max-height:calc(100dvh - 1.5rem)}
-  body.sheet-open .vfs .vcap,body.picking .vfs .vcap{right:min(26rem,62vw)}
+  body.sheet-open .vfs .vcap,body.picking .vfs .vcap,body.capset-open .vfs .vcap{right:min(26rem,62vw)}
+  body.sheet-open .vfs .vctl,body.picking .vfs .vctl,body.capset-open .vfs .vctl{left:calc((100% - min(26rem,62vw)) / 2)}
 }
 @media (orientation:portrait){
-  body.sheet-open .vfs .vcap,body.picking .vfs .vcap{bottom:auto;top:calc(4rem + env(safe-area-inset-top,0px))}
+  .vfs .vcap{--cap-y:var(--cap-yp,1)}
+  /* The word card, the phrase bar or the caption settings take the bottom: the caption waits at the top meanwhile. */
+  body.sheet-open .vfs .vcap,body.picking .vfs .vcap,body.capset-open .vfs .vcap{--cap-y:0}
   .vfs .face{max-height:60vh}
+}
+/* Caption settings: a sheet inside the full screen box (bottom; right side in landscape), and the same rows in Ayarlar. */
+.vfs .vcapset.open{display:flex;flex-direction:column;justify-content:flex-end;position:absolute;left:0;right:0;bottom:0;z-index:25;max-height:min(55%,calc(100% - 13rem))}
+.vcs-panel{min-height:0;overflow:auto;overscroll-behavior:contain;background:var(--paper);color:var(--ink);font-family:var(--sans);border-radius:var(--r-sheet) var(--r-sheet) 0 0;padding:.6rem 1.25rem calc(1rem + env(safe-area-inset-bottom,0px)) max(1.25rem,env(safe-area-inset-left,0px));box-shadow:var(--sh-float)}
+.capopts .row{margin:.55rem 0 .5rem}
+.capopts .row .lbl{width:100%;font-size:.875rem;margin:0}
+.capopts .chip{min-height:2.75rem}
+.capopts .hint{margin:.3rem 0 .4rem}
+.capslide .lbl{width:auto!important;flex:none;min-width:6.5rem}
+.capslide input[type=range]{flex:1;min-width:0;height:2.75rem;margin:0;accent-color:var(--accent)}
+.cdot{width:.9rem;height:.9rem;border-radius:50%;border:1px solid var(--outline);flex:none}
+.vcapdemo{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:7.5rem;padding:1rem;margin:.6rem 0;border-radius:var(--r-field);background:linear-gradient(160deg,#30475E 0%,#4E6B4A 55%,#8C7452 100%);overflow:hidden}
+.vcs-panel .x{width:2.75rem;height:2.75rem}
+@media (orientation:landscape){
+  .vfs .vcapset.open{left:auto;top:0;width:min(26rem,62vw);max-height:none}
+  .vfs .vcs-panel{flex:1;border-radius:var(--r-sheet) 0 0 var(--r-sheet);padding-right:max(1.25rem,env(safe-area-inset-right,0px))}
 }
 
 @media (prefers-reduced-motion: reduce){
@@ -732,6 +764,10 @@ body.vfs-on{overflow:hidden}
     <section class="setsec">
       <h3>Okuma görünümü</h3>
       <div id="setRead"></div>
+    </section>
+    <section class="setsec">
+      <h3>Video altyazısı</h3>
+      <div id="setCap"></div>
     </section>
     <section class="setsec" id="keyBox">
       <h3>API anahtarı</h3>
@@ -1893,8 +1929,8 @@ function navRecord(view) {
   nav.stack.push(entry);
   return "push";
 }
-function overlayOpen() { return $("#sheet").classList.contains("open") || $("#settings").classList.contains("open") || !!state.pick; }
-function closeOverlays() { if ($("#settings").classList.contains("open")) closeSettings(); if (state.pick) endPick(); if ($("#sheet").classList.contains("open")) closeCard(); }
+function overlayOpen() { return $("#sheet").classList.contains("open") || $("#settings").classList.contains("open") || !!state.pick || vpCapSetOn(); }
+function closeOverlays() { if ($("#settings").classList.contains("open")) closeSettings(); if (vpCapSetOn()) vpCapSetClose(); if (state.pick) endPick(); if ($("#sheet").classList.contains("open")) closeCard(); }
 // Puts a guard entry on the history when back has something to do inside the app.
 function syncGuard() {
   if (nav.armed) return;
@@ -2018,6 +2054,7 @@ function openSettings() {
   const st = $("#settings");
   st.hidden = false;
   renderReadPanel($("#setRead"));
+  renderCapPanel($("#setCap"), { demo: true });
   renderLevels();
   void st.offsetWidth;
   st.classList.add("open");
@@ -4712,9 +4749,15 @@ function openVideo(id, at) {
       b.onclick = (e) => { e.stopPropagation(); fn(); vpCtlWake(); };
       ctl.append(b);
     });
+    // A grip to move the caption (the line itself moves too, when it does not scroll), the previous line, the line.
+    const grip = el("button", "vgrip");
+    grip.type = "button";
+    grip.setAttribute("aria-label", "Altyazıyı sürükleyerek taşı");
+    grip.onclick = (e) => e.stopPropagation();
     const line = el("div", "vcapline text");
     line.setAttribute("aria-live", "polite");
-    cap.append(ctl, line);
+    cap.append(grip, el("div", "vcapprev text"), line);
+    vpCapDragBind(cap);
     // Caption timing for this video: −0,5 / +0,5 s (+ = the captions come later).
     const sync = el("div", "vsync");
     [["vs-minus", "−0,5", "Altyazı 0,5 saniye erken gelsin", -0.5], ["vs-lab"], ["vs-plus", "+0,5", "Altyazı 0,5 saniye geç gelsin", 0.5]].forEach(([k, txt, label, d]) => {
@@ -4730,10 +4773,26 @@ function openVideo(id, at) {
     x.setAttribute("aria-label", "Tam ekrandan çık");
     x.innerHTML = FS_ICON.close;
     x.onclick = (e) => { e.stopPropagation(); vpExitFs(); };
-    pl.append(cap, sync, x);
+    const aa = el("button", "vfsaa", "Aa");
+    aa.type = "button";
+    aa.setAttribute("aria-label", "Altyazı ayarları");
+    aa.onclick = (e) => { e.stopPropagation(); vpCapSetOpen(); };
+    // The caption settings live inside the player box: in full screen nothing outside it is visible.
+    const cs = el("div", "vcapset"), csp = el("div", "vcs-panel"), csh = el("div", "sethead"), csx = el("button", "x", "×");
+    cs.hidden = true;
+    csp.setAttribute("role", "dialog");
+    csp.setAttribute("aria-label", "Altyazı ayarları");
+    csx.type = "button";
+    csx.setAttribute("aria-label", "Altyazı ayarlarını kapat");
+    csx.onclick = (e) => { e.stopPropagation(); vpCapSetClose(); };
+    csh.append(el("h2", null, "Altyazı"), csx);
+    csp.append(csh, el("div", "vcs-body"));
+    cs.append(csp);
+    pl.append(cap, ctl, sync, aa, x, cs);
     pl.addEventListener("pointerdown", () => { if (state.vp && state.vp.fs) vpCtlWake(); });
   }
   box.append(pl, head);
+  applyCap();
   const text = el("div", "text vtext");
   const heads = [];
   const withHeads = v.chapters.length > 1 || v.chapters.some((c) => c.title);
@@ -5059,6 +5118,7 @@ function vpEnterFs() {
 }
 function vpExitFs(vp = state.vp) {
   if (!vp || !vp.fs) return;
+  if (vpCapSetOn()) vpCapSetClose(false);
   const fs = vp.fs;
   vp.fs = null;
   clearTimeout(vp.ctlT);
@@ -5067,8 +5127,7 @@ function vpExitFs(vp = state.vp) {
   if (t && fs.box.contains(t)) document.body.append(t);
   fs.box.classList.remove("vfs", "idle");
   document.body.classList.remove("vfs-on");
-  const line = fs.box.querySelector(".vcapline");
-  if (line) line.textContent = "";
+  fs.box.querySelectorAll(".vcapline,.vcapprev").forEach((n) => { n.textContent = ""; });
   if (fsElement()) {
     try { const r = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (r && r.catch) r.catch(() => {}); } catch (e) {}
   }
@@ -5105,12 +5164,17 @@ function vCapPart(p) {
 function vpCapRender() {
   const vp = state.vp;
   if (!vp || !vp.fs) return;
-  const line = vp.fs.box.querySelector(".vcapline");
+  const line = vp.fs.box.querySelector(".vcapline"), prev = vp.fs.box.querySelector(".vcapprev");
   if (!line) return;
   line.textContent = "";
-  const c = vp.capOn && (state.vCaps || [])[vp.cap];
-  if (c) c.parts.forEach((p, n) => { if (n) line.append(" "); line.append(vCapPart(p)); });
+  if (prev) prev.textContent = "";
+  const C = state.vCaps || [], c = vp.capOn && C[vp.cap];
+  const put = (box, cc) => cc.parts.forEach((p, n) => { if (n) box.append(" "); box.append(vCapPart(p)); });
+  if (c) { put(line, c); if (prev && capPrefs().prev && vp.cap > 0) put(prev, C[vp.cap - 1]); }
+  else if (vpCapSetOn()) line.textContent = "Altyazın böyle görünecek.";
   line.scrollTop = 0;
+  // A line that does not scroll can be dragged by itself (otherwise only by its grip).
+  line.classList.toggle("nosc", line.scrollHeight <= line.clientHeight + 1);
   // A long sentence scrolls inside its box: keep the tapped word in view.
   const h = line.querySelector(".w.here");
   if (h) { const hr = h.getBoundingClientRect(), lr = line.getBoundingClientRect(); if (hr.bottom > lr.bottom - 4) line.scrollTop += hr.top - lr.top - lr.height / 3; }
@@ -5155,6 +5219,183 @@ function vpMaybeResume() {
     try { vp.player.playVideo(); } catch (e) {}
   }, 0);
 }
+/* Caption look and place (full screen video), global for all videos: state.settings.cap.
+   size 0.7-1.8, bg none/shadow/semi/solid, op 0-100 (semi), color, font sans/serif, bold, w 60-100 (% of the width),
+   lines 2-4, prev (previous line dimmed above), yl/yp: place in landscape/portrait, 0 top - 1 bottom. */
+const CAP_DEF = { size: 1, bg: "semi", op: 74, color: "white", font: "serif", bold: false, w: 100, lines: 3, prev: false, yl: 1, yp: 1 };
+const CAP_COLORS = { white: ["#FFFFFF", "#000000", "Beyaz"], yellow: ["#FFE45C", "#000000", "Sarı"], cyan: ["#8EE8FF", "#000000", "Mavi"], green: ["#B9F29E", "#000000", "Yeşil"], theme: ["var(--ink)", "var(--paper)", "Tema"] };
+const CAP_BGS = [["none", "Yok"], ["shadow", "Gölge"], ["semi", "Yarı saydam"], ["solid", "Koyu"]];
+const isLand = () => window.matchMedia("(orientation: landscape)").matches;
+function capPrefs() {
+  const s = state.settings;
+  if (!s.cap || typeof s.cap !== "object") s.cap = {};
+  // Defaults filled in on the same object (panels hold on to it); bad values from an old or damaged record are replaced.
+  const c = s.cap;
+  const num = (k, lo, hi) => { c[k] = typeof c[k] === "number" && isFinite(c[k]) ? Math.min(hi, Math.max(lo, c[k])) : CAP_DEF[k]; };
+  num("size", 0.7, 1.8); num("op", 0, 100); num("w", 60, 100); num("lines", 2, 4); num("yl", 0, 1); num("yp", 0, 1);
+  if (!CAP_BGS.some(([k]) => k === c.bg)) c.bg = CAP_DEF.bg;
+  if (!CAP_COLORS[c.color]) c.color = CAP_DEF.color;
+  if (c.font !== "sans" && c.font !== "serif") c.font = CAP_DEF.font;
+  ["bold", "prev"].forEach((k) => { if (typeof c[k] !== "boolean") c[k] = CAP_DEF[k]; });
+  return c;
+}
+function capVars(c) {
+  const [ink, boxc] = CAP_COLORS[c.color];
+  return {
+    "--cap-fs": c.size, "--cap-ink": ink,
+    "--cap-bgc": c.bg === "solid" ? boxc : c.bg === "semi" ? `color-mix(in srgb, ${boxc} ${c.op}%, transparent)` : "transparent",
+    "--cap-sh": c.bg === "shadow" ? `0 0 2px ${boxc}, 0 0 4px ${boxc}, 1px 1px 3px ${boxc}` : "none",
+    "--cap-font": c.font === "sans" ? "var(--sans)" : "var(--serif)", "--cap-fw": c.bold ? 700 : 400,
+    "--cap-w": c.w + "%", "--cap-lines": c.lines, "--cap-yl": c.yl, "--cap-yp": c.yp,
+  };
+}
+// Instant: only CSS variables on the caption (and the preview in Ayarlar) change.
+function applyCap() {
+  const v = capVars(capPrefs());
+  document.querySelectorAll(".vcap, .vcapdemo").forEach((n) => Object.entries(v).forEach(([k, x]) => n.style.setProperty(k, String(x))));
+  if (vpFsOn()) vpCapRender();
+}
+let capUid = 0;
+function renderCapPanel(panel, opts = {}) {
+  if (!panel) return;
+  const c = capPrefs();
+  panel.innerHTML = "";
+  panel.classList.add("capopts");
+  const redo = () => { applyCap(); saveSettings(); capPanelsRefresh(); };
+  const row = (label, items, cls) => { const d = el("div", "row" + (cls ? " " + cls : "")); d.append(el("span", "lbl", label), ...items); panel.append(d); return d; };
+  const chip = (label, pressed, fn, dot) => {
+    const b = el("button", "chip");
+    b.type = "button";
+    if (dot) { const d = el("span", "cdot"); d.style.background = dot; b.append(d); }
+    b.append(label);
+    b.setAttribute("aria-pressed", String(pressed));
+    b.onclick = (e) => { e.stopPropagation(); fn(); redo(); };
+    return b;
+  };
+  // Sliders apply while they move and save when let go; the panel is not redrawn under the finger.
+  const slider = (cls, label, get, set, min, max, step) => {
+    const id = "capr" + ++capUid, lab = el("label", "lbl", label), inp = el("input"), val = el("span", "rsval", "%" + get());
+    lab.htmlFor = id;
+    Object.assign(inp, { type: "range", id, min, max, step });
+    inp.value = get();
+    inp.oninput = () => { set(+inp.value); val.textContent = "%" + get(); applyCap(); };
+    inp.onchange = () => saveSettings();
+    row("", [], "capslide " + cls).replaceChildren(lab, inp, val);
+  };
+  if (opts.demo) {
+    const demo = el("div", "vcapdemo"), dl = el("div", "vcapline");
+    dl.textContent = "Scientists study the deep sea with special machines.";
+    demo.append(dl);
+    panel.append(demo);
+  }
+  const key = isLand() ? "yl" : "yp";
+  row(`Yeri (${isLand() ? "yatay" : "dikey"} ekran)`, [["Üst", 0], ["Orta", 0.5], ["Alt", 1]].map(([l, v]) => chip(l, Math.abs(c[key] - v) < 0.02, () => { c[key] = v; })));
+  panel.append(el("p", "hint", "Tam ekranda altyazıyı üstündeki çizgiden tutup yukarı aşağı sürükleyebilirsin."));
+  slider("cs-size", "Yazı boyu", () => Math.round(c.size * 100), (v) => { c.size = v / 100; }, 70, 180, 10);
+  row("Arka plan", CAP_BGS.map(([k, l]) => chip(l, c.bg === k, () => { c.bg = k; })));
+  if (c.bg === "semi") slider("cs-op", "Koyuluk", () => c.op, (v) => { c.op = v; }, 0, 100, 5);
+  row("Yazı rengi", Object.entries(CAP_COLORS).map(([k, [ink, , l]]) => chip(l, c.color === k, () => { c.color = k; }, ink)));
+  row("Yazı tipi", [chip("Düz", c.font === "sans", () => { c.font = "sans"; }), chip("Tırnaklı", c.font === "serif", () => { c.font = "serif"; }), chip("Kalın", c.bold, () => { c.bold = !c.bold; })]);
+  slider("cs-w", "Genişlik", () => c.w, (v) => { c.w = v; }, 60, 100, 5);
+  row("En çok satır", [2, 3, 4].map((n) => chip(String(n), c.lines === n, () => { c.lines = n; })));
+  row("Önceki satır", [chip("Önceki satırı soluk göster", c.prev, () => { c.prev = !c.prev; })]);
+  const acts = el("div", "acts"), rs = el("button", null, "Varsayılana dön");
+  rs.type = "button";
+  rs.onclick = (e) => { e.stopPropagation(); Object.assign(c, CAP_DEF); redo(); };
+  acts.append(rs);
+  panel.append(acts);
+  if (opts.demo) applyCap();
+}
+// Both places that may show the rows: the full screen sheet and Ayarlar.
+function capPanelsRefresh() {
+  if (vpCapSetOn()) renderCapPanel(document.querySelector("#videoplay .vcs-body"));
+  if ($("#settings").classList.contains("open")) renderCapPanel($("#setCap"), { demo: true });
+  applyCap();
+}
+function vpCapSetOn() { return !!document.querySelector("#videoplay .vcapset.open"); }
+// Opening the settings pauses the video; closing goes on if it was playing (also before a word card paused it).
+function vpCapSetOpen() {
+  const vp = state.vp;
+  if (!vp || !vp.fs || vpCapSetOn()) return;
+  const s = vp.fs.box.querySelector(".vcapset");
+  if (!s) return;
+  let st = -1;
+  try { if (vp.ready) st = vp.player.getPlayerState(); } catch (e) {}
+  vp.fs.capResume = st === 1 || st === 3 || !!vp.fs.resume;
+  vp.fs.resume = false;
+  if (state.pick) endPick();
+  if ($("#sheet").classList.contains("open")) closeCard();
+  if (st === 1 || st === 3) { try { vp.player.pauseVideo(); } catch (e) {} }
+  renderCapPanel(s.querySelector(".vcs-body"));
+  s.hidden = false;
+  s.classList.add("open");
+  document.body.classList.add("capset-open");
+  clearTimeout(vp.ctlT);
+  vp.fs.box.classList.remove("idle");
+  vpCapRender();
+  syncGuard();
+}
+function vpCapSetClose(resume = true) {
+  const vp = state.vp, s = document.querySelector("#videoplay .vcapset");
+  document.body.classList.remove("capset-open");
+  if (!s || !s.classList.contains("open")) return;
+  s.classList.remove("open");
+  s.hidden = true;
+  if (!vp || !vp.fs) return;
+  const go = resume && vp.fs.capResume;
+  vp.fs.capResume = false;
+  vpCapRender();
+  if (go) { try { vp.player.playVideo(); } catch (e) {} }
+}
+/* Moving the caption: from the grip at once, from the line after 8 px of mostly vertical movement (shorter moves stay
+   taps). The place is a fraction of the free height, kept per orientation. A click right after a drag is dropped
+   (only within 0.4 s, so a later tap is never lost). */
+function vpCapDragBind(cap) {
+  cap.addEventListener("click", (e) => { const vp = state.vp; if (vp && Date.now() - (vp.capDragAt || 0) < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
+  cap.addEventListener("pointerdown", (e) => {
+    const vp = state.vp, grip = !!e.target.closest(".vgrip"), line = e.target.closest(".vcapline");
+    if (!vp || !vp.fs || e.button > 0 || (!grip && !(line && line.classList.contains("nosc")))) return;
+    if (document.body.classList.contains("sheet-open") || state.pick || (vpCapSetOn() && !isLand())) return;
+    const key = isLand() ? "yl" : "yp", y0 = capPrefs()[key], cs = cap.style;
+    // The free height: where the caption's top is at 0 and at 1.
+    cs.setProperty("--cap-y", "0");
+    const t0 = cap.getBoundingClientRect().top;
+    cs.setProperty("--cap-y", "1");
+    const t1 = cap.getBoundingClientRect().top;
+    cs.removeProperty("--cap-y");
+    const d = { id: e.pointerId, x: e.clientX, y: e.clientY, on: grip, cur: null };
+    const move = (ev) => {
+      if (ev.pointerId !== d.id) return;
+      const dy = ev.clientY - d.y;
+      if (!d.on) {
+        if (Math.abs(dy) < 8 || Math.abs(dy) < Math.abs(ev.clientX - d.x)) return;
+        d.on = true;
+        if (lp) { clearTimeout(lp.t); lp = null; }
+      }
+      if (ev.cancelable) ev.preventDefault();
+      cap.classList.add("drag");
+      d.cur = t1 - t0 > 1 ? Math.min(1, Math.max(0, y0 + dy / (t1 - t0))) : y0;
+      cs.setProperty("--cap-y", d.cur.toFixed(4));
+    };
+    const end = (ev) => {
+      if (ev.pointerId !== d.id) return;
+      ["pointermove", "pointerup", "pointercancel"].forEach((k) => window.removeEventListener(k, k === "pointermove" ? move : end));
+      cap.classList.remove("drag");
+      cs.removeProperty("--cap-y");
+      if (!d.on || d.cur == null) return;
+      vp.capDragAt = Date.now();
+      capPrefs()[key] = Math.round(d.cur * 1000) / 1000;
+      applyCap();
+      saveSettings();
+      capPanelsRefresh();
+      vpCtlWake();
+    };
+    window.addEventListener("pointermove", move, { passive: false });
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", end);
+  });
+}
+window.addEventListener("resize", () => { if (vpFsOn()) vpCapRender(); });
 // The reader's own scrolling: the transcript stops following the video for a few seconds.
 ["wheel", "touchmove"].forEach((ev) => window.addEventListener(ev, () => { if (state.vp) state.vp.userAt = Date.now(); }, { passive: true }));
 document.addEventListener("visibilitychange", () => {

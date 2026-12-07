@@ -923,6 +923,164 @@ suite("Akış: video", (t) => {
     } finally { fs2.restore(); }
     noScriptErrors();
   });
+  const capChip = (root, txt) => [...root.querySelectorAll(".chip")].find((b) => b.textContent.trim() === txt);
+  const capSlide = (root, cls, v) => { const i = root.querySelector("." + cls + " input"); i.value = v; i.dispatchEvent(new W.Event("input", { bubbles: true })); i.dispatchEvent(new W.Event("change", { bubbles: true })); };
+  t("altyazı görünümü: Aa paneli tam ekranın içinde; boyut, arka plan, renk anında değişiyor, saklanıyor; varsayılana dön", async () => {
+    const p = await waitFor(() => A("state.vp && state.vp.ready") && lastPlayer(), "player ready");
+    const fs = fakeFs();
+    try {
+      if (!A("vpFsOn()")) Q("#videoplay .vfsbtn").click();
+      const box = Q("#videoplay .vplayer"), cap = Q("#videoplay .vcap"), line = Q("#videoplay .vcapline");
+      tick(p, 7.5);
+      assert(capText().length > 0, "a caption");
+      eq(cap.style.getPropertyValue("--cap-fs"), "1", "default size");
+      const fs0 = parseFloat(W.getComputedStyle(line).fontSize);
+      p.fire(1);
+      const aa = Q("#videoplay .vfsaa"), ar = aa.getBoundingClientRect();
+      assert(ar.width >= 44 && ar.height >= 44, "Aa 44 px");
+      p.log = [];
+      aa.click();
+      const set = Q("#videoplay .vcapset");
+      assert(set.classList.contains("open") && box.contains(set), "settings inside the full screen element");
+      eq(W.getComputedStyle(set).display, "flex");
+      assert(p.log.some(([k]) => k === "pause"), "paused while open");
+      const sr = set.getBoundingClientRect();
+      assert(sr.top >= -1 && sr.bottom <= W.innerHeight + 1, "sheet on screen");
+      capSlide(set, "cs-size", 150);
+      eq(cap.style.getPropertyValue("--cap-fs"), "1.5");
+      assert(Math.abs(parseFloat(W.getComputedStyle(line).fontSize) - fs0 * 1.5) < 1, "font 150%: " + W.getComputedStyle(line).fontSize);
+      capChip(set, "Koyu").click();
+      eq(W.getComputedStyle(line).backgroundColor, "rgb(0, 0, 0)", "solid box");
+      capChip(set, "Gölge").click();
+      eq(W.getComputedStyle(line).backgroundColor, "rgba(0, 0, 0, 0)", "no box");
+      assert(W.getComputedStyle(line).textShadow !== "none", "shadow");
+      capChip(set, "Yarı saydam").click();
+      capSlide(set, "cs-op", 40);
+      assert(cap.style.getPropertyValue("--cap-bgc").includes("40%"), cap.style.getPropertyValue("--cap-bgc"));
+      capChip(set, "Sarı").click();
+      eq(W.getComputedStyle(line).color, "rgb(255, 228, 92)", "yellow");
+      capChip(set, "Düz").click();
+      assert(W.getComputedStyle(line).fontFamily.includes("Atkinson"), "sans");
+      capChip(set, "Kalın").click();
+      eq(W.getComputedStyle(line).fontWeight, "700");
+      eq(capChip(set, "Kalın").getAttribute("aria-pressed"), "true");
+      capChip(set, "Önceki satırı soluk göster").click();
+      const prev = Q("#videoplay .vcapprev");
+      assert(prev.textContent && prev.textContent !== capText(), "previous line above: " + prev.textContent);
+      assert(prev.getBoundingClientRect().bottom <= line.getBoundingClientRect().top + 1, "above the line");
+      // Closing goes on playing.
+      p.log = [];
+      set.querySelector(".x").click();
+      assert(!set.classList.contains("open") && !W.document.body.classList.contains("capset-open"), "closed");
+      assert(p.log.some(([k]) => k === "play"), "playing again");
+      assert(A("vpFsOn()"), "still full screen");
+      A("vpExitFs()");
+    } finally { fs.restore(); }
+    A("flushSaves()"); await wait(1200);
+    await loadApp({ fresh: false });
+    const c = A("state.settings.cap");
+    eq(JSON.stringify([c.size, c.bg, c.op, c.color, c.font, c.bold, c.prev]), JSON.stringify([1.5, "semi", 40, "yellow", "sans", true, true]), "saved");
+    // In Ayarlar too, with a preview.
+    A("openSettings()");
+    const sc = Q("#setCap");
+    assert(sc.querySelector(".vcapdemo .vcapline"), "preview");
+    eq(Q("#setCap .vcapdemo").style.getPropertyValue("--cap-fs"), "1.5");
+    capSlide(sc, "cs-size", 120);
+    eq(Q("#setCap .vcapdemo").style.getPropertyValue("--cap-fs"), "1.2", "preview follows");
+    A("closeSettings()");
+    A(`openVideo(${JSON.stringify(A("state.videos[0].id"))})`);
+    await waitFor(() => visible("videoplay"));
+    const p2 = await waitFor(() => A("state.vp && state.vp.ready") && lastPlayer(), "player ready");
+    const fs2 = fakeFs();
+    try {
+      Q("#videoplay .vfsbtn").click();
+      tick(p2, 7.5);
+      const line = Q("#videoplay .vcapline");
+      eq(Q("#videoplay .vcap").style.getPropertyValue("--cap-fs"), "1.2", "after reopening");
+      eq(W.getComputedStyle(line).color, "rgb(255, 228, 92)");
+      Q("#videoplay .vfsaa").click();
+      const set = Q("#videoplay .vcapset");
+      [...set.querySelectorAll("button")].find((b) => b.textContent === "Varsayılana dön").click();
+      const d = A("CAP_DEF"), c2 = A("state.settings.cap");
+      Object.keys(d).forEach((k) => eq(c2[k], d[k], "default " + k));
+      eq(Q("#videoplay .vcap").style.getPropertyValue("--cap-fs"), "1");
+      eq(W.getComputedStyle(line).color, "rgb(255, 255, 255)", "white again");
+      eq(Q("#videoplay .vcapprev").textContent, "", "no previous line");
+      set.querySelector(".x").click();
+      A("vpExitFs()");
+    } finally { fs2.restore(); }
+    noScriptErrors();
+  });
+  t("altyazı yeri: Üst/Orta/Alt, sürükleme saklanıyor, denetimlerle çakışmıyor; kısa dokunuş yine kartı açıyor", async () => {
+    setKey();
+    const p = await waitFor(() => A("state.vp && state.vp.ready") && lastPlayer(), "player ready");
+    const fs = fakeFs();
+    try {
+      if (!A("vpFsOn()")) Q("#videoplay .vfsbtn").click();
+      tick(p, 7.5);
+      const box = Q("#videoplay .vplayer").getBoundingClientRect(), cap = Q("#videoplay .vcap"), line = Q("#videoplay .vcapline");
+      const ctl = Q("#videoplay .vctl").getBoundingClientRect(), top = Q("#videoplay .vfsx").getBoundingClientRect();
+      let r = line.getBoundingClientRect();
+      assert(r.bottom > box.top + box.height * 0.6 && r.bottom <= ctl.top, "at the bottom, above the controls: " + r.bottom + " / " + ctl.top + " box " + JSON.stringify([box.top, box.height, W.innerHeight, W.document.body.className]));
+      const key = A('isLand()') ? "yl" : "yp";
+      Q("#videoplay .vfsaa").click();
+      const set = Q("#videoplay .vcapset");
+      capChip(set, "Üst").click();
+      eq(A("state.settings.cap")[key], 0);
+      eq(capChip(set, "Üst").getAttribute("aria-pressed"), "true");
+      set.querySelector(".x").click();
+      r = cap.getBoundingClientRect();
+      assert(r.top < box.top + box.height * 0.3 && r.top >= top.bottom - 1, "at the top, under the top buttons: " + r.top);
+      // Drag by the grip: follows the finger, stored as a fraction.
+      const g = Q("#videoplay .vgrip"), gr = g.getBoundingClientRect();
+      const pe = (type, target, x, y) => target.dispatchEvent(new W.PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, clientX: x, clientY: y, button: 0, isPrimary: true, pointerType: "touch" }));
+      const x0 = gr.left + gr.width / 2, y0 = gr.top + gr.height / 2;
+      pe("pointerdown", g, x0, y0);
+      pe("pointermove", g, x0, y0 + 60);
+      assert(Math.abs(cap.getBoundingClientRect().top - r.top - 60) < 2, "moves with the finger");
+      pe("pointerup", g, x0, y0 + 60);
+      const y = A("state.settings.cap")[key];
+      assert(y > 0.05 && y < 0.95, "stored " + y);
+      const r2 = cap.getBoundingClientRect();
+      assert(Math.abs(r2.top - r.top - 60) < 2, "stays there " + r2.top + " vs " + r.top);
+      // Far down: clamped above the controls.
+      pe("pointerdown", g, x0, y0 + 60);
+      pe("pointermove", g, x0, y0 + 3000);
+      pe("pointerup", g, x0, y0 + 3000);
+      eq(A("state.settings.cap")[key], 1, "clamped");
+      assert(line.getBoundingClientRect().bottom <= ctl.top + 1, "not over the controls");
+      // Drag on the line itself: moves, and the tap at its end does not open a card.
+      assert(line.classList.contains("nosc"), "a short line can be dragged");
+      const w = QA("#videoplay .vcapline .w")[1], wr = w.getBoundingClientRect();
+      pe("pointerdown", w, wr.left + 3, wr.top + 3);
+      pe("pointermove", w, wr.left + 3, wr.top - 4);
+      eq(A("state.settings.cap")[key], 1, "5 px: no drag yet");
+      pe("pointermove", w, wr.left + 3, wr.top - 120);
+      pe("pointerup", w, wr.left + 3, wr.top - 120);
+      w.click();
+      assert(A("state.settings.cap")[key] < 0.9, "moved by the line");
+      await wait(30);
+      assert(!Q("#sheet").classList.contains("open"), "no card from the drag");
+      // A short tap a moment later works as always.
+      await wait(450);
+      const before = cap.getBoundingClientRect().top;
+      const w2 = QA("#videoplay .vcapline .w")[1], w2r = w2.getBoundingClientRect();
+      pe("pointerdown", w2, w2r.left + 3, w2r.top + 3);
+      pe("pointerup", w2, w2r.left + 3, w2r.top + 3);
+      w2.click();
+      await waitFor(() => Q("#sheet").classList.contains("open"), "card from a tap");
+      if (!A("isLand()")) {
+        const cr = cap.getBoundingClientRect();
+        assert(cr.top < box.top + box.height * 0.3, "with the card open the caption waits at the top");
+      }
+      A("closeCard()");
+      await wait(30);
+      assert(Math.abs(cap.getBoundingClientRect().top - before) < 2, "back to the reader's place after the card");
+      A("Object.assign(state.settings.cap, CAP_DEF); applyCap(); saveSettings();");
+      A("vpExitFs()");
+    } finally { fs.restore(); }
+    noScriptErrors();
+  });
   t("eski video kayıtları: zamanlar yayılıyor, altyazı tüm cümle; ham metni olan eski sürüm yeniden okunuyor", async () => {
     // saved before PARSE_V 2: no raw, no segments, two sentences sharing the line's time
     const old = { kind: "video", id: "vold1", videoId: "BBBBBBBBBBB", title: "Old", timed: true, createdAt: 1, pos: 0, dur: 0,
