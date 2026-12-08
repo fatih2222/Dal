@@ -4,9 +4,14 @@
 const click = (sel) => { const e = typeof sel === "string" ? Q(sel) : sel; assert(e, "element not found: " + sel); e.click(); return e; };
 const visible = (id) => Q("#" + id) && !Q("#" + id).hidden;
 const callsOf = (k) => NET.calls.filter((c) => c.kind === k);
-async function generateFromHome(topic) {
+// Types a topic and submits it. A topic already read asks first; these tests want a new text.
+function submitTopic(topic) {
   Q("#topic").value = topic;
   Q("#askForm").requestSubmit();
+  if (Q("#homeDup")) QA("#homeDup button").find((b) => b.textContent === "Yine de yeni metin").click();
+}
+async function generateFromHome(topic) {
+  submitTopic(topic);
   await waitFor(() => visible("reader") || (visible("home") && Q("#homeNotice")), "reader or home notice", 15000);
 }
 
@@ -81,11 +86,19 @@ suite("Akış: metin üretme ve okuma", (t) => {
     assert(Q("#front").textContent.length > 5, "card has content");
     noScriptErrors();
   });
-  t("cümle kartı: sadeleştirme, çeviri ve yapı", async () => {
+  t("cümle kartı: açılınca istek yok; Daha sade, Türkçesi ve yapı ayrı ayrı istenir", async () => {
     NET.calls = [];
     A("openSentence(0)");
-    await waitFor(() => Q("#simpleBox") && !Q("#simpleBox .wait"), "simplified", 8000);
+    await wait(300);
+    eq(NET.calls.length, 0, "no call when the card opens");
+    QA("#front .acts button").find((b) => b.textContent === "Daha sade").click();
+    await waitFor(() => Q("#simpleBox .simple"), "simplified", 8000);
+    eq(callsOf("simplify").length, 1); eq(callsOf("translate").length, 0, "no translation yet");
+    QA("#front .acts button").find((b) => b.textContent === "Türkçesi").click();
     await waitFor(() => Q("#sentTrBox") && Q("#sentTrBox").className === "sent", "translated", 8000);
+    eq(callsOf("translate").length, 1, "translation after Türkçesi");
+    await waitFor(() => !Q("#flip").dataset.turning, "turn done");
+    A("flip()"); await waitFor(() => !Q("#flip").classList.contains("flipped") && !Q("#flip").dataset.turning);
     const sb = QA("#front .acts button").find((b) => b.textContent.includes("Yapısını"));
     assert(sb, "structure button");
     sb.click();
@@ -169,9 +182,11 @@ suite("Akış: dallar ve ağaç", (t) => {
     A("goBack()");
     await waitFor(() => A("curView()") === "home", "back from a tab goes to Oku");
   });
-  t("Ağaçlar sekmesi listesi", async () => {
-    click('#tabs button[data-v="trees"]');
-    await waitFor(() => visible("trees"));
+  t("Kitaplık sekmesi, Metinlerim: ağaç listesi", async () => {
+    click('#tabs button[data-v="library"]');
+    await waitFor(() => visible("library"));
+    QA("#library .libsegs .chip").find((c) => c.textContent === "Metinlerim").click();
+    assert(!Q("#libTexts").hidden && Q("#books").hidden, "texts part shown");
     eq(QA("#libList li").length, 1, "one tree");
     assert(Q("#libList li").textContent.includes("2 metin"), "count shown");
   });
@@ -247,11 +262,16 @@ suite("Akış: kendi metnini getir", (t) => {
     await waitFor(() => visible("importdoc"), "import page");
     assert(QA("#importdoc .seclist li").length >= 2, "sections listed");
   });
-  t("orijinal bölüm açılınca terimler hazırlanıyor", async () => {
+  t("orijinal bölüm: açılınca istek yok, ilk dokunuşta terimler hazırlanıyor", async () => {
     NET.calls = [];
     const first = A("state.imports[0].sections[0]");
     A(`openDoc(byId("${first}"))`);
+    await wait(300);
+    eq(callsOf("terms").length, 0, "nothing asked on opening");
+    assert(Q("#article .lvl").textContent.includes("yaklaşık"), "provisional score line");
+    A("tapWord(3)");
     await waitFor(() => callsOf("terms").length && A("state.doc.unitsReady"), "terms prepared");
+    A("closeCard()");
     assert(Q("#article .lvl").textContent.startsWith("Orijinal metin"), "orig line");
   });
   t("Seviyeme uyarla: Haiku ile uyarlanıyor", async () => {
@@ -271,6 +291,8 @@ suite("Akış: kendi metnini getir", (t) => {
   t("Kitaplık rafında kitap görünüyor, yana kayma yok", async () => {
     click('#tabs button[data-v="library"]');
     await waitFor(() => visible("library"));
+    QA("#library .libsegs .chip").find((c) => c.textContent === "Kitaplarım").click();
+    assert(!Q("#books").hidden && Q("#libTexts").hidden, "books part shown");
     eq(QA("#books .book").length, 1);
     eq(W.document.documentElement.scrollWidth, W.document.documentElement.clientWidth, "no sideways scroll");
   });
@@ -281,6 +303,10 @@ suite("Akış: kendi metnini getir", (t) => {
     const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, 300, 400); g.fillStyle = "#000"; g.fillText("Page text", 20, 40);
     const blob = await new Promise((r) => c.toBlob(r, "image/png"));
     setFile(Q("#impPhoto"), blob, "page.png", "image/png");
+    await waitFor(() => !Q("#impAsk").hidden, "asks first");
+    eq(NET.calls.length, 0, "nothing sent before the reader agrees");
+    assert(Q("#impAsk").textContent.includes("sent"), "estimated cost shown");
+    QA("#impAsk button")[0].click();
     await waitFor(() => Q("#impText").value.includes("Chapter One"), "transcribed text", 10000);
     const tc = callsOf("transcribe")[0];
     eq(tc.model, "claude-sonnet-5-5"); eq(tc.images, 1);
@@ -302,6 +328,11 @@ suite("Akış: kendi metnini getir", (t) => {
     NET.calls = [];
     click("#impOpen");
     setFile(Q("#impPdf"), makePdf([null, null]), "Scan.pdf", "application/pdf");
+    await waitFor(() => !Q("#impAsk").hidden || /açılamadı|alınamadı/.test(Q("#impMsg").textContent), "asks first", 20000);
+    eq(NET.calls.length, 0, "no vision call before the reader agrees");
+    assert(Q("#impAsk").textContent.includes("2 sayfa"), Q("#impAsk").textContent);
+    eq(QA("#impAsk .scanrange input").length, 2, "page range");
+    QA("#impAsk button").find((b) => b.textContent.includes("oku")).click();
     await waitFor(() => Q("#impText").value.includes("Chapter One") || /açılamadı|alınamadı/.test(Q("#impMsg").textContent), "scan read", 20000);
     const tc = callsOf("transcribe");
     eq(tc.length, 1, "one transcribe call"); eq(tc[0].images, 2, "two page images"); eq(tc[0].model, "claude-sonnet-5-5");
@@ -352,6 +383,7 @@ suite("Akış: hatalar ve kenar durumları", (t) => {
   t("Wikipedia'ya ulaşılamazsa mesaj", async () => {
     show_home();
     NET.wikiOverride = () => ({ throwNetwork: true });
+    A("wikiCache.clear()");
     await generateFromHome("Theodor W. Adorno");
     NET.wikiOverride = null;
     assert(/ulaşılamadı|İnternet/.test(Q("#homeNotice").textContent), Q("#homeNotice").textContent);
@@ -359,7 +391,7 @@ suite("Akış: hatalar ve kenar durumları", (t) => {
   t("Vazgeç ile üretim iptal ediliyor", async () => {
     show_home();
     NET.delayMs = 3000;
-    Q("#topic").value = "Theodor W. Adorno"; Q("#askForm").requestSubmit();
+    submitTopic("Theodor W. Adorno");
     await waitFor(() => visible("loading"));
     await waitFor(() => callsOf("draft").length || NET.calls.length, "request sent", 4000).catch(() => {});
     click("#stopBtn");
@@ -478,8 +510,8 @@ suite("Akış: hatalar ve kenar durumları", (t) => {
     noScriptErrors();
   });
   t("silme iki dokunuşla yapılıyor", async () => {
-    click('#tabs button[data-v="trees"]');
-    await waitFor(() => visible("trees"));
+    A('show("trees")');
+    await waitFor(() => visible("library") && !Q("#libTexts").hidden);
     const n = A("state.library.length");
     const del = Q("#libList .del");
     del.click();
@@ -540,12 +572,12 @@ const VIDEO_TR = "0:00\nWelcome to this short lesson about the ocean.\n0:04\nSci
 const ytPlayers = () => NET.YT.players;
 const lastPlayer = () => ytPlayers()[ytPlayers().length - 1];
 suite("Akış: video", (t) => {
-  t("altı sekme 360 piksellik telefona sığıyor, Video sekmesi açılıyor", async () => {
+  t("beş sekme 360 piksellik telefona sığıyor, Video sekmesi açılıyor", async () => {
     await loadApp();
     frame.style.width = "360px";
     await wait(100);
     const bs = QA("#tabs button");
-    eq(bs.length, 6, "six tabs");
+    eq(bs.length, 5, "five tabs");
     bs.forEach((b) => { const r = b.getBoundingClientRect(); assert(r.width >= 44 && r.height >= 44, b.textContent + " " + r.width + "x" + r.height); });
     bs.forEach((b) => { const sp = b.querySelector("span"); assert(sp.scrollWidth <= b.getBoundingClientRect().width + 1, "label fits: " + sp.textContent); });
     eq(W.document.documentElement.scrollWidth, W.document.documentElement.clientWidth, "no sideways scroll");
@@ -3132,5 +3164,224 @@ suite("Akış: veri güvenliği, yedek, Defter ve Tekrar (2026-12)", (t) => {
     frame.remove(); frame = null;
     await deleteTestDb();
     localStorage.removeItem("dal-api-key-test");
+  });
+});
+
+suite("Akış: okuma ve maliyet düzenlemeleri (Wave B, 2026-12)", (t) => {
+  const toastText = () => (Q("#toast") && Q("#toast").classList.contains("on") ? Q("#toast").textContent : "");
+  const plainWord = () => {
+    const toks = A("state.tokens");
+    return toks.findIndex((x) => /^[a-z]{5,}$/.test(x.el.textContent) && A("singleUnitAt")(toks.indexOf(x)) < 0 && !A("phrasalAt")(toks.indexOf(x)));
+  };
+  t("başlangıç: 5 alt sekme, seviye 'başlangıç tahmini'", async () => {
+    NET.override = null; NET.wikiOverride = null; NET.delayMs = 0;
+    await loadApp();
+    eq(QA("#tabs button").map((b) => b.dataset.v).join(","), "home,library,video,notebook,review");
+    eq(QA("#tabs button")[1].textContent.trim(), "Kitaplık");
+    assert(Q("#gauge .glbl").textContent.includes("başlangıç tahmini"), Q("#gauge .glbl").textContent);
+    eq(QA("#topics .chip").length, 5, "five topic ideas");
+    setKey();
+  });
+  t("konu fikrine dokununca metin hemen hazırlanıyor; adımlar görünüyor", async () => {
+    NET.delayMs = 400;
+    const chip = Q("#topics .chip");
+    chip.click();
+    eq(Q("#topic").value, chip.textContent, "filled");
+    await waitFor(() => visible("loading"), "started at once");
+    await waitFor(() => Q("#loadStep li.now"), "a step shown");
+    assert(Q("#loadStep li.now").textContent.length > 3 && QA("#loadStep li").length === 3, "three steps");
+    click("#stopBtn");
+    await waitFor(() => visible("home"));
+    NET.delayMs = 0;
+    show_home();
+  });
+  t("yükleniyorken geri: önce soruyor, ikinci geri çıkıyor", async () => {
+    NET.delayMs = 2000;
+    submitTopic("Theodor W. Adorno");
+    await waitFor(() => visible("loading"));
+    A("goBack()");
+    await waitFor(() => !Q("#loadAsk").hidden, "asks");
+    assert(Q("#loadAsk").textContent.includes("Metin yarıda kalır"), "question text");
+    eq(A("curView()"), "loading", "still loading");
+    click("#loadStay");
+    assert(Q("#loadAsk").hidden, "stay closes the question");
+    A("goBack()"); await waitFor(() => !Q("#loadAsk").hidden);
+    click("#loadLeave");
+    await waitFor(() => A("curView()") === "home", "left");
+    NET.delayMs = 0;
+    show_home();
+  });
+  t("aynı konu tekrar: önce okunanı önerir, istek yok", async () => {
+    await generateFromHome("Frankfurt Okulu");
+    assert(visible("reader"));
+    show_home(); NET.calls = []; NET.wiki = [];
+    Q("#topic").value = "frankfurt okulu"; Q("#askForm").requestSubmit();
+    await waitFor(() => Q("#homeDup"), "duplicate question");
+    eq(NET.calls.length, 0, "no API call"); eq(NET.wiki.length, 0, "no Wikipedia call");
+    QA("#homeDup button").find((b) => b.textContent === "Okuduğunu aç").click();
+    await waitFor(() => visible("reader"));
+    assert(A("state.doc.topic") === "Frankfurt Okulu", "the earlier text opened");
+    eq(A("state.doc.splitV"), 2, "new texts use splitter v2");
+  });
+  t("kelime: kart önünde Türkçesi; çevirmeden cümle çevirisi istenmiyor", async () => {
+    const i = plainWord();
+    assert(i >= 0, "a plain word");
+    NET.calls = [];
+    A("tapWord")(i);
+    await waitFor(() => Q("#front .trf") && !Q("#front .trf").hidden, "Turkish on the front");
+    eq(Q("#front .trf").textContent, "çeviri");
+    assert(Q("#front .def").textContent.length > 3, "English definition stays on the front");
+    await wait(300);
+    eq(callsOf("lookup").length, 1); eq(callsOf("translateUnit").length, 0, "no translation call without turning");
+    A("flip()");
+    await waitFor(() => Q("#flip").classList.contains("flipped") && !Q("#flip").dataset.turning);
+    eq(callsOf("translateUnit").length, 0, "the lookup's sentence translation is reused");
+    A("closeCard()");
+  });
+  t("var olan birim: çeviri yalnız kart dönünce, hata olursa Tekrar dene", async () => {
+    const d = A("state.doc");
+    const k = d.units.length - 1, u = d.units[k];
+    Object.keys(d.translations).forEach((x) => delete d.translations[x]);
+    Object.keys(d.sentTr).forEach((x) => delete d.sentTr[x]);
+    const i = u.ranges[0][0];
+    NET.calls = [];
+    A("selectUnit")(k, i);
+    await wait(300);
+    eq(callsOf("translateUnit").length, 0, "nothing on tap");
+    NET.override = (c) => (c.kind === "translateUnit" ? { status: 500 } : null);
+    A("flip()");
+    const rb = await waitFor(() => Q("#trBox .retry"), "retry button");
+    NET.override = null;
+    const before = callsOf("translateUnit").length;
+    rb.click();
+    await waitFor(() => Q("#trBox mark.trm"), "translated after retry");
+    eq(callsOf("translateUnit").length, before + 1, "one more call");
+    A("closeCard()");
+  });
+  t("kelime bilgisi alınamazsa kartta Tekrar dene", async () => {
+    const i = plainWord();
+    NET.override = (c) => (c.kind === "lookup" ? { status: 500 } : null);
+    A("tapWord")(i);
+    const rb = await waitFor(() => QA("#front .acts button").find((b) => b.textContent === "Tekrar dene"), "retry");
+    NET.override = null;
+    rb.click();
+    await waitFor(() => Q("#front .def"), "card filled after retry");
+    A("closeCard()");
+  });
+  t("Defter'deki kelime: kayıtlı anlam hemen, istek yok; 'Bu bağlamda yeniden sor' bir istek", async () => {
+    const i = plainWord();
+    const word = A("state.tokens")[i].el.textContent.toLowerCase();
+    A("state.nb.words").zzbase = { key: "zzbase", lemma: "zzbase", forms: [word], def: "saved meaning", tr: "kayıtlı anlam", type: "word", docs: [], seenIn: [], recall: { n: 0, streak: 0, okDates: [], due: A("today")() } };
+    NET.calls = [];
+    A("tapWord")(i);
+    await waitFor(() => Q("#front .nbreuse"), "saved card");
+    eq(NET.calls.length, 0, "no request");
+    eq(Q("#front .trf").textContent, "kayıtlı anlam");
+    Q("#front .nbreuse .linkbtn").click();
+    await waitFor(() => callsOf("lookup").length === 1 && Q("#front .def") && !Q("#front .nbreuse"), "asked again");
+    eq(NET.calls.length, 1, "one request");
+    A("closeCard()");
+    delete A("state.nb.words").zzbase;
+  });
+  t("anahtar yoksa dal, sadeleştirme ve kelime bilgisi uyarıyı gösteriyor (toast)", async () => {
+    W.localStorage.removeItem("dal-api-key-test"); A("setupKeyBox()");
+    const d = A("state.doc");
+    A("openBranch")(d, d.branches.findIndex((b) => !b.childId), true, null);
+    await waitFor(() => toastText().includes("API anahtarını"), "branch toast");
+    eq(A("curView()"), "reader", "stays in the text");
+    A("openSentence(0)");
+    QA("#front .acts button").find((b) => b.textContent === "Daha sade").click();
+    assert(Q("#simpleBox .err").textContent.includes("API anahtarını"), "message in the card");
+    A("closeCard()");
+    setKey();
+  });
+  t("dal yazılamazsa okur metinde kalır, sebep toast ile", async () => {
+    const d = A("state.doc");
+    NET.override = (c) => (c.kind === "draft" ? { text: JSON.stringify({ insufficient: true, note: "Kaynak yetersiz." }) } : null);
+    const bi = d.branches.findIndex((b) => !b.childId);
+    A("openBranch")(d, bi, true, null);
+    await waitFor(() => toastText().includes("Kaynak yetersiz"), "toast");
+    NET.override = null;
+    eq(A("curView()"), "reader"); eq(A("state.doc.id"), d.id, "back on the parent");
+  });
+  t("bitiş: dokunulan kelimeler iki durumlu, Sonraki dal üstte, geri alma katlı", async () => {
+    const d = A("state.doc");
+    if (!d.taps.some((x) => x.kind !== "sentence")) { A("tapWord")(plainWord()); await waitFor(() => Q("#front .def")); A("closeCard()"); }
+    A("renderEnd()");
+    const chip = Q("#endBox .tapchip");
+    eq(chip.getAttribute("aria-pressed"), "false");
+    chip.click();
+    const c2 = await waitFor(() => Q('#endBox .tapchip[aria-pressed="true"]'), "known");
+    assert(c2.textContent.startsWith("✓"), "tick shown");
+    c2.click();
+    await waitFor(() => !Q('#endBox .tapchip[aria-pressed="true"]'), "back to not known");
+    click("#endBox .finishbtn");
+    await waitFor(() => Q("#endBox .result h2"));
+    assert(Q("#endBox").firstElementChild.classList.contains("result"), "result first");
+    const nx = Q("#endBox .result .nextbtn");
+    assert(nx && nx.textContent.includes("Sonraki dal"), "next branch button");
+    assert(Q("#endBox .result details.undofold button"), "undo folded");
+    assert(!Q("#endBox .result details.undofold").open, "closed");
+  });
+  t("Kitaplık: ağaç ekranı Kitaplık sekmesinde, geri dönüş ve bölüm hatırlanıyor", async () => {
+    A(`showTree(rootOf(state.doc))`);
+    await waitFor(() => A("curView()") === "tree");
+    eq(Q('#tabs button[aria-current="page"]').dataset.v, "library");
+    click('#tabs button[data-v="library"]');
+    await waitFor(() => visible("library"));
+    QA("#library .libsegs .chip").find((c) => c.textContent === "Kitaplarım").click();
+    eq(A("state.settings.libSec"), "books");
+    click('#tabs button[data-v="notebook"]');
+    await waitFor(() => visible("notebook"));
+    assert(Q("#nbCount").textContent !== "", "Defter badge");
+    click('#tabs button[data-v="library"]');
+    await waitFor(() => visible("library"));
+    assert(!Q("#books").hidden, "Kitaplarım remembered");
+    A("goBack()");
+    await waitFor(() => A("curView()") === "home", "back to Oku");
+    A('show("trees")');
+    await waitFor(() => visible("library") && !Q("#libTexts").hidden, "old name opens Metinlerim");
+    eq(Q("#abTitle").textContent, "Kitaplık");
+    eq(W.document.documentElement.scrollWidth, W.document.documentElement.clientWidth, "no sideways scroll");
+    noScriptErrors();
+  });
+  t("seviye testi: son cevap geri alınıyor; bırakmadan önce soruyor", async () => {
+    show_home();
+    click("#ptOpen");
+    await waitFor(() => visible("placement"));
+    QA("#placement button").find((b) => b.textContent === "Başla").click();
+    const w0 = Q("#placement .rvword").textContent;
+    QA("#placement .acts button").find((b) => b.textContent === "Biliyorum").click();
+    eq(A("state.pt.i"), 1);
+    QA("#placement button").find((b) => b.textContent.includes("geri al")).click();
+    eq(A("state.pt.i"), 0); eq(A("state.pt.answers.length"), 0); eq(Q("#placement .rvword").textContent, w0, "same word again");
+    QA("#placement .acts button").find((b) => b.textContent === "Bilmiyorum").click();
+    QA("#placement .ptfoot button").find((b) => b.textContent === "Testi bırak").click();
+    assert(Q("#placement .ptquit"), "asks first");
+    eq(A("curView()"), "placement");
+    QA("#placement .ptquit button").find((b) => b.textContent === "Devam et").click();
+    assert(!Q("#placement .ptquit"), "continued");
+    A("goBack()");
+    await waitFor(() => Q("#placement .ptquit"), "back asks too");
+    eq(A("curView()"), "placement");
+    QA("#placement .ptquit button").find((b) => b.textContent === "Testi bırak").click();
+    await waitFor(() => visible("home"));
+    noScriptErrors();
+  });
+  t("taranmış PDF: Vazgeç'te hiç istek yok; sayfa aralığı 20 ile sınırlı", async () => {
+    NET.calls = [];
+    click("#impOpen");
+    setFile(Q("#impPdf"), makePdf(Array.from({ length: 25 }, () => null)), "Big Scan.pdf", "application/pdf");
+    await waitFor(() => !Q("#impAsk").hidden, "asks", 20000);
+    const [a, b] = QA("#impAsk .scanrange input");
+    eq(b.value, "20", "first 20 pages");
+    a.value = "10"; a.dispatchEvent(new W.Event("change"));
+    b.value = "30"; b.dispatchEvent(new W.Event("change"));
+    eq(b.value, "25", "last page at most"); assert(Q("#impAsk .scancost").textContent.includes("16 sayfa"), Q("#impAsk .scancost").textContent);
+    QA("#impAsk button").find((x) => x.textContent === "Vazgeç").click();
+    assert(Q("#impAsk").hidden, "closed");
+    await wait(200);
+    eq(NET.calls.length, 0, "no vision call");
+    show_home();
   });
 });

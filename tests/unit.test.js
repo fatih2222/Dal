@@ -282,6 +282,26 @@ suite("Cümle bölme", (t) => {
     eq(s.length, 5, "sentence count");
   });
   t("kısaltmasız tek cümle bölünmüyor", () => eq(A("splitSentences")("Just one sentence here").length, 1));
+  t("v2: kısaltmalar ve baş harfler cümleyi bölmüyor", () => {
+    const sp = A("splitSentences");
+    eq(sp("Dr. Smith met Mr. Jones in the U.S. Army. They talked.").length, 2, "Dr., Mr., U.S. Army");
+    eq(sp("J. R. R. Tolkien wrote books. He was English.").length, 2, "initials");
+    eq(sp("See e.g. the map, i.e. the old one. Then stop.").length, 2, "e.g., i.e.");
+    eq(sp("See No. 5 for details. Then stop.").length, 2, "No. 5");
+    eq(sp("It was 5 p.m. The shop closed.").length, 2, "p.m. at the end of a sentence still splits before The");
+    eq(sp("He lives in the U.S. The weather is nice.").length, 2, "U.S. at the end");
+    eq(sp("He said no. Then he left.").length, 2, "lowercase no is not an abbreviation");
+  });
+  t("eski metin eski bölmeyi koruyor (cümle numaraları kaymıyor)", () => {
+    const sp = A("splitSentences");
+    eq(sp("Dr. Smith came. He sat.", 1).length, 3, "v1 splits after Dr.");
+    eq(A("splitOf")({ kind: "text" }), 1, "a saved text without splitV is version 1");
+    eq(A("splitOf")({ kind: "text", splitV: 2 }), 2);
+    const W0 = A("WORD_RE");
+    const p = "Dr. Smith met Mr. Jones in the U.S. Army. They talked.";
+    const words = (v) => sp(p, v).join(" ").match(W0).length;
+    eq(words(1), words(2), "the same words in both: token numbers stay the same");
+  });
 });
 
 suite("Kelime değişiklikleri", (t) => {
@@ -587,6 +607,40 @@ suite("Wikipedia seçimi", (t) => {
   t("uygun madde yoksa seçenek döndürüyor", async () => {
     const s = await A("wikiSource")("asdf mavi kedi");
     eq(s.none, true); assert(s.options.length > 0, "options given");
+  });
+  const LONG = { title: "Black hole", desc: "Region of spacetime", extract: "A black hole is a region of space where nothing can escape." + SECTION("History", LOREM("the black hole", 40)) + SECTION("Formation", LOREM("a dying star", 40)) };
+  t("İngilizce konu bir maddenin adıysa yapay zekâya sormadan alınıyor", async () => {
+    if (!ARTICLES.includes(LONG)) ARTICLES.push(LONG);
+    A("wikiCache.clear()");
+    NET.calls = []; NET.wiki = [];
+    const s = await A("wikiSource")("Black hole");
+    eq(s.title, "Black hole"); eq(s.direct, true, "direct");
+    eq(NET.calls.length, 0, "no topicHints / chooseArticles calls");
+  });
+  t("aynı konu ikinci kez: istek yok (oturum önbelleği)", async () => {
+    NET.calls = []; NET.wiki = [];
+    const s = await A("wikiSource")("black hole");
+    eq(s.title, "Black hole"); eq(NET.wiki.length, 0, "no Wikipedia request"); eq(NET.calls.length, 0, "no API call");
+  });
+  t("kısa madde ya da Türkçe konu: eski yol (aday seçimi)", async () => {
+    A("wikiCache.clear()");
+    NET.calls = [];
+    await A("wikiSource")("planet");
+    assert(NET.calls.some((c) => c.kind === "hints"), "short article: hints asked");
+    NET.calls = [];
+    await A("wikiSource")("Kara delik");
+    assert(NET.calls.some((c) => c.kind === "hints"), "Turkish topic: hints asked");
+    eq(A("directTopic")("Kara delik"), false); eq(A("directTopic")("The tragedy of the commons"), true);
+  });
+  t("kaynak uzunluğu seçilen metin uzunluğuna göre", async () => {
+    const s = A("state.settings"), keep = s.len;
+    const wc = (t) => t.split(/\s+/).length;
+    s.len = "short"; const a = await A("wikiSource")("Black hole");
+    s.len = "long"; const b = await A("wikiSource")("Black hole");
+    s.len = keep;
+    assert(wc(a.text) <= 1300, "short budget: " + wc(a.text));
+    assert(wc(b.text) > wc(a.text), "long gets more source");
+    eq(A("WIKI_BUDGET.normal"), 2200);
   });
 });
 
