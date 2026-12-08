@@ -4,71 +4,82 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dal</title>
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#0B0B0C">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B0B0C">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#FBF1E7">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#FBF1E7">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
-<script>/* Apply the saved theme before the first paint, so the page doesn't flash the system theme while settings load. */var t="dark";try{t=localStorage.getItem("dal-theme")||"dark";}catch(e){}if(t!=="auto")document.documentElement.setAttribute("data-dal",t);if(t==="custom"){try{var v=JSON.parse(localStorage.getItem("dal-theme-vars")||"{}"),r=document.documentElement;for(var k in v){if(k==="color-scheme")r.style.colorScheme=v[k];else r.style.setProperty(k,v[k]);}var m=document.querySelector('meta[name="theme-color"]');if(m&&v["--bg"])m.content=v["--bg"];}catch(e){}}</script>
+<script>/* Apply the saved theme before the first paint, so the page doesn't flash the system theme while settings load. */var t="light";try{t=localStorage.getItem("dal-theme")||"light";if(t==="dark"&&localStorage.getItem("dal-soft")!=="1")t="light";}catch(e){}if(t!=="auto")document.documentElement.setAttribute("data-dal",t);if(t==="custom"){try{var v=JSON.parse(localStorage.getItem("dal-theme-vars")||"{}"),r=document.documentElement;for(var k in v){if(k==="color-scheme")r.style.colorScheme=v[k];else r.style.setProperty(k,v[k]);}var m=document.querySelector('meta[name="theme-color"]');if(m&&v["--bg"])m.content=v["--bg"];}catch(e){}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
 <style>
 /* =====================================================================
-   Dal design system (2026-12, "cinematic"): a dark-first streaming-app look for a reading app. Follow it for new screens.
-   - Default theme is dark (near-black #0B0B0C, surfaces #141414, raised #1F1F22); light, sepia, Akşam and custom remain.
-     Roles: --bg --paper --card --read --ink --muted (>= 4.5:1) --line --accent (text/icons in the accent, >= 4.5:1 on --bg)
-     --accent-fill (filled buttons, bars, badges; white text >= 4.5:1) --accent-ink --accent-soft --mark --danger --ok (success,
-     warm gold: never green). Mixed: --fill --fill-2 --outline --surf. No green or teal hues anywhere.
-   - Type: bold, tight sans for UI (titles 700-800, negative tracking), Literata for reading text (--rs, --rlh).
-   - Shape: 4-8px radii (cards 6-8, buttons 6, chips capsules), solid bars (no glass), shadows only on cards that float.
-   - Patterns: home = search field, hero card (continue), horizontal rails (.rail/.railrow/.pcard/.rcard), topic cards;
-     library and video list = poster/thumbnail grids with red progress bars; pills for segments (.rvtabs/.seg).
-   - Touch: every control >= 44px; press scales to .97 (hover 1.04 on pointer devices); motion off with reduced motion.
+   Dal design system (2026-12, "soft"): calm, warm and rounded. Follow it for new screens.
+   - Default theme: warm light. Cream canvas (--bg #FBF1E7 fading to --bg2 #F8E6D6), white cards, warm brown text.
+     Roles: --bg --paper --card --read --ink --muted (>= 4.5:1) --line --rule --accent (lavender text/icons, >= 4.5:1)
+     --accent-fill (filled buttons; --accent-ink on it >= 4.5:1) --accent-soft (tint: active tab, selected rows) --mark (butter
+     highlighter) --danger --ok (success / known: amber gold). Pastels for tags and covers: --p-sky --p-peach --p-butter --p-lilac
+     --p-rose (each with a dark --pi-* text of the same hue). NO green, teal, mint or olive anywhere.
+   - Type: Plus Jakarta Sans for UI (titles 800, -0.02em), Literata for reading text (--rs, --rlh).
+   - Shape: cards 22px, sheets 28px, fields 16px, buttons and chips full pills. Few borders: hairlines + soft wide warm shadows.
+   - Patterns: big screen title, white soft cards (.ask, .tile, .hero card, grouped lists), pastel pill chips, floating
+     white tab bar with the active tab in a tinted pill, round lavender "+" (.fab) on Oku / Kitaplık / Video.
+   - Motion: 180-240ms ease-out, press scales to .98, sheets slide on --spring; none with reduced motion. Controls >= 44px.
    ===================================================================== */
 :root{
-  --bg:#F4F4F5; --paper:#FFFFFF; --card:#FFFFFF; --read:var(--paper);
-  --ink:#141414; --muted:#5F5F66; --line:#D4D4D8; --rule:#E7E7EA;
-  --accent:#C8102E; --accent-fill:var(--accent); --accent-ink:#FFFFFF; --accent-soft:#FBE4E7; --ok:#8A5A00;
-  --mark:#EDC97F; --mark-soft:#F8E6BC; --danger:#B42318; --seg-on:var(--card);
+  --bg:#FBF1E7; --bg2:#F8E6D6; --paper:#FFFFFF; --card:#FFFFFF; --read:#FFFDFA;
+  --ink:#2B211C; --muted:#6B5B52; --line:#EADCD0; --rule:#F1E6DC;
+  --accent:#5146E0; --accent-fill:#5B50F0; --accent-ink:#FFFFFF; --accent-soft:#ECEAFE; --ok:#8A5A00;
+  --mark:#F5D76E; --mark-soft:#FBEBB0; --danger:#B42318; --seg-on:var(--card);
+  --p-sky:#DCEAFB; --pi-sky:#1E4C85; --p-peach:#FCE3D6; --pi-peach:#8A3E1A; --p-butter:#FBEFC0; --pi-butter:#6E5200;
+  --p-lilac:#ECE6FD; --pi-lilac:#4B3B9A; --p-rose:#FBE0E7; --pi-rose:#8C2944;
   color-scheme:light;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
   --outline:color-mix(in srgb,var(--ink) 22%,var(--paper));
-  --surf:color-mix(in srgb,var(--ink) 6%,var(--paper));
-  --fill:color-mix(in srgb,var(--muted) 16%,transparent);
-  --fill-2:color-mix(in srgb,var(--muted) 30%,transparent);
-  --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --surf:color-mix(in srgb,var(--ink) 4%,var(--paper));
+  --fill:color-mix(in srgb,var(--muted) 12%,transparent);
+  --fill-2:color-mix(in srgb,var(--muted) 26%,transparent);
+  --sans:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --serif:Literata,"Iowan Old Style",Charter,Georgia,serif;
   --t-large:2.125rem; --t-title1:1.75rem; --t-title2:1.375rem; --t-title3:1.25rem; --t-body:1.0625rem;
   --t-callout:1rem; --t-sub:.9375rem; --t-foot:.8125rem; --t-cap:.75rem; --t-cap2:.6875rem;
-  --ease:cubic-bezier(.25,.1,.25,1); --ease-in:cubic-bezier(.42,0,1,1); --ease-out:cubic-bezier(.32,.72,0,1); --spring:cubic-bezier(.32,.72,0,1);
-  --r-chip:6px; --r-field:6px; --r-group:8px; --r-card:8px; --r-btn:6px; --r-sheet:12px; --sh-card:0 6px 18px rgba(0,0,0,.28);
-  --sh-float:0 10px 40px rgba(0,0,0,.16),0 1px 4px rgba(0,0,0,.06);
+  --ease:cubic-bezier(.25,.1,.25,1); --ease-in:cubic-bezier(.42,0,1,1); --ease-out:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.2,.8,.2,1);
+  --r-chip:999px; --r-field:16px; --r-group:22px; --r-card:22px; --r-btn:999px; --r-sheet:28px;
+  --sh-card:0 8px 24px rgba(120,80,50,.08),0 1px 2px rgba(120,80,50,.05);
+  --sh-float:0 12px 36px rgba(120,80,50,.14),0 2px 6px rgba(120,80,50,.06);
+  --hair:0 0 0 1px rgba(60,40,30,.06);
   --ab:2.75rem;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]):not([data-theme="sepia"]):not([data-dal]){
-    --bg:#0B0B0C; --paper:#141414; --card:#1F1F22; --read:#151518; --ink:#FFFFFF; --muted:#B3B3B3; --line:#2E2E33; --rule:#232327;
-    --accent:#FF3B47; --accent-fill:#D81F2C; --accent-ink:#FFFFFF; --accent-soft:#3A1418; --ok:#F5C04A; --mark:#7A5622; --mark-soft:#4A391C; --danger:#FF8A80; --seg-on:#3A3A3F; color-scheme:dark;
+    --bg:#1C1714; --bg2:#1C1714; --paper:#26201C; --card:#26201C; --read:#211B18; --ink:#F5ECE6; --muted:#BFAEA3; --line:#3A312B; --rule:#2F2823;
+    --accent:#A9A2FF; --accent-fill:#9D95FF; --accent-ink:#1C1530; --accent-soft:#38315A; --ok:#F5C04A; --mark:#7A5E1E; --mark-soft:#4A3B1C; --danger:#FF9C8F; --seg-on:#3A322D;
+    --p-sky:#26364A; --pi-sky:#C4DCF8; --p-peach:#47302A; --pi-peach:#F8CDB6; --p-butter:#433A1E; --pi-butter:#F5DE8C; --p-lilac:#352E52; --pi-lilac:#D9CFFD; --p-rose:#47283A; --pi-rose:#F7C1CE;
+    --sh-card:0 8px 24px rgba(0,0,0,.35); --sh-float:0 12px 36px rgba(0,0,0,.5); --hair:0 0 0 1px rgba(255,240,230,.06); color-scheme:dark;
   }
 }
 :root[data-theme="dark"]:not([data-dal]),:root[data-dal="dark"]{
-  --bg:#0B0B0C; --paper:#141414; --card:#1F1F22; --read:#151518; --ink:#FFFFFF; --muted:#B3B3B3; --line:#2E2E33; --rule:#232327;
-    --accent:#FF3B47; --accent-fill:#D81F2C; --accent-ink:#FFFFFF; --accent-soft:#3A1418; --ok:#F5C04A; --mark:#7A5622; --mark-soft:#4A391C; --danger:#FF8A80; --seg-on:#3A3A3F; color-scheme:dark;
+  --bg:#1C1714; --bg2:#1C1714; --paper:#26201C; --card:#26201C; --read:#211B18; --ink:#F5ECE6; --muted:#BFAEA3; --line:#3A312B; --rule:#2F2823;
+  --accent:#A9A2FF; --accent-fill:#9D95FF; --accent-ink:#1C1530; --accent-soft:#38315A; --ok:#F5C04A; --mark:#7A5E1E; --mark-soft:#4A3B1C; --danger:#FF9C8F; --seg-on:#3A322D;
+  --p-sky:#26364A; --pi-sky:#C4DCF8; --p-peach:#47302A; --pi-peach:#F8CDB6; --p-butter:#433A1E; --pi-butter:#F5DE8C; --p-lilac:#352E52; --pi-lilac:#D9CFFD; --p-rose:#47283A; --pi-rose:#F7C1CE;
+  --sh-card:0 8px 24px rgba(0,0,0,.35); --sh-float:0 12px 36px rgba(0,0,0,.5); --hair:0 0 0 1px rgba(255,240,230,.06); color-scheme:dark;
 }
 :root[data-dal="dusk"]{
   /* Akşam: a dim evening theme between light and dark. Dusky plum surface, warm cream text, amber accent: little blue light. */
-  --bg:#231E28; --paper:#322A38; --card:#3A3241; --read:#2B2530; --ink:#F2E6D8; --muted:#BDAFA7; --line:#4A4050; --rule:#40374A;
-  --accent:#F0B46A; --accent-ink:#2B1D0E; --accent-soft:#4C3D3A; --mark:#8A5E2A; --mark-soft:#5B4431; --danger:#FFA3A3; --seg-on:#5A4F61; color-scheme:dark;
+  --bg:#231E28; --bg2:#231E28; --paper:#322A38; --card:#3A3241; --read:#2B2530; --ink:#F2E6D8; --muted:#BDAFA7; --line:#4A4050; --rule:#40374A;
+  --accent:#F0B46A; --accent-fill:#F0B46A; --accent-ink:#2B1D0E; --accent-soft:#4C3D3A; --mark:#8A5E2A; --mark-soft:#5B4431; --danger:#FFA3A3; --seg-on:#5A4F61; --ok:#F5C04A;
+  --p-sky:#3A3550; --pi-sky:#D6D0F2; --p-peach:#4C3D3A; --pi-peach:#F6D2B8; --p-butter:#4C4030; --pi-butter:#F5DE8C; --p-lilac:#433A55; --pi-lilac:#DCD2F7; --p-rose:#4C3445; --pi-rose:#F5C6D2;
+  --sh-card:0 8px 24px rgba(0,0,0,.3); --sh-float:0 12px 36px rgba(0,0,0,.45); --hair:0 0 0 1px rgba(255,240,230,.06); color-scheme:dark;
 }
 :root[data-dal="sepia"]{
-  --bg:#EFE5D0; --paper:#FBF6EC; --card:#FBF6EC; --read:#F8F1E3; --ink:#3B2F24; --muted:#67574A; --line:#D6C5A8; --rule:#E8DCC6;
-  --accent:#7E5024; --accent-ink:#FFFFFF; --accent-soft:#EFE0CC; --mark:#E9C46A; --mark-soft:#F1DDA8; --danger:#9B2C2C; color-scheme:light;
+  --bg:#EFE5D0; --bg2:#EFE5D0; --paper:#FBF6EC; --card:#FBF6EC; --read:#F8F1E3; --ink:#3B2F24; --muted:#67574A; --line:#D6C5A8; --rule:#E8DCC6;
+  --accent:#7E5024; --accent-fill:#7E5024; --accent-ink:#FFFFFF; --accent-soft:#EFE0CC; --mark:#E9C46A; --mark-soft:#F1DDA8; --danger:#9B2C2C; color-scheme:light;
 }
-
+:root[data-dal="custom"]{--bg2:var(--bg);--accent-fill:var(--accent)}
 /* ---------- Base ---------- */
 *,*::before,*::after{box-sizing:inherit}
 html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + var(--ab));overflow-x:hidden;overscroll-behavior-y:none;scrollbar-width:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -929,100 +940,130 @@ body.vfs-on{overflow:hidden}
   .bar i{animation:none;width:100%;opacity:.5}
 }
 
-/* ---------- Cinematic layer: solid bars, wordmark, rails, posters ---------- */
-.appbar,.tabs,.sethead,.toast,.vpop{-webkit-backdrop-filter:none;backdrop-filter:none}
-.appbar{background:var(--scr)}
-.appbar.scrolled{box-shadow:0 1px 0 var(--line)}
-.sethead{background:var(--bg)}
-.vpop{background:var(--card);box-shadow:0 12px 40px rgba(0,0,0,.45)}
-.toast{background:#2A2A2E;color:#fff}
-.abtitle.brand{font-family:var(--sans);font-style:normal;font-weight:900;font-size:1.75rem;letter-spacing:-.05em;text-transform:uppercase;color:var(--accent)}
-.tabs{background:color-mix(in srgb,var(--bg) 92%,#000);box-shadow:0 -1px 0 var(--line)}
-.tabs button{position:relative;color:var(--muted)}
-.tabs button[aria-current="page"]{color:var(--ink)}
-.tabs button[aria-current="page"]::before{content:"";position:absolute;top:-.25rem;left:32%;right:32%;height:3px;border-radius:0 0 3px 3px;background:var(--accent-fill)}
-.tabs button[aria-current="page"] svg .d{stroke:var(--bg)}
-.tabs button[aria-current="page"] svg .df{fill:var(--bg)}
-#library h1,#notebook h1,#review h1,#video h1{font-weight:800;letter-spacing:-.035em;font-size:var(--t-title1)}
-.home h1,#importv h1,#placement h1{font-weight:800;letter-spacing:-.035em}
-.home h1{font-size:var(--t-title2);margin:.25rem 0 .75rem}
-.primary,.acts button.main{font-weight:700}
-.ghost,.acts button,.filebtn,.vplink{color:var(--ink)}
-.rvtabs,.seg{background:none;padding:0;gap:.5rem}
-.rvtabs .chip,.seg .chip{border-radius:999px;box-shadow:inset 0 0 0 1px var(--line)}
-.rvtabs .chip[aria-pressed="true"],.seg .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);box-shadow:none}
-.tapchip.known{background:color-mix(in srgb,var(--ok) 16%,transparent);border-color:var(--ok)}
+/* ---------- Soft layer: canvas, bars, cards, home, library, video, FAB ---------- */
+body{font-weight:500}
+body:not([data-view="reader"]):not([data-view="videoplay"]){background-image:linear-gradient(180deg,var(--bg) 0,var(--bg2) 100vh);background-attachment:fixed}
+article,.sent,.rvsent,.imptext,.tapchip{font-weight:400}
+main.wrap{padding-bottom:calc(6.75rem + env(safe-area-inset-bottom,0px))}
+body[data-view="home"] main.wrap,body[data-view="library"] main.wrap,body[data-view="video"] main.wrap{padding-bottom:calc(10.5rem + env(safe-area-inset-bottom,0px))}
+/* Bars: the top bar is transparent until content scrolls under it. */
+.appbar{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.appbar.scrolled{background:color-mix(in srgb,var(--scr) 88%,transparent);-webkit-backdrop-filter:saturate(160%) blur(16px);backdrop-filter:saturate(160%) blur(16px);box-shadow:0 1px 0 var(--rule)}
+.abtn{color:var(--ink);border-radius:999px}
+#abBack{color:var(--accent);font-weight:600}
+.abtitle{font-weight:700}
+.abtitle.brand{font-family:var(--sans);font-style:normal;font-weight:800;font-size:1.25rem;letter-spacing:-.02em;color:var(--ink);text-transform:none;padding-left:.75rem}
+.sethead{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+.vpop{background:var(--card);border-radius:16px;box-shadow:var(--sh-float);-webkit-backdrop-filter:none;backdrop-filter:none}
+.toast{background:#2B211C;color:#FFF8F2;border-radius:16px;box-shadow:var(--sh-float);-webkit-backdrop-filter:none;backdrop-filter:none}
+/* Tab bar: a white floating rounded bar; the active tab sits in a tinted pill. */
+.tabs{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:40rem;margin:0 auto;padding:.375rem;gap:.25rem;border-radius:24px;background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--sh-float),var(--hair);transition:transform .24s var(--ease-out)}
+.tabs.away,body.sheet-open .tabs,body.picking .tabs,body[data-view="loading"] .tabs{transform:translateY(calc(100% + 24px + env(safe-area-inset-bottom,0px)))}
+.tabs button{min-height:3.25rem;border-radius:18px;color:var(--muted);font-weight:600;transition:background-color .2s var(--ease-out),color .2s var(--ease-out)}
+.tabs button svg{width:24px;height:24px}
+.tabs button[aria-current="page"]{color:var(--accent);background:var(--accent-soft)}
+.tabs button[aria-current="page"] svg .d{stroke:var(--accent-soft)}
+.tabs button[aria-current="page"] svg .df{fill:var(--accent-soft)}
+.badge{top:.125rem;color:#fff}
+/* Titles: big, heavy, tight. */
+#library h1,#notebook h1,#review h1,#video h1,.home h1,#importv h1,#placement h1{font-family:var(--sans);font-weight:800;font-size:clamp(1.875rem,1.6rem + 1.2vw,2.125rem);letter-spacing:-.02em;line-height:1.15;margin:.25rem 0 1rem}
+.home .hello{margin:.75rem 0 .125rem;color:var(--muted);font-size:var(--t-callout);font-weight:600}
+.home h1{margin-top:0}
+h2{letter-spacing:-.015em}
+/* Buttons and chips: pills, press .98. */
+.primary,.acts button.main{font-weight:700;box-shadow:0 6px 16px color-mix(in srgb,var(--accent-fill) 28%,transparent)}
+.ghost,.acts button,.filebtn,.vplink{color:var(--ink);background:var(--fill)}
+.acts button.on{background:var(--accent-soft);color:var(--accent)}
+.primary,.ghost,.acts button,.filebtn,.chip,.tile,.tapchip,.linkbtn,.fab,.pcard,.resume,#libList .open,#vidList .open{transition:transform .18s var(--ease-out),background-color .2s var(--ease-out),color .2s var(--ease-out),box-shadow .2s var(--ease-out),opacity .2s}
+.primary:active,.ghost:active,.acts button:active,.filebtn:active,.chip:not(.sw):active,.tile:active,.tapchip:active,.fab:active,.pcard:active,.resume:active,#libList .open:active,#vidList .open:active{transform:scale(.98)}
+.rvtabs,.seg{background:var(--fill);padding:4px;gap:4px;border-radius:999px}
+.rvtabs .chip,.seg .chip{border-radius:999px;box-shadow:none;color:var(--muted)}
+.rvtabs .chip[aria-pressed="true"],.seg .chip[aria-pressed="true"]{background:var(--seg-on);color:var(--accent);box-shadow:var(--sh-card)}
+.tapchip{border-radius:999px}
+.tapchip.known{background:color-mix(in srgb,var(--ok) 14%,transparent);border-color:color-mix(in srgb,var(--ok) 60%,transparent)}
 .tapchip .tick{color:var(--ok)}
-.ask{background:var(--card);border-radius:6px;box-shadow:inset 0 0 0 1px var(--line)}
-.ask:focus-within{box-shadow:inset 0 0 0 2px var(--accent)}
-/* Hero: the item to continue, full-bleed on phones. */
-.hero{position:relative;margin:1rem -1rem 0}
-.hero .resume.hcard{position:relative;display:block;width:100%;margin:0;padding:0;border-radius:0;aspect-ratio:4/5;max-height:54vh;min-height:18rem;overflow:hidden;background:#000;color:#fff}
-@media (min-width:42rem),(orientation:landscape){.hero{margin:1rem 0 0}.hero .resume.hcard{border-radius:8px;aspect-ratio:16/9;min-height:14rem}}
-.resume .art{position:absolute;inset:0;display:block;overflow:hidden;background:var(--card)}
+/* Cards: white, soft wide shadow, hairline. */
+.lvcard,.tile,.endsec,.lib ul,.nblist,.rvcard,.cal,.dtree,.seclist,.chaps,.readpanel{box-shadow:var(--sh-card),var(--hair)}
+.tile{border-radius:var(--r-card)}
+.nbsearch,.imptext,.keyin,.nbedit{border-radius:var(--r-field);box-shadow:var(--hair)}
+.nbsearch[type="search"]{background:var(--card);box-shadow:var(--sh-card),var(--hair)}
+.notice{border-radius:var(--r-field)}
+.sheet .face,.sheet .inner{border-radius:var(--r-sheet) var(--r-sheet) 0 0}
+mark,.hl{background:linear-gradient(transparent 55%,var(--mark) 55%);color:inherit}
+/* Home: the topic field is a big soft card. */
+.ask{background:var(--card);border-radius:var(--r-card);box-shadow:var(--sh-card),var(--hair);min-height:3.75rem;padding:.375rem .375rem .375rem .25rem}
+.ask:focus-within{box-shadow:var(--sh-card),0 0 0 2px var(--accent)}
+.ask .primary{border-radius:999px}
+/* "Continue": one white card with a pastel tag and a progress bar. */
+.hero{margin:1.5rem 0 0}
+.hero .resume.hcard{position:relative;display:flex;align-items:center;gap:1rem;width:100%;margin:0;padding:1rem 1rem 1.5rem;border:0;border-radius:var(--r-card);background:var(--card);color:var(--ink);box-shadow:var(--sh-card),var(--hair);text-align:left;font:inherit;cursor:pointer;overflow:hidden}
+.resume .art{position:relative;flex:none;display:block;overflow:hidden;width:4.5rem;height:4.5rem;border-radius:16px;background:var(--p-lilac)}
+.resume.vres .art{width:6.5rem;height:4.25rem}
 .resume .art img,.pcard .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .resume .art img:not([src]),.pcard .art img:not([src]){display:none}
-.resume .art svg,.pcard .art svg{position:absolute;left:50%;top:50%;width:1.75rem;height:1.75rem;margin:-.875rem;color:#fff;opacity:.8}
-.hcard .art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.1) 25%,rgba(0,0,0,.6) 58%,rgba(0,0,0,.94) 100%)}
-.hcard .tx{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:flex-start;gap:.3rem;padding:1.25rem 1rem 1.5rem;text-align:left}
-.hcard .k{color:#fff;opacity:.85;font-size:var(--t-cap);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
-.hcard .t{font-family:var(--sans);font-weight:800;font-size:clamp(1.75rem,1.2rem + 3vw,2.5rem);line-height:1.05;letter-spacing:-.035em;color:#fff;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.hcard .m{color:#D6D6D6;font-size:var(--t-foot)}
-.hcard .play{display:inline-flex;align-items:center;gap:.4rem;margin-top:.6rem;min-height:2.75rem;padding:0 1.25rem;border-radius:4px;background:#D81F2C;color:#fff;font-weight:700}
-.resume .rp{position:absolute;left:0;right:0;bottom:0;height:4px;margin:0;border-radius:0;background:rgba(255,255,255,.25)}
-.resume .rp i{background:#E50914;border-radius:0}
-.hero .hsec{position:absolute;right:1rem;bottom:1.5rem;min-height:2.75rem;padding:0 1.1rem;border:0;border-radius:4px;background:rgba(109,109,110,.72);color:#fff;font:inherit;font-weight:700;cursor:pointer}
-/* Rails: a titled row that scrolls sideways (only the row, never the page). */
-.rail{margin:1.5rem 0 0}
-.railh{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
-.rail h2,#topics .lbl{font-family:var(--sans);font-size:var(--t-title3);font-weight:800;letter-spacing:-.025em;color:var(--ink);margin:0 0 .4rem;text-transform:none}
-.railmore{color:var(--muted);font-weight:600}
-.railrow,#topics{display:flex;gap:.5rem;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;margin:0 -1rem;padding:.25rem 1rem .5rem;scrollbar-width:none;overscroll-behavior-x:contain}
-.railrow::-webkit-scrollbar,#topics::-webkit-scrollbar{display:none}
-.railrow>*,#topics .chip{flex:none;scroll-snap-align:start}
-.pcard,.rail .resume.rcard{position:relative;display:flex;flex-direction:column;gap:.4rem;width:12rem;margin:0;padding:0;border:0;background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:transform .2s var(--ease-out)}
-.pcard .art,.rail .rcard .art{position:relative;inset:auto;display:block;width:100%;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:var(--card);box-shadow:var(--sh-card);transition:transform .25s var(--ease-out)}
-.pcard.tcard{width:8rem}
-.pcard.tcard .art{aspect-ratio:2/3}
-.pcard .art::after,.rcard .art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.55))}
-.pcard .pt{position:absolute;left:.5rem;right:.5rem;bottom:.5rem;z-index:1;color:#fff;font-weight:800;font-size:var(--t-sub);line-height:1.15;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.pcard .pn,.rcard .t{font-family:var(--sans);font-size:var(--t-foot);font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.rcard .tx{display:flex;flex-direction:column;gap:.1rem}
-.rcard .k{color:var(--muted);font-size:var(--t-cap2);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
-.rcard .m{color:var(--muted);font-size:var(--t-cap)}
-.pcard .rp,.rail .rcard .rp{position:absolute;left:0;right:0;top:calc(6.75rem - 3px);bottom:auto;height:3px;margin:0;border-radius:0;background:rgba(255,255,255,.3);overflow:hidden}
-.pcard .rp i{display:block;height:100%;background:#E50914}
-.pcard:active,.resume:active,#libList .open:active{transform:scale(.97)}
-@media (hover:hover){.pcard:hover .art,.rcard:hover .art{transform:scale(1.04)}}
-#topics{position:relative;margin:1.75rem -1rem 1rem;padding-top:2.6rem}
-#topics .lbl{position:absolute;top:0;left:1rem;margin:0}
-#topics .chip{width:9rem;min-height:5.5rem;align-items:flex-end;justify-content:flex-start;text-align:left;padding:.75rem;border-radius:6px;color:#fff;font-weight:700;line-height:1.2;white-space:normal;background:linear-gradient(160deg,#4F46E5,#1B1F4B 75%);box-shadow:var(--sh-card)}
-#topics .chip:nth-of-type(5n+2){background:linear-gradient(160deg,#E11D2E,#4A0B12 75%)}
-#topics .chip:nth-of-type(5n+3){background:linear-gradient(160deg,#A21CAF,#2E0A36 75%)}
-#topics .chip:nth-of-type(5n+4){background:linear-gradient(160deg,#D97706,#4A1D05 75%)}
-#topics .chip:nth-of-type(5n+5){background:linear-gradient(160deg,#2563EB,#0F2742 75%)}
-/* Library: poster grid with generated covers. */
-#libList{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.75rem;background:none;border-radius:0;overflow:visible}
+.resume .art svg,.pcard .art svg{position:absolute;left:50%;top:50%;width:1.25rem;height:1.25rem;margin:-.625rem;color:var(--accent);opacity:.9}
+.hcard .tx,.rcard .tx{display:flex;flex-direction:column;align-items:flex-start;gap:.3rem;min-width:0;flex:1}
+.hcard .k,.rcard .k{display:inline-block;padding:.2rem .6rem;border-radius:999px;background:var(--p-peach);color:var(--pi-peach);font-size:var(--t-cap);font-weight:700;letter-spacing:0;text-transform:none}
+.resume.vres .k{background:var(--p-sky);color:var(--pi-sky)}
+.hcard .t{font-family:var(--sans);font-weight:800;font-size:var(--t-title3);line-height:1.2;letter-spacing:-.02em;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hcard .m,.rcard .m{color:var(--muted);font-size:var(--t-foot)}
+.hcard .play{display:inline-flex;align-items:center;gap:.4rem;margin-top:.25rem;min-height:2.25rem;padding:0 1rem;border-radius:999px;background:var(--accent-fill);color:var(--accent-ink);font-weight:700;font-size:var(--t-sub)}
+.resume .rp,.pcard .rp{position:absolute;left:1rem;right:1rem;bottom:.75rem;height:5px;margin:0;border-radius:999px;background:var(--fill);overflow:hidden}
+.resume .rp i,.pcard .rp i{display:block;height:100%;border-radius:999px;background:var(--accent-fill)}
+/* Recent lists: a few rows in one white card. */
+.rail{margin:1.75rem 0 0}
+.railh{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:0 0 .5rem .25rem}
+.rail h2,#topics .lbl{font-family:var(--sans);font-size:var(--t-title3);font-weight:800;letter-spacing:-.02em;color:var(--ink);margin:0;text-transform:none}
+.railmore{font-weight:700}
+.railrow{display:flex;flex-direction:column;background:var(--card);border-radius:var(--r-card);box-shadow:var(--sh-card),var(--hair);overflow:hidden}
+.railrow>*+*{border-top:1px solid var(--rule)!important}
+.pcard,.rail .resume.rcard{position:relative;display:flex;flex-direction:row;align-items:center;gap:.875rem;width:100%;min-height:4.5rem;margin:0;padding:.75rem 1rem;border:0;border-radius:0;background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.pcard .art,.rail .rcard .art{position:relative;flex:none;display:block;width:3.25rem;height:3.25rem;border-radius:14px;overflow:hidden;background:var(--p-lilac)}
+.pcard.vcard .art,.rail .rcard.vres .art{width:4.75rem;height:3rem;border-radius:12px}
+.pcard .pt{display:none}
+.pcard .pn,.rcard .t{flex:1;min-width:0;font-family:var(--sans);font-size:var(--t-callout);font-weight:700;line-height:1.3;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rail .rcard .k{display:none}
+.pcard .rp,.rail .rcard .rp{left:5.125rem;right:1rem;bottom:.5rem;height:4px}
+.pcard.vcard .rp,.rail .rcard.vres .rp{left:6.625rem}
+/* Topic ideas: pastel pills. */
+#topics{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.75rem 0 1rem}
+#topics .lbl{flex:1 1 100%;margin:0 0 .25rem .25rem;letter-spacing:-.02em}
+#topics .chip,.chip.topic{margin:0;padding:.25rem 1rem;border-radius:999px;background:var(--p-lilac);color:var(--pi-lilac);font-weight:600;font-size:var(--t-sub)}
+#topics .chip:nth-of-type(5n+2){background:var(--p-sky);color:var(--pi-sky)}
+#topics .chip:nth-of-type(5n+3){background:var(--p-peach);color:var(--pi-peach)}
+#topics .chip:nth-of-type(5n+4){background:var(--p-butter);color:var(--pi-butter)}
+#topics .chip:nth-of-type(5n+5){background:var(--p-rose);color:var(--pi-rose)}
+/* Library: two columns of soft cards with pastel covers. */
+#libList{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.75rem;background:none;border-radius:0;box-shadow:none;overflow:visible}
 #libList li{display:block;padding:0;position:relative}
 #libList li::after{display:none}
-#libList .open{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:.2rem;width:100%;aspect-ratio:16/10;min-height:6rem;padding:.75rem;border-radius:6px;overflow:hidden;color:#fff;box-shadow:var(--sh-card);transition:transform .2s var(--ease-out)}
-#libList .open::after{content:"";position:absolute;inset:0;width:auto;height:auto;margin:0;border:0;transform:none;background:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.62))}
+#libList .open{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:.25rem;width:100%;aspect-ratio:1/1;min-height:8rem;padding:1rem;border-radius:var(--r-card);overflow:hidden;color:#2B211C;box-shadow:var(--sh-card),var(--hair)}
+#libList .open::after{display:none}
 #libList .open>*{position:relative;z-index:1}
-#libList .t{font-family:var(--sans);font-weight:800;font-size:var(--t-sub);line-height:1.15;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-#libList .m{margin:0;color:rgba(255,255,255,.88);font-size:var(--t-cap)}
-#libList .kind{color:#fff;opacity:.85}
-#libList .del{position:absolute;top:.25rem;right:.25rem;z-index:2;color:#fff;background:rgba(0,0,0,.5)}
-.cover{border-radius:4px 6px 6px 4px}
-/* Video list: thumbnail grid. */
-#vidList{display:grid;grid-template-columns:repeat(auto-fill,minmax(10rem,1fr));gap:1rem .75rem;background:none;border-radius:0;overflow:visible}
-#vidList li{display:block;padding:0;position:relative}
+#libList .t{font-family:var(--sans);font-weight:800;font-size:var(--t-callout);line-height:1.2;letter-spacing:-.015em;color:#2B211C;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+#libList .m{margin:0;color:#5A4A40;font-size:var(--t-cap);font-weight:600}
+#libList .kind{color:#5A4A40}
+#libList .del{position:absolute;top:.375rem;right:.375rem;z-index:2;color:#2B211C;background:rgba(255,255,255,.55);border-radius:50%}
+.cover{border-radius:10px 16px 16px 10px;box-shadow:var(--sh-card),var(--hair)}
+/* Video list: soft cards with rounded thumbnails. */
+#vidList{display:grid;grid-template-columns:repeat(auto-fill,minmax(10rem,1fr));gap:.75rem;background:none;border-radius:0;box-shadow:none;overflow:visible}
+#vidList li{display:block;padding:0;position:relative;background:var(--card);border-radius:var(--r-card);box-shadow:var(--sh-card),var(--hair)}
 #vidList li::after{display:none}
-#vidList .open.vopen{display:flex;flex-direction:column;align-items:stretch;gap:.4rem;padding:0;width:100%}
-#vidList .vthumb{width:100%;border-radius:6px;box-shadow:var(--sh-card)}
+#vidList .open.vopen{display:flex;flex-direction:column;align-items:stretch;gap:.5rem;padding:.5rem .5rem .75rem;width:100%;border-radius:var(--r-card)}
+#vidList .vthumb{width:100%;border-radius:16px}
+#vidList .vinfo{padding:0 .25rem}
 #vidList .vinfo .t{font-family:var(--sans);font-weight:700;font-size:var(--t-sub)}
 #vidList .vinfo .m{margin:0;font-size:var(--t-cap)}
-#vidList .vimore{position:absolute;top:0;right:0;width:2.75rem;height:2.75rem;color:#fff;background:rgba(0,0,0,.5)}
-@media (prefers-reduced-motion:reduce){.pcard,.pcard .art,.rcard .art,#libList .open{transition:none}.pcard:active,.resume:active,#libList .open:active{transform:none}}
+#vidList .vimore{position:absolute;top:.5rem;right:.5rem;width:2.75rem;height:2.75rem;border-radius:50%;color:#fff;background:rgba(43,33,28,.45)}
+.gauge *{overflow-wrap:normal}
+.gnum{white-space:nowrap}
+.gnum{flex:none}
+/* Floating "+" on Oku, Kitaplık and Video. */
+.fab{position:fixed;z-index:14;right:max(1rem,calc(50% - 20rem + 1rem));bottom:calc(5.25rem + 10px + env(safe-area-inset-bottom,0px));width:3.5rem;height:3.5rem;display:none;place-items:center;border:0;border-radius:50%;background:var(--accent-fill);color:var(--accent-ink);box-shadow:0 10px 24px color-mix(in srgb,var(--accent-fill) 40%,transparent),0 2px 6px rgba(60,40,30,.12);cursor:pointer}
+.fab svg{width:26px;height:26px}
+body[data-view="home"] .fab,body[data-view="library"] .fab,body[data-view="video"] .fab{display:grid}
+.tabs.away~.fab,body.sheet-open .fab,body.picking .fab{transform:translateY(calc(5.25rem + 10px));transition:transform .24s var(--ease-out)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}.primary:active,.ghost:active,.acts button:active,.chip:active,.tile:active,.fab:active,.pcard:active,.resume:active,#libList .open:active,#vidList .open:active{transform:none}}
 </style>
 </head>
 <body>
@@ -1037,6 +1078,7 @@ body.vfs-on{overflow:hidden}
 <main class="wrap">
   <div class="notice robanner" id="roBanner" role="alert" hidden><p id="roText"></p><div class="acts"><button class="main" id="roTake" type="button">Burada devam et</button></div></div>
   <section class="home" id="home">
+    <p class="hello">Merhaba</p>
     <h1>Bugün neyi merak ediyorsun?</h1>
     <form class="ask" id="askForm">
       <svg class="sicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
@@ -1158,6 +1200,7 @@ body.vfs-on{overflow:hidden}
   <button type="button" data-v="notebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M7 3h10.5A1.5 1.5 0 0 1 19 4.5v15a1.5 1.5 0 0 1-1.5 1.5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path class="d" d="M9 8h6M9 12h6M9 16h3"/></svg><span>Defter</span><span class="badge" id="nbCount"></span></button>
   <button type="button" data-v="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="b" d="M20 12a8 8 0 1 1-2.3-5.7"/><path class="b" d="M20 4v5h-5"/></svg><span>Tekrar</span><span class="badge" id="rvCount"></span></button>
 </nav>
+<button class="fab" id="fab" type="button" aria-label="Yeni metin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 
 <div class="sheet" id="sheet" aria-live="polite" inert aria-hidden="true">
   <div class="flip" id="flip">
@@ -2722,6 +2765,7 @@ function show(view) {
   const how = navRecord(view);
   ["home", "loading", "reader", "tree", "library", "notebook", "review", "importv", "importdoc", "placement", "video", "videoplay"].forEach((v) => ($("#" + v).hidden = v !== view));
   document.body.dataset.view = view;
+  { const fl = { home: "Yeni metin", library: "Kendi metnini ekle", video: "Yeni video ekle" }[view]; if (fl) $("#fab").setAttribute("aria-label", fl); }
   if (view === "home") { try { renderResume(); } catch (e) { /* the home rails are only a view */ } }
   const tab = view === "reader" && state.doc && state.doc.importId ? "library"
     : { home: "home", loading: "home", reader: "home", tree: "library", library: "library", notebook: "notebook", review: "review", importv: "home", importdoc: "library", placement: "home", video: "video", videoplay: "video" }[view];
@@ -4384,7 +4428,7 @@ function updateBadges() {
   $("#rvCount").textContent = dueWords().length || "";
 }
 // Generated covers: a deterministic gradient per title (reds, violets, blues, ambers, grays: never green).
-const COVERS = [["#7A0C16", "#E11D2E"], ["#1B1F4B", "#4F46E5"], ["#3B0A45", "#A21CAF"], ["#5A2306", "#D97706"], ["#0F2742", "#2563EB"], ["#2A0A12", "#BE123C"], ["#26262B", "#6B7280"], ["#3A1065", "#7C3AED"]];
+const COVERS = [["#F6C4AA", "#FCE5D8"], ["#B9D5F7", "#E2EEFC"], ["#F5DB85", "#FBF0C6"], ["#D3C8FA", "#EEE9FE"], ["#F4B5C4", "#FCE3E9"], ["#C3BEFB", "#E9E7FE"], ["#E8D3C2", "#F6ECE3"], ["#ADC0F2", "#E0E7FB"]];
 function coverBg(title) {
   let h = 0;
   for (const ch of String(title || "")) h = (h * 31 + ch.codePointAt(0)) >>> 0;
@@ -4445,14 +4489,11 @@ function renderResume() {
   items.sort((a, b) => b.at - a.at);
   if (items.length) {
     const hero = el("div", "hero");
-    const sec = el("button", "hsec", items[0].v ? "Videolar" : "Kitaplık");
-    sec.type = "button";
-    sec.onclick = () => (items[0].v ? showVideos() : showLibrary("texts"));
-    hero.append(contCard(items[0], true), sec);
+    hero.append(contCard(items[0], true));
     box.append(hero);
   }
-  if (items.length > 1) box.append(rail("Devam ettiklerin", items.slice(1).map((x) => contCard(x, false))));
-  const vids = (state.videos || []).slice().sort((a, b) => vLast(b) - vLast(a)).slice(0, 12);
+  if (items.length > 1) box.append(rail("Devam ettiklerin", items.slice(1, 4).map((x) => contCard(x, false))));
+  const vids = (state.videos || []).slice().sort((a, b) => vLast(b) - vLast(a)).slice(0, 3);
   if (vids.length) box.append(rail("Videolar", vids.map((x) => {
     const b = el("button", "pcard vcard"), art = el("span", "art");
     b.type = "button";
@@ -4463,13 +4504,13 @@ function renderResume() {
     b.onclick = () => openVideo(x.id);
     return b;
   }), showVideos));
-  const roots = state.library.filter((d) => rootOf(d) === d.id && !d.importId).sort((a, b) => b.createdAt - a.createdAt).slice(0, 12);
+  const roots = state.library.filter((d) => rootOf(d) === d.id && !d.importId).sort((a, b) => b.createdAt - a.createdAt).slice(0, 4);
   if (roots.length) box.append(rail("Metinlerim", roots.map((r) => {
     const b = el("button", "pcard tcard"), art = el("span", "art");
     b.type = "button";
     art.style.background = coverBg(r.title);
     art.append(el("span", "pt", r.title));
-    b.append(art);
+    b.append(art, el("span", "pn", r.title));
     b.onclick = () => (treeOf(r.id).length > 1 ? showTree(r.id) : openDoc(r));
     return b;
   }), () => showLibrary("texts")));
@@ -8331,6 +8372,15 @@ function guessTitle(blocks, fallback) {
 }
 
 $("#impOpen").onclick = () => { show("importv"); impMsg(""); };
+// The floating "+": a new text on Oku, an import in Kitaplık, a new video on Video.
+$("#fab").onclick = () => {
+  const v = document.body.dataset.view;
+  if (v === "library") { show("importv"); impMsg(""); return; }
+  const f = v === "video" ? $("#vUrl") : $("#topic");
+  if (!f) return;
+  f.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  f.focus({ preventScroll: true });
+};
 // Breadcrumbs for the diagnostics log: did the tap reach the file field, and did a file come back?
 ["#impPdf", "#impPhoto"].forEach((sel) => {
   $(sel).addEventListener("click", () => {
@@ -8679,7 +8729,10 @@ function readPrefs() {
   s.read = s.read || {};
   if (s.read.size == null) s.read.size = 1;
   if (s.read.lh == null) s.read.lh = 1.78;
-  if (!s.read.theme) s.read.theme = (() => { try { return localStorage.getItem("dal-theme") || "dark"; } catch (e) { return "dark"; } })();
+  if (!s.read.theme) s.read.theme = (() => { try { return localStorage.getItem("dal-theme") || "light"; } catch (e) { return "light"; } })();
+  // The cinematic design made dark the default; the soft design starts everyone once on light (dark stays a choice).
+  if (!s.read.soft) { if (s.read.theme === "dark") s.read.theme = "light"; s.read.soft = 1; }
+  try { localStorage.setItem("dal-soft", "1"); } catch (e) {}
   // A custom theme without its colours (settings lost, browser storage kept): take the stored colours, else the first palette.
   if (s.read.theme === "custom" && !(s.read.custom && s.read.custom.bg && s.read.custom.ink && s.read.custom.accent)) {
     let v = null;
