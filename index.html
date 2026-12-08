@@ -87,7 +87,7 @@ main.wrap{padding-top:var(--ab);padding-bottom:calc(5.5rem + env(safe-area-inset
 .lbl{color:var(--muted)}
 
 /* ---------- Type: screen titles (sans) and content titles (serif) ---------- */
-#library h1,#trees h1,#notebook h1,#review h1,#importv h1,#placement h1,#video h1,.home h1{font-family:var(--sans);font-weight:700;font-size:1.75rem;letter-spacing:-.015em;line-height:1.2;margin:.5rem 0 1rem}
+#library h1,#notebook h1,#review h1,#importv h1,#placement h1,#video h1,.home h1{font-family:var(--sans);font-weight:700;font-size:1.75rem;letter-spacing:-.015em;line-height:1.2;margin:.5rem 0 1rem}
 article h1,#tree h1,#importdoc h1{font-family:var(--serif);font-weight:600;font-size:clamp(1.6rem,1.3rem + 1.4vw,2.2rem);letter-spacing:-.01em;line-height:1.18;margin:.5rem 0 .4rem}
 .lvl{color:var(--muted);font-size:.875rem;line-height:1.5;margin:0 0 1.25rem}
 .crumbs{color:var(--muted);font-size:.875rem;margin:.5rem 0 0}
@@ -119,7 +119,20 @@ article h1,#tree h1,#importdoc h1{font-family:var(--serif);font-weight:600;font-
 .chip[aria-pressed="true"]::before{content:"";width:.7rem;height:.38rem;margin:-.2rem .05rem 0 -.1rem;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg);flex:none}
 .tapchips{display:flex;flex-wrap:wrap;gap:.5rem}
 .tapchip{min-height:2.25rem;border:1px solid var(--outline);background:transparent;color:var(--ink);border-radius:var(--r-chip);padding:.3rem .8rem;cursor:pointer;font-family:var(--serif);font-size:1rem;transition:transform .12s var(--ease),background-color .15s}
-.tapchip.known{text-decoration:line-through;color:var(--muted);border-color:var(--line)}
+.tapchip.known{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+.tapchip .tick{font-family:var(--sans);font-weight:700;color:var(--accent);margin-right:.35rem}
+.nextbtn{display:flex;flex-direction:column;align-items:flex-start;gap:.1rem;width:100%;border-radius:var(--r-card);padding:.6rem 1.1rem;margin:.4rem 0 .8rem;text-align:left;min-height:3.5rem}
+.nextbtn .nk{font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.85}
+.nextbtn .nt{font-size:1rem;font-weight:700}
+.undofold{margin-top:.8rem}
+.ptfoot{justify-content:space-between;flex-wrap:wrap;margin-top:.6rem}
+.ptfoot .linkbtn{min-height:2.75rem}
+.ptquit{margin-top:.8rem}
+.scanask{margin-top:1rem}
+.scanask p{margin:.2rem 0}
+.scanrange{align-items:center;gap:.5rem;margin:.6rem 0 .2rem}
+.scanrange .nbsearch{width:5.5rem;margin:0;min-height:2.75rem}
+.undofold summary{cursor:pointer;color:var(--muted);font-size:.875rem;min-height:2.75rem;display:flex;align-items:center}
 .tapchip.free{font-style:italic;color:var(--muted)}
 .tapchip.guess{border-style:dashed}
 #topics{margin:1.75rem 0 1rem}
@@ -319,6 +332,14 @@ ul.nblist:empty,.lib ul:empty{display:none}
 .loading{padding-top:3rem}
 .loading h2{font-weight:700;font-size:1.75rem;letter-spacing:-.015em;margin:0 0 .6rem}
 .loading p{color:var(--muted);margin:.3rem 0}
+.lsteps{list-style:none;padding:0;margin:1rem 0 .4rem;display:flex;flex-direction:column;gap:.35rem;counter-reset:ls}
+.lsteps li{counter-increment:ls;color:var(--muted);font-size:.875rem;display:flex;align-items:center;gap:.5rem}
+.lsteps li::before{content:counter(ls) "/3";display:inline-flex;justify-content:center;min-width:2.25rem;padding:.1rem 0;border:1px solid var(--line);border-radius:var(--r-chip);font-size:.75rem;font-weight:700}
+.lsteps li.now{color:var(--ink);font-weight:700}
+.lsteps li.now::before{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.lsteps li.done::before{content:"✓";color:var(--accent)}
+.loadask{margin:1rem 0}
+.loadask p{color:var(--ink)}
 .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:1.5rem 0}
 .bar i{display:block;height:100%;width:30%;border-radius:3px;background:var(--accent);animation:slide 1.4s var(--ease) infinite}
 @keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(340%)}}
@@ -402,6 +423,10 @@ details.endsec[open] summary::after{content:"Gizle"}
 .flip.turn-in .face{animation:turnIn .17s var(--ease-out)}
 .face .top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
 .face h3{font-family:var(--serif);font-size:1.5rem;font-weight:600;margin:0;line-height:1.2}
+.face h3 .trf{display:inline-block;margin-left:.6rem;font-family:var(--sans);font-size:1.25rem;font-weight:700;color:var(--ink)}
+.face h3 .trf[hidden]{display:none}
+.nbreuse{margin:.4rem 0 0}
+.nbreuse .linkbtn,.err .retry{min-height:2.75rem;padding:0 .1rem}
 .kind{color:var(--muted);font-size:.875rem;margin-top:.15rem}
 .def{font-size:1.0625rem;margin:.7rem 0 .5rem}
 .sent{font-family:var(--serif);font-size:1.0625rem;line-height:1.7;margin:.4rem 0}
@@ -443,7 +468,7 @@ details.endsec[open] summary::after{content:"Gizle"}
 .drow .st{color:var(--muted);font-size:.8125rem;white-space:nowrap}
 .drow .del{margin-left:auto;min-height:2.25rem;font-size:.8125rem}
 .drow .dupask{flex-basis:100%}
-#trees{padding:0 0 2rem}
+#library{padding:0 0 2rem}
 
 /* ---------- Notebook / review / placement ---------- */
 #notebook{padding:0 0 2rem}
@@ -744,6 +769,7 @@ body.vfs-on{overflow:hidden}
 .capopts .row .lbl{flex:0 0 100%;font-size:.75rem;font-weight:700;margin:0}
 .capopts .row.inl .lbl{flex:0 0 5.5rem}
 .capopts .chip{min-height:2.75rem}
+.libsegs .chip,#topics .chip,.tapchip{min-height:2.75rem}
 .capopts .hint{margin:.25rem 0 .375rem;font-size:.75rem}
 .capopts .cpre{margin-top:.25rem}
 .capslide .lbl{flex:0 0 5.5rem!important}
@@ -881,24 +907,26 @@ body.vfs-on{overflow:hidden}
   </section>
 
   <section id="library" hidden>
-    <h1>Kitaplığın</h1>
-    <div class="books" id="books"></div>
-  </section>
-
-  <section id="trees" hidden>
-    <h1>Okuma ağaçların</h1>
-    <section class="lib">
+    <h1>Kitaplık</h1>
+    <div class="row rvtabs libsegs" role="group" aria-label="Kitaplık bölümü">
+      <button class="chip" type="button" data-sec="texts" aria-pressed="true">Metinlerim</button>
+      <button class="chip" type="button" data-sec="books" aria-pressed="false">Kitaplarım</button>
+    </div>
+    <section class="lib" id="libTexts">
       <ul id="libList"></ul>
       <p class="empty" id="libEmpty">Henüz metin yok. Oku sekmesinden bir konu yazarak başla.</p>
       <p class="empty" id="noDb" hidden>Okuduğun metinler bu oturumda kaydedilemiyor; sayfayı yenilersen kaybolur.</p>
     </section>
+    <div class="books" id="books" hidden></div>
   </section>
 
   <section class="loading" id="loading" hidden>
     <h2>Metin hazırlanıyor</h2>
     <p id="loadWhat"></p>
+    <ol class="lsteps" id="loadStep"></ol>
     <div class="bar"><i></i></div>
     <p id="loadProg">Bu bir dakika kadar sürebilir.</p>
+    <div class="notice loadask" id="loadAsk" role="alert" hidden><p>Metin yarıda kalır. Çıkılsın mı?</p><div class="acts"><button class="main" id="loadStay" type="button">Beklemeye devam et</button><button id="loadLeave" type="button">Çık</button></div></div>
     <div class="row"><button class="ghost" id="stopBtn">Vazgeç</button></div>
   </section>
 
@@ -925,6 +953,7 @@ body.vfs-on{overflow:hidden}
       <span class="filebtn">Fotoğraf ekle<input type="file" id="impPhoto" accept="image/*" multiple aria-label="Fotoğraf ekle"></span>
     </div>
     <p class="hint" id="impMsg"></p>
+    <div class="notice scanask" id="impAsk" hidden></div>
   </section>
 
   <section id="importdoc" hidden></section>
@@ -974,7 +1003,6 @@ body.vfs-on{overflow:hidden}
   <button type="button" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/></svg><span>Oku</span></button>
   <button type="button" data-v="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="4" height="16" rx="1"/><rect x="9.5" y="4" width="4" height="16" rx="1"/><path d="M15.6 5.2l3.7-1 3.5 13.1-3.7 1z"/></svg><span>Kitaplık</span></button>
   <button type="button" data-v="video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg><span>Video</span></button>
-  <button type="button" data-v="trees"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="19" r="2"/><path d="M6 7v10M6 12h10"/></svg><span>Ağaçlar</span></button>
   <button type="button" data-v="notebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>Defter</span><span class="badge" id="nbCount"></span></button>
   <button type="button" data-v="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg><span>Tekrar</span><span class="badge" id="rvCount"></span></button>
 </nav>
@@ -1043,7 +1071,12 @@ body.vfs-on{overflow:hidden}
 
 <script>
 const MANUAL = ["B1", "B1+", "B2", "B2+", "C1"];
-const TOPICS = ["Frankfurt Okulu", "Max Weber ve bürokrasi", "Sanayi Devrimi’nde kentleşme", "The tragedy of the commons", "Soğuk Savaş’ta kültür"];
+// Topic ideas for a B1–C1 reader; the home screen shows 5 of them at random.
+const TOPICS = ["Frankfurt Okulu", "Max Weber ve bürokrasi", "Sanayi Devrimi’nde kentleşme", "The tragedy of the commons", "Soğuk Savaş’ta kültür",
+  "Kara delikler", "Bal arılarının dili", "Uykunun bilimi", "İpek Yolu", "Rönesans’ta Floransa", "Placebo effect", "Plate tectonics",
+  "Antibiyotik direnci", "Osmanlı’da kahvehaneler", "Stoacılık", "The printing press", "İklim değişikliği ve okyanuslar", "Yapay zekânın tarihi",
+  "Göç eden kuşlar", "Bilişsel çarpıtmalar", "Roma İmparatorluğu’nun çöküşü", "Game theory", "Mikrobiyom", "Caz müziğinin doğuşu",
+  "Behavioral economics", "Antik Mısır’da yazı", "Dil öğrenmenin bilimi", "Sherlock Holmes", "Mars’a yolculuk", "Fotoğrafın icadı"];
 const KIND_TR = { phrasal: "phrasal verb", idiom: "deyim", collocation: "kalıp", word: "" };
 const BTYPE_TR = { person: "Kişi", concept: "Kavram", event: "Olay", institution: "Kurum", place: "Yer", work: "Eser" };
 const WORD_RE = /[A-Za-zÀ-ÖØ-öø-ÿ0-9]+(?:['’][A-Za-z]+|-[A-Za-zÀ-ÖØ-öø-ÿ0-9]+)*/g;
@@ -1292,7 +1325,7 @@ function phraseIndex() {
 }
 // Level 1–6 = A1–C2, 7 = in no list. Names, numbers and off-list topic terms are left out.
 // Words above the target's level count once, however often they appear.
-function measure(paragraphs, target, terms) {
+function measure(paragraphs, target, terms, splitV) {
   const ref = bandOf(target);
   const termSet = new Set();
   // Topic terms are left out unless the CEFR lists themselves rate them (a frequency estimate does not count).
@@ -1305,7 +1338,7 @@ function measure(paragraphs, target, terms) {
   const index = phraseIndex();
   const names = personNames(paragraphs);
   let n = 0;
-  paragraphs.forEach((para) => splitSentences(para).forEach((s) => {
+  paragraphs.forEach((para) => splitSentences(para, splitV).forEach((s) => {
     // First pass: each word's level, or why it is left out.
     const toks = [];
     let first = true;
@@ -1699,11 +1732,50 @@ function pickSections(articles, keywords, budget) {
     return `# ${a.title}\n\n` + parts.map((c) => (c.s.head ? `== ${c.s.head} ==\n` : "") + c.text).join("\n\n");
   }).filter(Boolean).join("\n\n");
 }
+// How much of the articles is given to the model, by the chosen text length: a short text needs less source
+// (fewer input tokens per text).
+const WIKI_BUDGET = { short: 1200, normal: 2200, long: 3000 };
+// An English topic written as an article title ("black holes", "The tragedy of the commons"): every word is in the
+// English word lists, so it is not a Turkish topic that happens to be written without Turkish letters.
+function directTopic(topic) {
+  const t = String(topic).trim();
+  if (!/^[A-Za-z0-9 ,'’\-().]+$/.test(t)) return false;
+  const ws = t.match(/[A-Za-z]+/g) || [];
+  return ws.length > 0 && ws.length <= 6 && ws.every((w) => w.length < 3 || !!wordInfo(norm(w)));
+}
+// The article's title is the topic itself (a disambiguation suffix and a plural -s aside).
+function titleMatches(title, topic) {
+  const a = fold(String(title).replace(/\s*\([^)]*\)$/, "")).trim(), b = fold(topic).trim().replace(/\s+/g, " ");
+  return a === b || a === b.replace(/s$/, "") || a + "s" === b || a === b.replace(/^the /, "");
+}
+const DIRECT_MIN_WORDS = 600;
+// Found articles per topic in this session: the same topic again costs no new requests.
+const wikiCache = new Map();
 // isTitle: the topic is already an English article title (branches). Returns { none, options } when
 // Wikipedia has articles but none is about the topic.
 async function wikiSource(topic, signal, isTitle) {
+  const key = (isTitle ? "t|" : "q|") + fold(String(topic).trim());
+  let found = wikiCache.get(key);
+  if (!found) {
+    found = await wikiFind(topic, signal, isTitle);
+    if (found) wikiCache.set(key, found);
+  }
+  if (!found || found.none) return found;
+  const budget = WIKI_BUDGET[state.settings && state.settings.len] || WIKI_BUDGET.normal;
+  return { title: found.articles[0].title, titles: found.articles.map((a) => a.title), text: pickSections(found.articles, found.keywords, budget), direct: !!found.direct };
+}
+async function wikiFind(topic, signal, isTitle) {
   let titles = [], keywords = fold(topic).match(/[a-z]{4,}/g) || [];
+  const soft = (e) => { if (e && e.code === "cancelled") throw e; return null; };
   if (isTitle) { const t = await wikiTitle(topic, signal); if (t) titles = [t]; }
+  else if (directTopic(topic)) {
+    // 0. An English topic that is an article's own title, with a long enough article: used directly, no model calls.
+    const t = await wikiTitle(String(topic).trim(), signal).catch(soft);
+    if (t && titleMatches(t, topic)) {
+      const a = await wikiArticle(t, signal).catch(soft);
+      if (a && a.sections.length && a.sections.reduce((n, x) => n + wcount(x.text), 0) >= DIRECT_MIN_WORDS) return { articles: [a], keywords, direct: true };
+    }
+  }
   if (!titles.length) {
     // 1. Guess titles and a search query, 2. collect the real articles, 3. pick from them.
     const hints = await topicHints(topic, signal);
@@ -1722,7 +1794,7 @@ async function wikiSource(topic, signal, isTitle) {
   if (!titles.length) return null;
   const articles = (await Promise.all(titles.map((t) => wikiArticle(t, signal)))).filter((a) => a && a.sections.length);
   if (!articles.length) return null;
-  return { title: articles[0].title, titles: articles.map((a) => a.title), text: pickSections(articles, keywords, 3000) };
+  return { articles, keywords };
 }
 const byId = (id) => state.library.find((d) => d.id === id);
 
@@ -1847,7 +1919,7 @@ function rescoreHistory(chunked) {
   const one = (e) => {
     const d = byId(e.id);
     if (!d || !d.finished || !Array.isArray(d.paragraphs) || !d.paragraphs.length) return e;
-    const r = readerResult(d, measure(d.paragraphs, d.target, d.terms));
+    const r = readerResult(d, measure(d.paragraphs, d.target, d.terms, splitOf(d)));
     d.result = Object.assign({}, d.result, r);
     saveDoc(d);
     return Object.assign({}, e, { text: r.text, reader: r.reader, capped: r.capped });
@@ -2060,7 +2132,7 @@ function readerResult(d, m) {
 }
 function updateResult(d) {
   if (!d.finished) return;
-  const m = d === state.doc && state.m ? state.m : measure(d.paragraphs, d.target, d.terms);
+  const m = d === state.doc && state.m ? state.m : measure(d.paragraphs, d.target, d.terms, splitOf(d));
   d.result = readerResult(d, m);
   const h = state.settings.history.filter((e) => e.id !== d.id);
   const before = readerLevel(h);
@@ -2094,7 +2166,9 @@ function renderGauge() {
   for (let l = 1; l <= 6; l++) { const sp = el("span", null, LV[l - 1]); sp.style.left = ((BOUND[l - 1] + BOUND[l]) / 2) + "%"; labels.append(sp); }
   const rl = readerLevel(), tg = targetScore();
   const head = el("div", "ghead");
-  head.append(el("span", "gnum", String(round(rl))), el("span", "glbl", `okur seviyen (${scoreName(rl)})`));
+  // No finished text and no test or hand-set value yet: the number is only the starting guess.
+  const guess = !state.settings.levelReset && !state.settings.history.some((e) => !uninformative(e));
+  head.append(el("span", "gnum", String(round(rl))), el("span", "glbl", `okur seviyen (${scoreName(rl)}${guess ? ", başlangıç tahmini" : ""})`));
   const leg = el("div", "glegend");
   const li = (cls, txt) => { const s = el("span"); s.append(el("i", cls), txt); leg.append(s); };
   li("lg-big", "Okur seviyen");
@@ -2164,12 +2238,20 @@ $("#readerSet").onclick = () => {
   $("#readerMsg").textContent = `Okur seviyen ${s.levelReset.value} (${scoreName(s.levelReset.value)}) oldu. Bundan sonra bitirdiğin metinlerle buradan devam ederek güncellenecek.`;
 };
 $("#readerIn").addEventListener("input", () => { $("#readerMsg").textContent = ""; });
-TOPICS.forEach((t) => {
-  const b = el("button", "chip topic", t);
-  b.type = "button";
-  b.onclick = () => { $("#topic").value = t; $("#topic").focus(); };
-  $("#topics").append(b);
-});
+// A topic chip starts the text at once (the same as typing it and pressing the arrow).
+function renderTopicChips() {
+  const box = $("#topics");
+  box.querySelectorAll(".chip").forEach((c) => c.remove());
+  const pool = TOPICS.slice();
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  pool.slice(0, 5).forEach((t) => {
+    const b = el("button", "chip topic", t);
+    b.type = "button";
+    b.onclick = () => { $("#topic").value = t; askTopic(t); };
+    box.append(b);
+  });
+}
+renderTopicChips();
 
 function rootOf(d) {
   let cur = d, guard = 0;
@@ -2295,7 +2377,9 @@ async function deleteDocs(ids) {
    guard in place. Nothing ever jumps several history steps, so back can never leave the app by
    accident. On Oku with nothing open, the first back shows a hint and the second one leaves the app.
    ========================================================= */
-const ROOTS = ["home", "library", "video", "trees", "notebook", "review"];
+// Bottom tabs: Oku, Kitaplık, Video, Defter, Tekrar. "trees" (the old Ağaçlar tab) is now the Metinlerim part of
+// Kitaplık; show("trees") still works and opens that part.
+const ROOTS = ["home", "library", "video", "notebook", "review"];
 const nav = { stack: [], restoring: false, armed: false };
 const haptic = (ms = 8) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
 const curView = () => document.body.dataset.view || "home";
@@ -2333,8 +2417,15 @@ function syncGuard() {
 }
 function handleBack() {
   if (overlayOpen()) { closeOverlays(); return true; }
+  if (curView() === "placement" && ptInProgress() && !state.pt.quitAsk) { state.pt.quitAsk = true; renderPlacement(); return true; }
   if (vpFsOn()) { vpExitFs(); return true; }
-  if (!$("#loading").hidden && state.ctl) state.ctl.abort();
+  if (!$("#loading").hidden && state.ctl) {
+    // Back while a text is being written: ask once; the second back (or "Çık") leaves and cancels it.
+    if (!state.leaveAsk) { state.leaveAsk = true; $("#loadAsk").hidden = false; return true; }
+    state.leaveAsk = false;
+    $("#loadAsk").hidden = true;
+    state.ctl.abort();
+  }
   if (nav.stack.length > 1) {
     nav.stack.pop();
     const e = nav.stack[nav.stack.length - 1];
@@ -2366,7 +2457,7 @@ function toast(msg, ms = 2200) {
   toast.t = setTimeout(() => t.classList.remove("on"), ms);
 }
 
-const VIEW_TITLES = { video: "Video", library: "Kitaplık", trees: "Ağaçlar", notebook: "Defter", review: "Tekrar", tree: "Okuma ağacı", importv: "Kendi metnin", placement: "Seviye testi", loading: "Hazırlanıyor" };
+const VIEW_TITLES = { video: "Video", library: "Kitaplık", trees: "Kitaplık", notebook: "Defter", review: "Tekrar", tree: "Okuma ağacı", importv: "Kendi metnin", placement: "Seviye testi", loading: "Hazırlanıyor" };
 const AB_ICON = {
   settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   tree: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="19" r="2"/><path d="M6 7v10M6 12h10"/></svg>',
@@ -2410,15 +2501,32 @@ function setAppbar(view) {
 function syncAppbarScroll() { $("#appbar").classList.toggle("scrolled", window.scrollY > 24); }
 $("#abBack").onclick = () => goBack();
 
+// Kitaplık has two parts: Metinlerim (written texts and their trees) and Kitaplarım (imported books). The last one
+// shown is remembered.
+function libSec() { return (state.settings && state.settings.libSec) === "books" ? "books" : "texts"; }
+function setLibSec(sec) {
+  if (sec !== "books" && sec !== "texts") return;
+  if (state.settings && state.settings.libSec !== sec) { state.settings.libSec = sec; saveSettings(); }
+  syncLibSec();
+}
+function syncLibSec() {
+  const sec = libSec();
+  document.querySelectorAll("#library .libsegs .chip").forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.sec === sec)));
+  $("#libTexts").hidden = sec !== "texts";
+  $("#books").hidden = sec !== "books";
+}
+document.querySelectorAll("#library .libsegs .chip").forEach((c) => { c.onclick = () => { setLibSec(c.dataset.sec); window.scrollTo(0, 0); }; });
+function showLibrary(sec) { if (sec) setLibSec(sec); show("library"); }
 function show(view) {
+  if (view === "trees") { setLibSec("texts"); view = "library"; }
   vPopClose();
   if (view !== "videoplay") stopVideo();
   stopClip();
   const how = navRecord(view);
-  ["home", "loading", "reader", "tree", "trees", "library", "notebook", "review", "importv", "importdoc", "placement", "video", "videoplay"].forEach((v) => ($("#" + v).hidden = v !== view));
+  ["home", "loading", "reader", "tree", "library", "notebook", "review", "importv", "importdoc", "placement", "video", "videoplay"].forEach((v) => ($("#" + v).hidden = v !== view));
   document.body.dataset.view = view;
   const tab = view === "reader" && state.doc && state.doc.importId ? "library"
-    : { home: "home", loading: "home", reader: "home", tree: "trees", trees: "trees", library: "library", notebook: "notebook", review: "review", importv: "home", importdoc: "library", placement: "home", video: "video", videoplay: "video" }[view];
+    : { home: "home", loading: "home", reader: "home", tree: "library", library: "library", notebook: "notebook", review: "review", importv: "home", importdoc: "library", placement: "home", video: "video", videoplay: "video" }[view];
   document.querySelectorAll("#tabs button").forEach((b) => { if (b.dataset.v === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   $("#tabs").classList.remove("away");
   $("#appbar").classList.remove("away");
@@ -2426,7 +2534,8 @@ function show(view) {
   if (state.pick) endPick();
   closeCard();
   if ($("#settings").classList.contains("open")) closeSettings();
-  if (view === "home" || view === "trees" || view === "library") { renderLibrary(); renderLevels(); }
+  if (view === "library") syncLibSec();
+  if (view === "home" || view === "library") { renderLibrary(); renderLevels(); }
   if (how !== "same") window.scrollTo(0, 0);
   setAppbar(view);
   const sec = $("#" + view);
@@ -2436,7 +2545,7 @@ function show(view) {
 }
 function openTab(v) {
   if (v === "home") show("home");
-  else if (v === "trees") show("trees");
+  else if (v === "trees") showLibrary("texts");
   else if (v === "library") show("library");
   else if (v === "notebook") { show("notebook"); renderNotebook(); }
   else if (v === "video") showVideos();
@@ -2599,17 +2708,17 @@ function sentRule(target) {
       : "the more complex sentences may use the full range of academic structures: embedded clauses, nominalisations, passive constructions and complex noun phrases";
   return `Sentences: write the way a good writer for this level naturally would, with real variety. Every level, even the highest, should include short and simple sentences alongside longer ones; the level only changes how complex the more complex sentences may become. At this level, ${range}. Do not lengthen or complicate sentences just to look advanced. Never simplify the ideas.`;
 }
-function sentStats(paragraphs) {
+function sentStats(paragraphs, splitV) {
   const lens = [];
-  paragraphs.forEach((p) => splitSentences(p).forEach((s) => lens.push((s.match(WORD_RE) || []).length)));
+  paragraphs.forEach((p) => splitSentences(p, splitV).forEach((s) => lens.push((s.match(WORD_RE) || []).length)));
   const sum = lens.reduce((a, b) => a + b, 0);
   return { n: lens.length, avg: lens.length ? round((sum / lens.length) * 10) / 10 : 0, max: Math.max(0, ...lens), long: lens.filter((x) => x >= 25).length };
 }
 // Sentence length as a second, separate measure of difficulty. Reference: median words per sentence in the
 // OneStopEnglish corpus (Elementary 16.5, Intermediate 19.6, Advanced 22.1); the cut points are the midpoints.
 // On that corpus it adds to the word score (bench/run.html), but it stays apart so the score keeps its meaning.
-function sentenceLine(paragraphs) {
-  const st = sentStats(paragraphs);
+function sentenceLine(paragraphs, splitV) {
+  const st = sentStats(paragraphs, splitV);
   if (!st.n) return "";
   const kind = st.avg < 18 ? "kısa" : st.avg <= 21 ? "orta uzunlukta" : "uzun";
   const ref = st.avg < 18 ? "kolay" : st.avg <= 21 ? "orta" : "ileri";
@@ -2875,9 +2984,42 @@ function showHomeNotice(msg) {
   n.textContent = msg;
 }
 
-$("#askForm").onsubmit = (ev) => { ev.preventDefault(); const t = $("#topic").value.trim(); if (t) generate(t, null); };
+$("#askForm").onsubmit = (ev) => { ev.preventDefault(); const t = $("#topic").value.trim(); if (t) askTopic(t); };
+// A topic already read: offer that text first; a new one is written only if the reader asks again.
+function askTopic(topic, force) {
+  $("#homeDup")?.remove();
+  const h = $("#homeNotice"); if (h) h.remove();
+  if (!state.sample) { toast(NO_KEY, 5000); showHomeNotice(NO_KEY); return; }
+  const f = fold(topic).trim();
+  const dup = !force && state.library.find((x) => !x.importId && (fold(x.topic || "").trim() === f || fold(x.title || "").trim() === f));
+  if (!dup) return generate(topic, null);
+  const ask = el("div", "dupask notice");
+  ask.id = "homeDup";
+  const o = el("button", "main", "Okuduğunu aç");
+  const n = el("button", null, "Yine de yeni metin");
+  o.type = n.type = "button";
+  o.onclick = () => { ask.remove(); openDoc(dup); };
+  n.onclick = () => { ask.remove(); askTopic(topic, true); };
+  const acts = el("div", "acts");
+  acts.append(o, n);
+  ask.append(el("p", null, `Bu konuda “${dup.title}” metnini daha önce hazırladın. Yeni metin yeniden API harcar.`), acts);
+  $("#askForm").after(ask);
+}
 $("#stopBtn").onclick = () => state.ctl && state.ctl.abort();
+$("#loadStay").onclick = () => { state.leaveAsk = false; $("#loadAsk").hidden = true; };
+$("#loadLeave").onclick = () => { state.leaveAsk = true; goBack(); };
 
+const LOAD_STEPS = ["Wikipedia’da madde aranıyor", "Metin yazılıyor", "Seviye kontrol ediliyor"];
+function loadStep(n) {
+  const b = $("#loadStep");
+  b.innerHTML = "";
+  LOAD_STEPS.forEach((t, k) => {
+    const li = el("li", k + 1 < n ? "done" : k + 1 === n ? "now" : null, t);
+    if (k + 1 === n) li.setAttribute("aria-current", "step");
+    b.append(li);
+  });
+  b.setAttribute("aria-label", `Adım ${n}/${LOAD_STEPS.length}`);
+}
 async function generate(topic, ctx) {
   if (!state.sample) return;
   const target = targetScore();
@@ -2885,20 +3027,25 @@ async function generate(topic, ctx) {
   show("loading");
   $("#loadWhat").textContent = ctx ? `“${topic}” dalı için ${round(target)} seviyesinde bir metin yazılıyor.` : `“${topic}” için ${round(target)} seviyesinde bir metin yazılıyor.`;
   $("#loadProg").textContent = "Bu bir dakika kadar sürebilir.";
+  state.leaveAsk = false;
+  $("#loadAsk").hidden = true;
   const ctl = (state.ctl = new AbortController());
   const left = () => state.ctl !== ctl || $("#loading").hidden;
+  // A branch that cannot be written: back to the screen the reader came from (text or tree), the reason in a toast.
   const fail = (msg) => {
     if (left()) return;
-    if (ctx) { openDoc(ctx.parent); const bm = $("#branchMsg"); if (bm && msg) { bm.textContent = msg; bm.scrollIntoView({ block: "center" }); } }
+    if (ctx) { if (nav.stack.length > 1) { nav.stack.pop(); const e = nav.stack[nav.stack.length - 1]; nav.restoring = true; try { e.restore(); } finally { nav.restoring = false; } } else openDoc(ctx.parent); if (msg) toast(msg, 6000); }
     else { show("home"); if (msg) showHomeNotice(msg); }
   };
   const t0 = Date.now();
   const review = reviewWords();
   try {
+    loadStep(1);
     $("#loadProg").textContent = "Wikipedia’da madde aranıyor…";
     const src = await wikiSource(topic, ctl.signal, !!ctx);
     if (!src || src.none) return fail(`“${topic}” için Wikipedia’da uygun bir madde bulunamadı.` + (src && src.options.length ? ` Şunlardan birini yazmayı dene: ${src.options.join(", ")}.` : " Konuyu farklı ya da İngilizce yazmayı dene."));
     $("#loadWhat").textContent = `Wikipedia’daki ${src.titles.map((t) => `“${t}”`).join(" ve ")} ${src.titles.length > 1 ? "maddeleri" : "maddesi"} ${round(target)} seviyesine uyarlanıyor.`;
+    loadStep(2);
     $("#loadProg").textContent = "Madde bulundu, uyarlanıyor.";
     const out = await state.sample.json(genPrompt(topic, target, ctx, review, src), {
       modelTier: "default",
@@ -2915,6 +3062,8 @@ async function generate(topic, ctx) {
     if (!paragraphs.length) throw { code: "invalid_json" };
     const terms = (Array.isArray(out.terms) ? out.terms : []).filter((t) => typeof t === "string" && t.trim()).map((t) => t.trim());
     const units = cleanUnits(out.units);
+    loadStep(3);
+    $("#loadProg").textContent = "Kelime seviyesi ölçülüyor.";
     let m1 = measure(paragraphs, target, terms);
     const tGen = Date.now() - t0;
     const draft = { score: round(m1.score * 10) / 10, counts: m1.counts.slice(1), n: m1.n };
@@ -2935,7 +3084,7 @@ async function generate(topic, ctx) {
       sources: [...src.titles, ...(Array.isArray(out.sources) ? out.sources : []).filter((s) => typeof s === "string" && !src.titles.includes(s))].slice(0, 4),
       phrasal: cleanPhrasal(out.phrasal),
       taps: [], sentHelps: [], translations: {}, simplified: {}, sentTr: {}, structure: {},
-      finished: false, createdAt: Date.now(),
+      finished: false, createdAt: Date.now(), splitV: SPLIT_V,
       diag: buildDiag(target, draft, revised, paragraphs, terms, units, branches, tGen, ctx),
     };
     const flat = norm(paragraphs.join(" "));
@@ -2979,16 +3128,46 @@ function openBranch(parent, bi, force, host) {
       return;
     }
   }
-  if (!state.sample) { const bm = $("#branchMsg"); if (bm) bm.textContent = NO_KEY; return; }
+  if (!state.sample) { toast(NO_KEY, 5000); return; }
   generate(b.title, { parent, branch: b });
 }
 
 /* =========================================================
    Reader
    ========================================================= */
-function splitSentences(p) {
-  return p.split(/(?<=[.!?…]["”’)]?)\s+(?=["“(]?[A-Z0-9])/).filter((s) => s.trim());
+// Sentence splitting. Saved texts keep per-sentence data by sentence number (simplified, sentTr, structure,
+// translations), so a text keeps the splitter it was made with: d.splitV (missing = 1). Version 2 does not break
+// after abbreviations (Dr., Mr., e.g., U.S.) or initials (J. R. R. Tolkien). Word tokens are the same in both.
+const SPLIT_V = 2;
+const ABBR_HARD = new Set(["mr", "mrs", "ms", "dr", "prof", "st", "vs", "e.g", "i.e", "cf", "approx"]);
+const ABBR_SOFT = new Set(["jr", "sr", "etc", "inc", "ltd", "co", "corp", "u.s", "u.k", "a.m", "p.m", "u.n", "e.u"]);
+// Words that usually begin a new sentence: after a "soft" abbreviation (which can also end a sentence) they mean a break.
+const SENT_STARTERS = new Set("the a an it its he she they we i you this that these those there here in on at but and however his her their our my after before when while as since then so if although though many some most one today also for from by with what who how why where yet still both each every such all no not later during until meanwhile instead thus therefore".split(" "));
+function abbrevJoin(piece, next) {
+  let w = (piece.match(/(\S+)$/) || [])[1] || "";
+  w = w.replace(/^["“(‘]+/, "").replace(/["”’)]+$/, "");
+  if (!w.endsWith(".")) return false;
+  const core = w.slice(0, -1), key = core.toLowerCase();
+  const nextWord = ((next.match(/[A-Za-z0-9]+/) || [])[0] || "");
+  if (ABBR_HARD.has(key)) return true;
+  if (core === "No" && /^\d/.test(nextWord)) return true;
+  const soft = ABBR_SOFT.has(key) || /^[A-Z]$/.test(core) || /^([A-Z]\.)+[A-Z]$/.test(core);
+  return soft && !SENT_STARTERS.has(nextWord.toLowerCase());
 }
+function splitSentences(p, v = SPLIT_V) {
+  if (v < 2) return p.split(/(?<=[.!?…]["”’)]?)\s+(?=["“(]?[A-Z0-9])/).filter((s) => s.trim());
+  const out = [];
+  let start = 0;
+  for (const m of p.matchAll(/(?<=[.!?…]["”’)]?)\s+(?=["“(]?[A-Z0-9])/g)) {
+    const piece = p.slice(start, m.index);
+    if (abbrevJoin(piece, p.slice(m.index + m[0].length, m.index + m[0].length + 40))) continue;
+    out.push(piece);
+    start = m.index + m[0].length;
+  }
+  out.push(p.slice(start));
+  return out.filter((s) => s.trim());
+}
+const splitOf = (d) => (d && d.splitV) || 1;
 // One sentence as tappable words: adds it to state.sentences / sentTok / sentEls and its words to state.tokens.
 // The reader and the video transcript both build their text with it, so taps, cards and the notebook work the same.
 function sentenceEl(s) {
@@ -3025,7 +3204,7 @@ function openDoc(d) {
   const art = $("#article");
   art.innerHTML = "";
   state.tokens = []; state.sentEls = []; state.sentences = []; state.sentTok = [];
-  state.m = measure(d.paragraphs, d.target, d.terms);
+  state.m = measure(d.paragraphs, d.target, d.terms, splitOf(d));
   const crumbs = d.path && d.path.length > 1 ? d.path.slice(0, -1).join(" → ") + " →" : "";
   if (crumbs) art.append(el("p", "crumbs", crumbs));
   art.append(el("h1", null, d.title), el("p", "lvl", lvlLine(d)));
@@ -3062,7 +3241,7 @@ function openDoc(d) {
   const text = el("div", "text");
   d.paragraphs.forEach((p) => {
     const pEl = el("p");
-    splitSentences(p).forEach((s, k) => {
+    splitSentences(p, splitOf(d)).forEach((s, k) => {
       if (k) pEl.append(" ");
       pEl.append(sentenceEl(s));
     });
@@ -3077,7 +3256,9 @@ function openDoc(d) {
   show("reader");
   renderEnd();
   $("#readprog").style.width = "0%";
-  if (d.importId && (d.mode || "orig") === "orig" && !d.unitsReady) prepareOrigUnits(d);
+  // An original book part's topic terms and phrasal verbs are asked for on the first tap (ensureOrigUnits), not on
+  // opening: a part read without tapping costs nothing. Opening again allows one more try after a failure.
+  prepFailed.delete(d.id);
   if (!d.finished && d.pos > 0.03) requestAnimationFrame(() => {
     const tx = $("#article .text");
     if (!tx) return;
@@ -3086,6 +3267,17 @@ function openDoc(d) {
   });
 }
 
+// What to read after a finished text: the next part of its book, otherwise its first branch not finished yet.
+function nextReading(d) {
+  if (d.importId) {
+    const imp = state.imports.find((x) => x.id === d.importId);
+    const nx = imp && byId(imp.sections[imp.sections.indexOf(d.id) + 1]);
+    if (nx) return { kind: "Sonraki parça", title: nx.title, go: () => openDoc(nx) };
+  }
+  const bi = (d.branches || []).findIndex((b) => { const c = b.childId && byId(b.childId); return !c || !c.finished; });
+  if (bi >= 0) return { kind: "Sonraki dal", title: d.branches[bi].title, go: (host) => openBranch(d, bi, false, host) };
+  return null;
+}
 function renderEnd() {
   const d = state.doc, box = $("#endBox"), m = state.m;
   if (!d || !box || d.kind === "video") return;
@@ -3099,13 +3291,17 @@ function renderEnd() {
     const chips = el("div", "tapchips");
     taps.forEach((t) => {
       const free = !t.idx.some((i) => m.counted[i]);
-      const c = el("button", "tapchip" + (t.known ? " known" : "") + (t.guess ? " guess" : "") + (free ? " free" : ""), t.lemma);
+      // Two states: not known (counts) or ✓ known already (does not count). A guess marked on the card shows dashed.
+      const c = el("button", "tapchip" + (t.known ? " known" : "") + (t.guess && !t.known ? " guess" : "") + (free ? " free" : ""));
       c.type = "button";
+      if (t.known) c.append(el("span", "tick", "✓"));
+      c.append(t.lemma);
+      c.setAttribute("aria-pressed", String(!!t.known));
       if (free) c.title = "İsim ya da konu terimi; hesaba katılmıyor";
-      c.onclick = () => setTapState(t, t.known ? "unknown" : t.guess ? "known" : "guess");
+      c.onclick = () => setTapState(t, t.known ? "unknown" : "known");
       chips.append(c);
     });
-    sec.append(chips, el("p", "hint", "Dokunarak işaretle: kesik çizgili tahmin ettiğin (yarım sayılır), üstü çizili zaten bildiğin (sayılmaz). İtalik olanlar isim ya da konu terimi, zaten sayılmıyor."));
+    sec.append(chips, el("p", "hint", "Zaten bildiğin kelimeye dokun: ✓ olanlar sayılmaz. İtalikler isim ya da konu terimi."));
     box.append(sec);
   }
 
@@ -3124,6 +3320,8 @@ function renderEnd() {
     if (r.notCounted) fin.append(el("p", "hint", "Bu bölümü orijinal haliyle okudun ve metin seviyenden çok uzaktı; bu yüzden okur seviyeni etkilemedi. Seviyene uyarlanmış haliyle okuduğun bölümler etkiler."));
     const he = state.settings.history.find((e) => e.id === d.id);
     if (he && uninformative(he)) fin.append(el("p", "hint", "Bu metin seviyenin altında kaldı ve neredeyse her kelimeyi bildin; bu yüzden seviyeni düşürmedi."));
+    const undoBox = el("details", "undofold");
+    undoBox.append(el("summary", null, "Yanlışlıkla mı bitirdin?"));
     const undo = el("div", "acts");
     undo.append(actBtn("Bitirmeyi geri al", () => {
       d.finished = false;
@@ -3133,9 +3331,21 @@ function renderEnd() {
       saveDoc(d);
       renderEnd();
     }));
-    fin.append(undo);
+    undoBox.append(undo);
+    fin.append(undoBox);
   }
-  box.append(fin);
+  // Finished: the result and the next step come first, the tapped words after them.
+  if (d.finished) {
+    const nx = nextReading(d);
+    if (nx) {
+      const b = el("button", "primary nextbtn");
+      b.type = "button";
+      b.append(el("span", "nk", nx.kind), el("span", "nt", nx.title));
+      b.onclick = () => nx.go(fin);
+      fin.querySelector("h2").after(b);
+    }
+    box.prepend(fin);
+  } else box.append(fin);
 
   // Next section of an imported document
   if (d.importId) {
@@ -3193,7 +3403,7 @@ function renderEnd() {
   sum.append(el("span", "ptitle", `Metin puanı ${round(m.score)} (${m.score >= 100 ? "liste dışı" : scoreName(m.score)})`), bar);
   prof.append(sum, leg,
     el("p", null, `Bu metnin %95’ini anlamak için ölçekte ${round(m.score)} noktasına kadar kelime bilmek gerekiyor. Hedef ${d.target} idi.`),
-    el("p", null, sentenceLine(d.paragraphs)),
+    el("p", null, sentenceLine(d.paragraphs, splitOf(d))),
     el("p", "src", "İsimler, sayılar ve listede olmayan konu terimleri hesaba katılmadı; seviyenin üstündeki kelimeler bir kez sayıldı; listelerdeki kalıplar (fed up, global warming) tek birim sayıldı; Türkçede de olan kelimeler (ideoloji, bakteri) en fazla B1 sayıldı. Seviyeler: CEFR-J Wordlist 1.5 (Tono Lab, TUFS), Octanove Vocabulary Profile C1/C2 (CC BY-SA 4.0), Coxhead Academic Word List. Listelerde olmayan kelimeler için seviye, wordfreq 3.1 (Robyn Speer, CC BY-SA 4.0) sıklık verisinden tahmin edilir."));
   box.append(prof);
 
@@ -3340,7 +3550,12 @@ function phrasalAt(i) {
   }
   return null;
 }
+function ensureOrigUnits() {
+  const d = state.doc;
+  if (d && d.importId && (d.mode || "orig") === "orig" && !d.unitsReady && !prepFailed.has(d.id) && !prepping.has(d.id)) prepareOrigUnits(d);
+}
 function tapWord(i) {
+  ensureOrigUnits();
   const pv = phrasalAt(i);
   if (pv) {
     const k = state.doc.units.findIndex((u) => norm(u.lemma) === norm(pv.p.lemma));
@@ -3371,11 +3586,17 @@ function selectUnit(k, i) {
   recordTap(state.doc.units[k], idx.length ? idx : [i]);
   renderCard();
   openCard();
-  translateSentence(state.active.s);
 }
 
 /* On-demand lookup */
-async function lookup(idx, manual) {
+// A single tapped word that is already in the Defter (as its dictionary form or one of its saved forms): its saved
+// meaning is shown at once, without a request. "Bu bağlamda yeniden sor" on the card asks anyway (opts.fresh).
+function nbMatch(low) {
+  const words = state.nb.words;
+  if (words[low] && words[low].type !== "phrasal") return words[low];
+  return Object.values(words).find((w) => w.type !== "phrasal" && (w.lemma.match(WORD_RE) || []).length === 1 && (w.forms || []).some((f) => norm(f) === low)) || null;
+}
+async function lookup(idx, manual, opts = {}) {
   idx = [...idx].sort((a, b) => a - b);
   const i = idx[0];
   const tok = state.tokens[i];
@@ -3385,10 +3606,24 @@ async function lookup(idx, manual) {
   const key = d.id + ":" + idx.join(",");
   clearMarks();
   idx.forEach((t) => state.tokens[t].el.classList.add("here"));
+  if (!opts.fresh && idx.length === 1) {
+    const w = nbMatch(norm(phrase));
+    if (w && (w.def || w.tr)) {
+      const u = { text: phrase, lemma: w.lemma, type: w.type || "word", forms: (w.forms || []).slice(), def: w.def || "", tr: w.tr || "", cefr: w.cefr || "", fromNb: true };
+      if (manual) { u.manual = true; u.picked = idx; }
+      const k = d.units.push(u) - 1;
+      indexUnit(u, k);
+      if (!u.ranges.some(([a, b]) => a <= i && i <= b)) { u.ranges.push([i, i]); state.tokenUnits[i].push(k); }
+      selectUnit(k, i);
+      saveDoc(d);
+      return;
+    }
+  }
+  const retry = () => lookup(idx, manual, opts);
   state.active = { k: null, s: tok.s, i, loading: phrase.replace(/\.\.\./g, "…"), key };
   renderCard();
   openCard();
-  if (!state.sample) { renderCardError(NO_KEY); return; }
+  if (!state.sample) { renderCardError(NO_KEY); toast(NO_KEY, 5000); return; }
   // Tapped again while its meaning is still on the way: wait for that answer instead of paying twice.
   if (lookupRuns.has(key)) return;
   lookupRuns.add(key);
@@ -3409,13 +3644,24 @@ Reply with only this JSON:
     if (!state.active || state.active.key !== key || state.doc !== d) return;
     if (manual) { u.manual = true; u.picked = idx; if (idx.length > 1 && u.type === "word") u.type = "collocation"; }
     if (out && typeof out.sentence_tr === "string" && out.sentence_tr.trim()) d.translations[tok.s + "|" + u.lemma] = out.sentence_tr.trim();
+    // Asked again in this context: the card's unit takes the new meaning in place.
+    if (opts.replaceK != null && d.units[opts.replaceK]) {
+      const old = d.units[opts.replaceK];
+      Object.assign(old, { lemma: u.lemma, type: u.type, def: u.def, tr: u.tr, cefr: u.cefr, forms: [...new Set([...old.forms, ...u.forms])] });
+      delete old.fromNb;
+      const nw = state.nb.words[norm(old.lemma)];
+      if (nw) { const ed = nw.edited || {}; if (!ed.tr && old.tr) nw.tr = old.tr; if (!ed.def && old.def) nw.def = old.def; saveNb(); }
+      selectUnit(opts.replaceK, i);
+      saveDoc(d);
+      return;
+    }
     const k = d.units.push(u) - 1;
     indexUnit(u, k);
     if (!manual && !u.ranges.some(([a, b]) => a <= i && i <= b)) { u.ranges.push([i, i]); state.tokenUnits[i].push(k); }
     selectUnit(k, i);
     saveDoc(d);
   } catch (e) {
-    if (state.active && state.active.key === key) renderCardError(errorCopy(e, "Kelime bilgisi"));
+    if (state.active && state.active.key === key) renderCardError(errorCopy(e, "Kelime bilgisi"), e && e.code === "no_key" ? null : retry);
   } finally { lookupRuns.delete(key); }
 }
 const lookupRuns = new Set();
@@ -3554,12 +3800,13 @@ function peekify(face, keep) {
     face.append(ex, more);
   }
 }
-function renderCardError(msg) {
+function renderCardError(msg, retry) {
   const f = $("#front");
   f.innerHTML = "";
   const top = el("div", "top");
   top.append(el("h3", null, state.active ? state.active.loading || "" : ""), closeBtn());
   f.append(top, el("p", "err", msg));
+  if (retry) { const a = el("div", "acts"); a.append(actBtn("Tekrar dene", () => retry(), true)); f.append(a); }
   $("#back").innerHTML = "";
 }
 function actBtn(label, fn, main) {
@@ -3585,12 +3832,25 @@ function renderCard() {
   // Front: simple English
   const top = el("div", "top");
   const head = el("div");
-  head.append(el("h3", null, u.lemma));
+  const h3 = el("h3", null, u.lemma);
+  // The Turkish meaning sits next to the word; the English definition stays below it.
+  const trf = el("span", "trf", u.tr || "");
+  trf.hidden = !u.tr;
+  h3.append(trf);
+  head.append(h3);
   const free = !!(state.m && state.m.counted[a.i] === false);
   const tags = [KIND_TR[u.type], isTerm ? "konu terimi" : free ? "isim, hesaba katılmaz" : unitLevelLabel(u)].filter(Boolean);
   if (tags.length) head.append(el("div", "kind", tags.join(", ")));
   top.append(head, closeBtn());
   f.append(top, el("p", "def", u.def), sentenceClone(a.s));
+  if (u.fromNb) {
+    const nbl = el("p", "hint nbreuse", "Defter’indeki anlamı. ");
+    const again = el("button", "linkbtn", "Bu bağlamda yeniden sor");
+    again.type = "button";
+    again.onclick = (e) => { e.stopPropagation(); lookup([a.i], true, { fresh: true, replaceK: a.k }); };
+    nbl.append(again);
+    f.append(nbl);
+  }
   const simpleBox = el("div");
   if (d.simplified[a.s]) simpleBox.append(simpleLine(d.simplified[a.s]));
   f.append(simpleBox);
@@ -3619,6 +3879,7 @@ function renderCard() {
   const trBox = el("p", "sent trs");
   trBox.id = "trBox";
   if (d.translations[trKey]) fillTr(trBox, d.translations[trKey]);
+  else if (d.sentTr && d.sentTr[a.s]) trBox.textContent = d.sentTr[a.s];
   else { trBox.textContent = "Cümlenin çevirisi geliyor…"; trBox.className = "wait"; }
   const ba = el("div", "acts");
   ba.append(actBtn("İngilizcesi", () => flip(), true));
@@ -3664,6 +3925,7 @@ function flip() {
   const swap = () => {
     fl.classList.toggle("flipped");
     if (fl.classList.contains("flipped") && state.active && state.active.k != null) translateSentence(state.active.s);
+    if (fl.classList.contains("flipped") && state.active && state.active.sentence) loadSentTr(state.active.s);
   };
   haptic(6);
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return swap();
@@ -3691,11 +3953,14 @@ async function translateSentence(s) {
   const u = d.units[a.k];
   const trKey = s + "|" + u.lemma;
   if (d.translations[trKey]) return;
+  // The whole sentence is already translated (sentence card, video): shown as it is, without the word marked.
+  if (d.sentTr && d.sentTr[s]) return;
   state.trPending = state.trPending || new Set();
   if (state.trPending.has(trKey)) return;
   let target = $("#trBox");
   if (!target) return;
-  if (!state.sample) { target.textContent = NO_KEY; return; }
+  if (!state.sample) { target.className = "err"; target.textContent = NO_KEY; toast(NO_KEY, 5000); return; }
+  target.className = "wait"; target.textContent = "Cümlenin çevirisi geliyor…";
   const phrase = [...document.querySelectorAll(".text .w.here")].map((w) => w.textContent).join(" ") || u.text;
   state.trPending.add(trKey);
   try {
@@ -3711,17 +3976,27 @@ async function translateSentence(s) {
       target = $("#trBox") || target;
       target.className = "sent trs";
       fillTr(target, str);
-      if (u.tr) $("#back h3").textContent = u.tr;
+      if (u.tr) { $("#back h3").textContent = u.tr; const tf = $("#front .trf"); if (tf) { tf.textContent = u.tr; tf.hidden = false; } }
     }
   } catch (e) {
-    if (state.active && state.active.s === s && state.active.k === a.k) { target = $("#trBox") || target; target.className = "err"; target.textContent = errorCopy(e, "Çeviri"); }
+    if (state.active && state.active.s === s && state.active.k === a.k) { target = $("#trBox") || target; trError(target, errorCopy(e, "Çeviri"), () => translateSentence(s)); }
   } finally {
     state.trPending.delete(trKey);
   }
 }
+// An error line with a "Tekrar dene" button under it.
+function trError(target, msg, retry) {
+  target.className = "err";
+  target.textContent = msg;
+  const b = el("button", "linkbtn retry", "Tekrar dene");
+  b.type = "button";
+  b.onclick = (e) => { e.stopPropagation(); retry(); };
+  target.append(" ", b);
+}
 async function simplify(s, box, btn) {
-  if (!state.sample) return;
+  if (!state.sample) { box.innerHTML = ""; box.append(el("p", "err", NO_KEY)); toast(NO_KEY, 5000); return; }
   recordSentence(s);
+  const label = btn.dataset.label || (btn.dataset.label = btn.textContent);
   btn.disabled = true;
   btn.textContent = "Sadeleştiriliyor…";
   try {
@@ -3731,7 +4006,7 @@ async function simplify(s, box, btn) {
     btn.remove();
   } catch (e) {
     btn.disabled = false;
-    btn.textContent = "Cümleyi sadeleştir";
+    btn.textContent = label;
     box.innerHTML = "";
     box.append(el("p", "err", errorCopy(e, "Sade hali")));
   }
@@ -3748,13 +4023,13 @@ async function fetchSimple(s) {
 
 /* Sentence card */
 function openSentence(s) {
+  ensureOrigUnits();
   clearMarks();
   state.sentTok[s].forEach((t) => state.tokens[t].el.classList.add("here"));
   state.active = { sentence: true, s, i: state.sentTok[s][0] };
   recordSentence(s);
   renderCard();
   openCard();
-  loadSentenceParts(s);
 }
 function renderSentenceCard(a, d, f, b) {
   const top = el("div", "top");
@@ -3764,12 +4039,13 @@ function renderSentenceCard(a, d, f, b) {
   const sb = el("div");
   sb.id = "simpleBox";
   if (d.simplified[a.s]) sb.append(simpleLine(d.simplified[a.s]));
-  else sb.append(el("p", "wait", "Sade hali hazırlanıyor…"));
   const st = el("div", "struct");
   st.id = "structBox";
   if (d.structure[a.s]) fillStruct(st, d.structure[a.s]);
+  // Nothing is asked when the card opens: each help is one request, made only when its button is pressed.
   const fa = el("div", "acts");
   fa.append(actBtn("Türkçesi", () => flip(), true));
+  if (!d.simplified[a.s]) fa.append(actBtn("Daha sade", (btn) => simplify(a.s, sb, btn)));
   if (!d.structure[a.s]) fa.append(actBtn("Yapısını göster", (btn) => loadStructure(a.s, btn)));
   f.append(top, sentenceClone(a.s, true), sb, st, fa);
 
@@ -3785,15 +4061,16 @@ function renderSentenceCard(a, d, f, b) {
 }
 const sentActive = (s) => state.active && state.active.sentence && state.active.s === s;
 const sentRuns = new Set();
-async function loadSentenceParts(s) {
+// The sentence card's Turkish: asked when the card is turned (Türkçesi), not when it opens.
+function loadSentTr(s) {
   const d = state.doc;
-  if (!state.sample) return;
-  const once = (what, run) => { const k = d.id + "|" + s + "|" + what; if (sentRuns.has(k)) return; sentRuns.add(k); run().finally(() => sentRuns.delete(k)); };
-  if (!d.simplified[s]) once("simple", () => fetchSimple(s).then((t) => { if (sentActive(s)) { const box = $("#simpleBox"); box.innerHTML = ""; box.append(simpleLine(t)); } })
-      .catch((e) => { if (sentActive(s)) { const box = $("#simpleBox"); box.innerHTML = ""; box.append(el("p", "err", errorCopy(e, "Sade hali"))); } }));
-  if (!d.sentTr[s]) fetchSentTr(d, s)
-      .then((tr) => { if (sentActive(s)) { const t = $("#sentTrBox"); t.className = "sent"; t.textContent = tr; } })
-      .catch((e) => { if (sentActive(s)) { const t = $("#sentTrBox"); t.className = "err"; t.textContent = errorCopy(e, "Çeviri"); } });
+  if (d.sentTr[s]) return;
+  const t0 = $("#sentTrBox");
+  if (t0) { t0.className = "wait"; t0.textContent = "Çeviri geliyor…"; }
+  if (!state.sample) toast(NO_KEY, 5000);
+  fetchSentTr(d, s)
+    .then((tr) => { if (sentActive(s)) { const t = $("#sentTrBox"); t.className = "sent"; t.textContent = tr; } })
+    .catch((e) => { if (sentActive(s)) trError($("#sentTrBox"), errorCopy(e, "Çeviri"), () => loadSentTr(s)); });
 }
 // The Turkish of sentence s of the open text or video, asked once: a second ask while the first runs (sentence card,
 // video TR button) waits for the same answer. Kept in d.sentTr.
@@ -3823,7 +4100,7 @@ function fillStruct(box, parts) {
 }
 async function loadStructure(s, btn) {
   const d = state.doc;
-  if (!state.sample) return;
+  if (!state.sample) { const box = $("#structBox"); if (box) { box.innerHTML = ""; box.append(el("p", "err", NO_KEY)); } toast(NO_KEY, 5000); return; }
   btn.disabled = true;
   btn.textContent = "Yapı çıkarılıyor…";
   try {
@@ -4354,7 +4631,7 @@ const WG_TR = { mine: "Seçtiklerim", seen: "Görüp seçmediklerim", unseen: "H
 // Rows: the main list, the hand-checked opaque words, notebook words, and frequency-list words met in finished texts.
 // "Seen" means met in a finished text (the same rule as the notebook's encounters).
 function wuScan(d, seen) {
-    (d.paragraphs || []).forEach((p) => splitSentences(p).forEach((s) => {
+    (d.paragraphs || []).forEach((p) => splitSentences(p, splitOf(d)).forEach((s) => {
       let first = true;
       for (const m of s.matchAll(WORD_RE)) {
         const raw = m[0], isFirst = first;
@@ -4543,6 +4820,16 @@ function ptScore(answers) {
   return { raw, k, f, value: Math.max(5, Math.min(95, value)), reliable: f <= PT_MAX_FALSE };
 }
 $("#ptOpen").onclick = () => { state.pt = null; show("placement"); renderPlacement(); };
+// Leaving a test that has answers asks first (the button or the back key); the answers are lost otherwise.
+function ptQuitAsk(pt) {
+  const box = el("div", "notice ptquit");
+  box.setAttribute("role", "alert");
+  const acts = el("div", "acts");
+  acts.append(actBtn("Devam et", () => { pt.quitAsk = false; renderPlacement(); }, true), actBtn("Testi bırak", () => { state.pt = null; show("home"); }));
+  box.append(el("p", null, `Testi bırakırsan ${pt.answers.length} cevabın kaybolur.`), acts);
+  return box;
+}
+function ptInProgress() { const pt = state.pt; return !!(pt && pt.i > 0 && pt.i < pt.items.length); }
 function renderPlacement() {
   const box = $("#placement"), pt = state.pt;
   box.innerHTML = "";
@@ -4556,13 +4843,24 @@ function renderPlacement() {
     card.append(acts);
   } else if (pt.i < pt.items.length) {
     const it = pt.items[pt.i];
-    const answer = (yes) => { pt.answers.push({ l: it.l, w: it.w, yes }); pt.i++; renderPlacement(); };
+    const answer = (yes) => { pt.answers.push({ l: it.l, w: it.w, yes }); pt.i++; pt.quitAsk = false; renderPlacement(); };
     card.append(el("div", "rvprog", `${pt.i + 1} / ${pt.items.length}`), el("div", "rvword", it.w));
     acts.append(actBtn("Biliyorum", () => answer(true), true), actBtn("Bilmiyorum", () => answer(false)));
+    card.append(acts);
+    const foot = el("div", "row ptfoot");
+    // A wrong tap can be taken back: the previous word comes again.
+    if (pt.i > 0) {
+      const undo = el("button", "linkbtn", "↶ Önceki cevabı geri al");
+      undo.type = "button";
+      undo.onclick = () => { pt.answers.pop(); pt.i--; pt.quitAsk = false; renderPlacement(); };
+      foot.append(undo);
+    }
     const quit = el("button", "linkbtn", "Testi bırak");
     quit.type = "button";
-    quit.onclick = () => { state.pt = null; show("home"); };
-    card.append(acts, quit);
+    quit.onclick = () => { pt.quitAsk = true; renderPlacement(); };
+    foot.append(quit);
+    card.append(foot);
+    if (pt.quitAsk) card.append(ptQuitAsk(pt));
   } else {
     const r = pt.result || (pt.result = ptScore(pt.answers));
     const v = round(r.value);
@@ -4597,7 +4895,7 @@ function renderPlacement() {
 function nbMigrate() {
   let n = 0;
   state.library.slice().sort((a, b) => a.createdAt - b.createdAt).forEach((d) => {
-   const m = measure(d.paragraphs, typeof d.target === "number" ? d.target : SEED(d.level || "B1+"), d.terms || []);
+   const m = measure(d.paragraphs, typeof d.target === "number" ? d.target : SEED(d.level || "B1+"), d.terms || [], splitOf(d));
    (d.taps || []).forEach((t) => {
     if (t.known || t.kind === "sentence") return;
     const key = t.key.slice(2);
@@ -4763,6 +5061,58 @@ const VIEWF = ["paragraphs", "units", "phrasal", "taps", "translations", "simpli
 const SRC_TR = { paste: "yapıştırılan metin", pdf: "PDF", photo: "fotoğraf", scan: "taranmış PDF" };
 const wc = (s) => (String(s).match(/\S+/g) || []).length;
 const impMsg = (t, err) => { const m = $("#impMsg"); m.textContent = t || ""; m.className = err ? "err" : "hint"; };
+// Reading scanned pages uses the vision model (Sonnet), the app's most expensive request. Estimate per page: an image
+// of ~1,600 input tokens at $2/M plus ~700 output tokens at $10/M ≈ 1 cent. Nothing is sent before the reader agrees.
+const VISION_CENTS_PER_PAGE = 1;
+const SCAN_MAX = 20;
+const centsText = (c) => (c < 1 ? "1 sentten az" : `${String(Math.round(c * 10) / 10).replace(".", ",")} sent`);
+// Asks before any scanned page is sent: how many pages, the estimated cost, and (for a PDF) which pages.
+// Resolves to { from, to } or null.
+function scanAsk(total, kind) {
+  if (scanAsk.pending) scanAsk.pending(null);
+  return new Promise((resolve) => {
+    const box = $("#impAsk");
+    box.innerHTML = "";
+    box.hidden = false;
+    const unit = kind === "pdf" ? "sayfa" : "fotoğraf";
+    let from = 1, to = Math.min(total, SCAN_MAX);
+    const head = el("p", null, kind === "pdf" ? `Bu PDF taranmış görünüyor (${total} sayfa). Sayfaları Claude okuyacak.` : `${total} fotoğrafın metnini Claude okuyacak.`);
+    const line = el("p", "hint scancost");
+    const go = el("button", "main", "");
+    const no = el("button", null, "Vazgeç");
+    go.type = no.type = "button";
+    const upd = () => {
+      const n = to - from + 1;
+      line.textContent = `${n} ${unit} gönderilecek. Tahmini maliyet: yaklaşık ${centsText(n * VISION_CENTS_PER_PAGE)}` + (kind === "pdf" ? ` (bir seferde en çok ${SCAN_MAX} sayfa).` : ".");
+      go.textContent = `${n} ${unit} oku`;
+    };
+    box.append(head);
+    if (kind === "pdf" && total > 1) {
+      const row = el("div", "row scanrange");
+      const mk = (v, label) => { const i = el("input", "nbsearch"); i.type = "number"; i.inputMode = "numeric"; i.min = "1"; i.max = String(total); i.value = String(v); i.setAttribute("aria-label", label); return i; };
+      const a = mk(from, "İlk sayfa"), b = mk(to, "Son sayfa");
+      const fix = (changed) => {
+        from = Math.min(total, Math.max(1, parseInt(a.value, 10) || 1));
+        to = Math.min(total, Math.max(1, parseInt(b.value, 10) || from));
+        if (to < from) { if (changed === a) to = from; else from = to; }
+        if (to - from + 1 > SCAN_MAX) { if (changed === a) to = from + SCAN_MAX - 1; else from = to - SCAN_MAX + 1; }
+        a.value = String(from); b.value = String(to);
+        upd();
+      };
+      a.onchange = () => fix(a); b.onchange = () => fix(b);
+      row.append(el("span", null, "Sayfa"), a, el("span", null, "–"), b);
+      box.append(row);
+    }
+    const acts = el("div", "acts");
+    acts.append(go, no);
+    box.append(line, acts);
+    upd();
+    const done = (v) => { if (scanAsk.pending !== done) return; scanAsk.pending = null; box.hidden = true; box.innerHTML = ""; resolve(v); };
+    scanAsk.pending = done;
+    go.onclick = () => done({ from, to });
+    no.onclick = () => { impMsg("Vazgeçildi; API isteği yapılmadı."); done(null); };
+  });
+}
 
 let pdfjsP = null;
 function loadPdfJs() {
@@ -5217,6 +5567,7 @@ function vReparse(v) {
 function vSetTranscript(v, raw, p) {
   const same = vKey(p.chapters) === vKey(v.chapters);
   v.chapters = p.chapters; v.timed = p.timed; v.raw = raw; v.parseV = PARSE_V;
+  if (!same) v.splitV = SPLIT_V;
   if (!same) {
     ["units", "taps", "phrasal", "terms", "sentHelps"].forEach((k) => { v[k] = []; });
     ["translations", "simplified", "sentTr", "structure"].forEach((k) => { v[k] = {}; });
@@ -5564,7 +5915,7 @@ async function addVideo() {
     return;
   }
   const v = {
-    kind: "video", id: "v" + Date.now().toString(36), videoId: id, title: title || "Video", chapters: p.chapters, timed: p.timed, raw, parseV: PARSE_V,
+    kind: "video", id: "v" + Date.now().toString(36), videoId: id, title: title || "Video", chapters: p.chapters, timed: p.timed, raw, parseV: PARSE_V, splitV: SPLIT_V,
     createdAt: Date.now(), pos: 0, dur: 0, target: round(targetScore()),
     units: [], taps: [], phrasal: [], terms: [], sentHelps: [], translations: {}, simplified: {}, sentTr: {}, structure: {},
   };
@@ -5849,7 +6200,7 @@ function openVideo(id, at) {
     head.append(det);
   }
   box.append(text);
-  state.m = measure(state.sentences, v.target, v.terms);
+  state.m = measure(state.sentences, v.target, v.terms, splitOf(v));
   buildMatches();
   show("videoplay");
   vpWakeOn();
@@ -7581,7 +7932,7 @@ function createImport(title, secs, source, cover, chapterTitles) {
   secs.forEach((s, n) => {
     const name = s.name || (secs.length === 1 ? title : s.title ? s.title + (s.cont ? " (devam)" : "") : `${title} (${n + 1}/${secs.length})`);
     const d = {
-      kind: "text", id: imp.id + "s" + n, importId: imp.id, secIndex: n, title: name, topic: title,
+      kind: "text", id: imp.id + "s" + n, importId: imp.id, splitV: SPLIT_V, secIndex: n, title: name, topic: title,
       levelLabel: "Belge", target, summary: "", note: "", paragraphs: s.paras, terms: [], units: [], branches: [], sources: [],
       taps: [], sentHelps: [], translations: {}, simplified: {}, sentTr: {}, structure: {},
       finished: false, createdAt: imp.createdAt + n, mode: "orig", views: {},
@@ -7596,7 +7947,7 @@ function createImport(title, secs, source, cover, chapterTitles) {
   saveDoc(imp);
   $("#impText").value = ""; $("#impTitle").value = ""; impMsg("");
   // A one-part text needs no book page: open it straight away; back then leads to the library, where it now sits.
-  if (imp.sections.length === 1) { show("library"); renderLibrary(); openDoc(byId(imp.sections[0])); }
+  if (imp.sections.length === 1) { showLibrary("books"); renderLibrary(); openDoc(byId(imp.sections[0])); }
   else showImport(imp.id);
 }
 // Book chapters from the PDF's own bookmarks. Returns [{title, page}] (0-based pages) or null.
@@ -7714,13 +8065,16 @@ $("#impPdf").onchange = async (e) => {
     const chars = pages.reduce((a, p) => a + p.join(" ").length, 0);
     const name = $("#impTitle").value.trim() || file.name.replace(/\.pdf$/i, "");
     if (chars / Math.max(1, pages.length) < 120) {
-      if (!state.sample) { impMsg("Bu PDF taranmış görünüyor; okumak için API anahtarı gerekiyor. " + NO_KEY, true); return; }
-      const n = Math.min(total, 20);
+      if (!state.sample) { impMsg("Bu PDF taranmış görünüyor; okumak için API anahtarı gerekiyor. " + NO_KEY, true); toast(NO_KEY, 5000); return; }
+      impMsg("");
+      const pick = await scanAsk(total, "pdf");
+      if (!pick) return;
+      const n = pick.to - pick.from + 1;
       const blobs = [];
-      for (let i = 1; i <= n; i++) { impMsg(`Taranmış PDF: sayfa ${i}/${n} hazırlanıyor`); blobs.push(await pageToBlob(pdf, i)); }
+      for (let i = pick.from; i <= pick.to; i++) { impMsg(`Taranmış PDF: sayfa ${i - pick.from + 1}/${n} hazırlanıyor`); blobs.push(await pageToBlob(pdf, i)); }
       const text = await transcribe(blobs, (a, b) => impMsg(`Claude sayfaları okuyor: ${a}/${b}`));
       $("#impText").value = text; $("#impTitle").value = name; state.impSource = "scan"; state.impCover = await pdfCover(pdf);
-      impMsg(`Metin çıkarıldı${total > n ? ` (ilk ${n} sayfa)` : ""}. Kontrol edip “Hazırla”ya bas.`);
+      impMsg(`Metin çıkarıldı${pick.from > 1 || pick.to < total ? ` (sayfa ${pick.from}–${pick.to})` : ""}. Kontrol edip “Hazırla”ya bas.`);
       return;
     }
     const cover = await pdfCover(pdf);
@@ -7738,7 +8092,10 @@ $("#impPhoto").onchange = async (e) => {
   const files = [...e.target.files].slice(0, 20);
   e.target.value = "";
   if (!files.length) return;
-  if (!state.sample) { impMsg(NO_KEY, true); return; }
+  if (!state.sample) { impMsg(NO_KEY, true); toast(NO_KEY, 5000); return; }
+  impMsg("");
+  const pick = await scanAsk(files.length, "photo");
+  if (!pick) return;
   try {
     const blobs = [];
     for (const f of files) { impMsg(`Fotoğraf hazırlanıyor: ${blobs.length + 1}/${files.length}`); blobs.push(await photoToBlob(f)); }
@@ -7771,7 +8128,7 @@ function auditPart(d) {
 }
 function showImport(id) {
   const imp = state.imports.find((x) => x.id === id);
-  if (!imp) return show("library");
+  if (!imp) return showLibrary("books");
   state.curImport = id;
   const box = $("#importdoc");
   box.innerHTML = "";
@@ -7848,7 +8205,7 @@ function showImport(id) {
       return;
     }
     clearTimeout(dt);
-    deleteImport(imp).then(() => show("library"));
+    deleteImport(imp).then(() => showLibrary("books"));
   };
   box.append(del);
   show("importdoc");
@@ -7938,6 +8295,7 @@ async function prepareOrigUnits(d) {
   if (!state.sample) return prepFail(d);
   prepFailed.delete(d.id);
   prepping.add(d.id);
+  { const lv = state.doc === d && $("#article .lvl"); if (lv) lv.textContent = lvlLine(d); }
   const lvl = scoreName(d.target);
   try {
     const out = await state.sample.json(`You help a Turkish learner of English (around ${lvl} level) who is reading this original text.
@@ -7958,7 +8316,7 @@ Reply with only this JSON:
     saveDoc(d);
     if (state.doc === d) {
       buildMatches();
-      state.m = measure(d.paragraphs, d.target, d.terms);
+      state.m = measure(d.paragraphs, d.target, d.terms, splitOf(d));
       const lv = $("#article .lvl");
       if (lv) lv.textContent = lvlLine(d);
       renderEnd();
@@ -7971,7 +8329,8 @@ function lvlLine(d) {
   if (d.mode === "adapt") return `Seviyene uyarlanmış: hedef ${d.target}, metin puanı ${sc}`;
   // The score is only final once the section's technical terms are known; before that it would jump.
   if (!d.unitsReady && prepFailed.has(d.id)) return `Orijinal metin, puanı yaklaşık ${sc}. Konu terimleri ayrılamadı${state.sample ? "; metni yeniden açınca tekrar denenir" : " (API anahtarı gerekiyor)"}.`;
-  if (!d.unitsReady) return "Orijinal metin, puan hesaplanıyor…";
+  if (!d.unitsReady && prepping.has(d.id)) return "Orijinal metin, puan hesaplanıyor…";
+  if (!d.unitsReady) return `Orijinal metin, puanı yaklaşık ${sc}. Konu terimleri ilk dokunduğun kelimede ayrılır.`;
   return `Orijinal metin, puanı ${sc}`;
 }
 
