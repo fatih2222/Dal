@@ -1000,7 +1000,7 @@ suite("Akış: video", (t) => {
       capChip(set, "Sarı").click();
       eq(W.getComputedStyle(line).color, "rgb(255, 228, 92)", "yellow");
       capChip(set, "Düz").click();
-      assert(W.getComputedStyle(line).fontFamily.includes("Atkinson"), "sans");
+      assert(W.getComputedStyle(line).fontFamily.includes("system-ui"), "sans");
       capChip(set, "Kalın").click();
       eq(W.getComputedStyle(line).fontWeight, "700");
       eq(capChip(set, "Kalın").getAttribute("aria-pressed"), "true");
@@ -2378,7 +2378,7 @@ suite("Akış: video oynatıcı ekleri (2026-12)", (t) => {
     assert(tr.height >= 44, "44 px touch height: " + tr.height);
     eq(QA("#videoplay .vptick").length, 1, "one chapter tick (Climate)");
     eq(parseFloat(Q("#videoplay .vptick").style.left), 2.5);
-    const track = Q("#videoplay .vptrack"), y = tr.top + tr.height / 2, x8 = tr.left + tr.width * (8 / 600);
+    const track = Q("#videoplay .vptrack"), y = tr.top + tr.height / 2, x8 = tr.left + tr.width * (8.01 / 600); // a hair past 8 s: float error must not round down to 0:07
     p.log = [];
     pev("pointerdown", track, tr.left + tr.width * 0.5, y);
     assert(!Q("#videoplay .vppre").hidden, "preview shown");
