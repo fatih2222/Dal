@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dal</title>
-<meta name="theme-color" content="#F2F2F7">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F2F2F7">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -684,6 +685,8 @@ body.modal-open{overflow:hidden}
 .vtext h2.vch:first-child{margin-top:.75rem}
 .vtext h2.vch .vct{font-family:var(--sans);font-size:.75rem;font-weight:700;color:var(--muted)}
 .vtext p.vline{display:flex;align-items:flex-start;gap:.5rem;margin:0 -.5rem;padding:.3rem .5rem;border-radius:var(--r-field);transition:background-color .2s var(--ease)}
+/* Long transcripts (1500 lines): lines off screen are not laid out until they come near (opening took ~2.5x longer). */
+.vtext p.vline{content-visibility:auto;contain-intrinsic-size:auto 3.2em}
 .vtext p.vline:first-child{margin-top:.5rem}
 .vtext p.vline.now{background:color-mix(in srgb,var(--mark-soft) 70%,var(--scr));box-shadow:inset 3px 0 0 var(--mark)}
 .vtext .vt{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:3.25rem;min-height:2.75rem;margin:-.375rem 0;padding:0 .4rem;border:0;border-radius:var(--r-chip);background:none;color:var(--muted);font-family:var(--sans);font-size:.75rem;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer}
@@ -899,7 +902,7 @@ body.vfs-on{overflow:hidden}
 .vfs>.vtext{display:none}
 @media (orientation:landscape){
   .vfs.vside>.vtext{display:block;position:absolute;top:0;right:0;bottom:0;z-index:2;width:38%;margin:0;padding:.25rem max(1rem,env(safe-area-inset-right,0px)) calc(1rem + env(safe-area-inset-bottom,0px)) 1rem;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);color:var(--ink)}
-  .vfs.vside .vframe{width:62%}
+  .vfs.vside .vframe{width:62%;margin:0}
   .vfs.vside .vcap{right:38%}
   .vfs.vside .vprog{right:calc(38% + .75rem)}
   .vfs.vside .vctl,.vfs.vside .vmore.open{left:31%}
@@ -1235,7 +1238,14 @@ const IRR = Object.fromEntries(("was:be were:be been:be is:be are:be am:be being
   "sewn:sew sown:sow shown:show proven:prove wept:weep slept:sleep crept:creep knelt:kneel dreamt:dream burnt:burn learnt:learn " +
   "spelt:spell spilt:spill bred:breed bled:bleed sped:speed leapt:leap born:bear cannot:can first:one second:two third:three fifth:five eighth:eight ninth:nine twelfth:twelve").split(" ").map((p) => p.split(":")));
 
+// Pure functions of the word, called for every word of every text measured: remembered (read-only results).
+const CAND_MEMO = new Map(), INFO_MEMO = new Map();
 function candidates(w) {
+  let r = CAND_MEMO.get(w);
+  if (!r) { if (CAND_MEMO.size > 50000) CAND_MEMO.clear(); r = candidatesRaw(w); CAND_MEMO.set(w, r); }
+  return r;
+}
+function candidatesRaw(w) {
   const out = [w];
   const add = (s) => { if (s && s.length > 1) out.push(s); };
   if (IRR[w]) add(IRR[w]);
@@ -1274,6 +1284,13 @@ const DERIV = [["ization", "ize"], ["isation", "ise"], ["ibility", "ible"], ["ab
 const PREF = ["counter", "under", "inter", "super", "over", "anti", "semi", "post", "non", "dis", "mis", "sub", "pre", "un", "re", "in", "im", "il", "ir", "co"];
 // The level of a word as the reader meets it: list level, then a Turkish cognate makes it no harder than B1.
 function wordInfo(w) {
+  if (INFO_MEMO.has(w)) return INFO_MEMO.get(w);
+  if (INFO_MEMO.size > 50000) INFO_MEMO.clear();
+  const r = wordInfoMemoless(w);
+  INFO_MEMO.set(w, r);
+  return r;
+}
+function wordInfoMemoless(w) {
   const r = wordInfoRaw(w);
   if (r && r.l > COGNATE_MAX && (COGNATES.has(r.key) || COGNATES.has(w))) return { ...r, l: COGNATE_MAX, cog: true, listL: r.l };
   return r;
@@ -1495,6 +1512,17 @@ let dbBusy = 0;
 // No writes at all in a second window (state.readOnly) or while a backup is being restored (state.frozen):
 // set and delete then do nothing. Only replaceAll (the restore itself) writes regardless.
 const writesBlocked = () => !!(state.readOnly || state.frozen);
+// In a second window a change the reader just made (a grade, an edit) is not saved: say so, at most every 5 s,
+// only right after their own tap or typing (not for the app's background saves).
+let lastInputAt = 0;
+["click", "change", "keydown"].forEach((t) => document.addEventListener(t, () => { lastInputAt = Date.now(); }, true));
+function roNote() {
+  if (state.readOnly && Date.now() - lastInputAt < 3000 && Date.now() - (roNote.at || 0) > 5000) {
+    roNote.at = Date.now();
+    toast("Kaydedilmedi: Dal başka bir pencerede açık. Üstteki “Burada devam et” ile bu pencereye geç.", 4000);
+  }
+  return Promise.resolve();
+}
 function localDb() {
   const opened = new Promise((res, rej) => {
     const r = indexedDB.open(TEST_MODE ? "dal-test" : "dal", 1);
@@ -1519,8 +1547,8 @@ function localDb() {
       const range = () => IDBKeyRange.bound(path + "/", path + "/\uffff");
       return {
         doc: (id) => ({
-          set: (data) => (writesBlocked() ? Promise.resolve() : run("readwrite", (s) => s.put(data, path + "/" + id)).then(() => {})),
-          delete: () => (writesBlocked() ? Promise.resolve() : run("readwrite", (s) => s.delete(path + "/" + id)).then(() => {})),
+          set: (data) => (writesBlocked() ? roNote() : run("readwrite", (s) => s.put(data, path + "/" + id)).then(() => {})),
+          delete: () => (writesBlocked() ? roNote() : run("readwrite", (s) => s.delete(path + "/" + id)).then(() => {})),
         }),
         get: () => run("readonly", (s) => s.getAll(range()))
           .then((arr) => ({ docs: (arr || []).map((v) => ({ data: () => v })) })),
@@ -2062,6 +2090,11 @@ async function loadAll() {
   bootStep("theme", () => applyRead());
 }
 // One startup step: an error is logged (errlog) and the app opens anyway.
+// The next frame; a hidden page gets no frames (app in the background, a hidden test pane), so there a short timer
+// does it: the state the frame would set (highlight, scroll place) is not left waiting until the app is shown.
+function nextFrame(fn) {
+  return document.hidden ? setTimeout(fn, 16) : requestAnimationFrame(fn);
+}
 function bootStep(name, fn) {
   try { fn(); } catch (e) { console.warn(e); logErr("boot:" + name, e); }
 }
@@ -2571,7 +2604,7 @@ function setAppbar(view) {
 let abRaf = 0;
 function syncAppbarScroll() {
   if (abRaf) return;
-  abRaf = requestAnimationFrame(() => {
+  abRaf = nextFrame(() => {
     abRaf = 0;
     const ab = $("#appbar"), v = document.body.dataset.view;
     const h = v && v !== "videoplay" ? document.querySelector("#" + v + " h1") : null;
@@ -3339,7 +3372,7 @@ function openDoc(d) {
   // An original book part's topic terms and phrasal verbs are asked for on the first tap (ensureOrigUnits), not on
   // opening: a part read without tapping costs nothing. Opening again allows one more try after a failure.
   prepFailed.delete(d.id);
-  if (!d.finished && d.pos > 0.03) requestAnimationFrame(() => {
+  if (!d.finished && d.pos > 0.03) nextFrame(() => {
     const tx = $("#article .text");
     if (!tx) return;
     const r = tx.getBoundingClientRect();
@@ -3818,7 +3851,7 @@ $("#pickLine").onclick = () => { if (!state.pick) return; const s = state.pick.s
 /* =========================================================
    Cards
    ========================================================= */
-function setPeek(on) { $("#flip").classList.toggle("peek", on); if (!on) requestAnimationFrame(keepWordVisible); }
+function setPeek(on) { $("#flip").classList.toggle("peek", on); if (!on) nextFrame(keepWordVisible); }
 // When the card grows, scroll so the tapped word stays just above it.
 function keepWordVisible() {
   const t = state.active && state.tokens[state.active.i];
@@ -3837,7 +3870,7 @@ function openCard() {
   document.body.classList.add("sheet-open");
   syncGuard();
   if (vpFsOn()) { vpCapRender(); return; }
-  requestAnimationFrame(() => {
+  nextFrame(() => {
     const t = state.active && state.tokens[state.active.i];
     if (!t) return;
     const r = t.el.getBoundingClientRect();
@@ -4222,9 +4255,13 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if (stat
     clearTimeout(t);
     t = setTimeout(() => {
       if (state.doc !== d) return;
-      d.pos = round(pos * 1000) / 1000;
+      const np = round(pos * 1000) / 1000;
       // 100% is reserved for texts marked finished.
-      d.readPct = Math.min(95, Math.max(d.readPct || 0, round(read * 100)));
+      const pct = d.finished ? d.readPct : Math.min(95, Math.max(d.readPct || 0, round(read * 100)));
+      // Nothing moved enough to matter (the whole text is rewritten on each save): no write.
+      if (Math.abs((d.pos || 0) - np) < 0.01 && pct === d.readPct) return;
+      d.pos = np;
+      d.readPct = pct;
       saveDoc(d);
     }, 1200);
   }, { passive: true });
@@ -4497,6 +4534,8 @@ function dayCheck() {
   lastDay = t;
   state.calSel = null;
   state.calMonth = null;
+  state.rvLast = null; // yesterday's session result is not today's
+  armMidnight();
   bootStep("day", () => {
     updateBadges();
     if (curView() === "review" && !state.rv) renderReview();
@@ -4504,6 +4543,13 @@ function dayCheck() {
   });
   return true;
 }
+// Left open on screen past midnight: a timer moves the day on too (it runs a few seconds after 00:00).
+function armMidnight() {
+  clearTimeout(armMidnight.t);
+  const n = new Date(), next = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 5);
+  armMidnight.t = setTimeout(() => { if (!dayCheck()) armMidnight(); }, Math.min(next - n, 2 ** 31 - 1));
+}
+armMidnight();
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") dayCheck(); });
 window.addEventListener("focus", () => dayCheck());
 // The Tekrar tab opens on the calendar; a session starts from its button (or from the notebook).
@@ -4799,8 +4845,8 @@ function renderWordsPage(box) {
   const more = el("div", "acts");
   box.append(groups, levels, q, list, more);
   const draw = () => {
-    const qq = norm(q.value);
-    const rows = all.filter((r) => r.group === g && (!lv || r.l === lv) && (!qq || r.lemma.includes(qq) || (r.nb && norm(r.nb.tr || "").includes(qq))))
+    const qq = fold(q.value);
+    const rows = all.filter((r) => r.group === g && (!lv || r.l === lv) && (!qq || fold(r.lemma).includes(qq) || (r.nb && fold(r.nb.tr || "").includes(qq))))
       .sort(g === "seen" ? (a, b) => b.seen - a.seen || a.lemma.localeCompare(b.lemma) : (a, b) => a.lemma.localeCompare(b.lemma));
     const n = Math.max(150, state.wuN || 0);
     list.innerHTML = "";
@@ -5020,7 +5066,7 @@ function renderNotebook() {
     const b = el("button", "chip", `${l} ${n}`);
     b.type = "button";
     b.setAttribute("aria-pressed", String(cur === k));
-    b.onclick = () => { state.nbF = k; renderNotebook(); };
+    b.onclick = () => { state.nbF = k; state.nbN = 0; renderNotebook(); };
     filters.append(b);
   });
   const SORTS = { recent: "Sıra: son eklenen", az: "Sıra: A–Z", due: "Sıra: tekrar günü" };
@@ -5041,9 +5087,9 @@ function renderNotebook() {
   const draw = () => {
     list.innerHTML = "";
     more.innerHTML = "";
-    const qq = norm(q.value);
+    const qq = fold(q.value);
     const ws = all.filter((w) => cur === "all" || w.status === cur)
-      .filter((w) => !qq || norm(w.lemma).includes(qq) || norm(w.tr || "").includes(qq))
+      .filter((w) => !qq || fold(w.lemma).includes(qq) || fold(w.tr || "").includes(qq))
       .sort(cmp);
     const n = Math.max(NB_PAGE, state.nbN || 0);
     ws.slice(0, n).forEach((w) => list.append(nbItem(w)));
@@ -5124,8 +5170,10 @@ function nbItem(w) {
   const trIn = el("input", "nbedit"); trIn.value = w.tr || ""; trIn.placeholder = "Türkçe karşılık"; trIn.setAttribute("aria-label", "Türkçe karşılık");
   const defIn = el("input", "nbedit"); defIn.value = w.def || ""; defIn.placeholder = "İngilizce tanım"; defIn.setAttribute("aria-label", "İngilizce tanım");
   // Edited by hand: a later lookup of the same word does not overwrite it.
-  trIn.onchange = () => { w.tr = trIn.value.trim(); w.edited = Object.assign({}, w.edited, { tr: true }); trEl.textContent = w.tr; saveNb(); };
-  defIn.onchange = () => { w.def = defIn.value.trim(); w.edited = Object.assign({}, w.edited, { def: true }); saveNb(); };
+  // Emptied: no longer locked, so the next lookup fills it again.
+  const setEd = (k, v) => { w[k] = v; const ed = Object.assign({}, w.edited); if (v) ed[k] = true; else delete ed[k]; if (Object.keys(ed).length) w.edited = ed; else delete w.edited; };
+  trIn.onchange = () => { setEd("tr", trIn.value.trim()); trEl.textContent = w.tr; saveNb(); };
+  defIn.onchange = () => { setEd("def", defIn.value.trim()); saveNb(); };
   const acts = el("div", "acts");
   const src = w.docId && byId(w.docId);
   if (src) acts.append(actBtn("Metne git", () => openDoc(src)));
@@ -5226,6 +5274,11 @@ function loadPdfJs() {
   }).catch((e) => { pdfjsP = null; throw e; });
   return pdfjsP;
 }
+// PDF.js draws a page in steps timed by animation frames, which a hidden page never gets (app in the background,
+// or a hidden test pane): then it draws with the print intent, which does not wait for frames.
+function pdfIntent() {
+  return document.hidden ? "print" : "display";
+}
 async function pdfToPages(file, onProg) {
   const lib = await loadPdfJs();
   const pdf = await lib.getDocument({ data: await file.arrayBuffer() }).promise;
@@ -5261,7 +5314,7 @@ async function pageToBlob(pdf, i) {
   const vp = page.getViewport({ scale: Math.min(2, 1600 / vp0.width) });
   const c = document.createElement("canvas");
   c.width = vp.width; c.height = vp.height;
-  await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+  await page.render({ canvasContext: c.getContext("2d"), viewport: vp, intent: pdfIntent() }).promise;
   return new Promise((r) => c.toBlob(r, "image/jpeg", 0.85));
 }
 async function photoToBlob(file) {
@@ -5927,7 +5980,7 @@ function vEdit(id) {
   $("#vGo").textContent = "Kaydet";
   $("#vCancel").hidden = false;
   vMsg(v.chapters.length ? "Başlığı, bağlantıyı ya da transkripti değiştirip Kaydet’e bas." : "Transkripti kutuya yapıştır ya da bir dosya seç, sonra Kaydet’e bas.");
-  requestAnimationFrame(() => { const f = $("#vidNew"); if (f && f.scrollIntoView) f.scrollIntoView({ block: "start" }); });
+  nextFrame(() => { const f = $("#vidNew"); if (f && f.scrollIntoView) f.scrollIntoView({ block: "start" }); });
 }
 // A question under the form with its own buttons (same video added twice).
 function vAsk(msg, btns) {
@@ -6083,7 +6136,7 @@ function openShared(sh) {
     const had = state.videos.find((x) => x.videoId === l.id);
     vMsg(had ? `Bu video zaten listende: “${had.title}”. Yeni bir transkript eklemek istersen yapıştırıp düğmeye bas.` : "Paylaşılan video bağlantısı eklendi. Şimdi transkriptini yapıştır ya da bir dosya seç, sonra “Videoyu ekle”ye bas.");
   } else vMsg("Paylaşılan metinde bir YouTube bağlantısı bulunamadı. Videonun bağlantısını kutuya yapıştır.", true);
-  requestAnimationFrame(() => { const f = $("#vidNew"); if (f && f.scrollIntoView) f.scrollIntoView({ block: "start" }); });
+  nextFrame(() => { const f = $("#vidNew"); if (f && f.scrollIntoView) f.scrollIntoView({ block: "start" }); });
 }
 $("#vFile").onchange = async (e) => {
   const f = e.target.files && e.target.files[0];
@@ -6277,7 +6330,7 @@ function openVideo(id, at) {
       b.onclick = () => {
         det.open = false;
         if (v.timed && c.start != null) vpSeek(c.start);
-        requestAnimationFrame(() => vpScrollTo(heads[ci], true));
+        nextFrame(() => vpScrollTo(heads[ci], true));
       };
       li.append(b);
       if (v.timed && c.start != null) li.append(el("span", "st", fmtTime(c.start)));
@@ -6293,7 +6346,7 @@ function openVideo(id, at) {
   vpWakeOn();
   startPlayer(v);
   const start = v.pos || 0;
-  if (v.timed && start > 0) requestAnimationFrame(() => { if (state.vp && state.vp.v === v) vpHighlight(start, true); });
+  if (v.timed && start > 0) nextFrame(() => { if (state.vp && state.vp.v === v) vpHighlight(start, true); });
   // Opened (not sent to a moment from Defter) well into the video: it goes on from there, with a way to start over.
   if (at == null && start > 30) vpResumeBar(start);
   vpLoopSync();
@@ -6360,7 +6413,7 @@ function vpChapsOpen() {
   if (!d) return;
   d.hidden = false;
   d.open = true;
-  requestAnimationFrame(() => vpScrollTo(d, true));
+  nextFrame(() => vpScrollTo(d, true));
 }
 // The help card: shown until the reader closes it once (state.settings.vhelp), and again from "Diğer".
 const V_HELP = "Kelimeye dokun: video durur, kartı açılır. ▶ zaman o cümleye atlar.";
@@ -6382,7 +6435,7 @@ function vpHelp() {
   const c = $("#videoplay .vhelp");
   if (!c) return;
   c.hidden = false;
-  requestAnimationFrame(() => vpScrollTo(c, true));
+  nextFrame(() => vpScrollTo(c, true));
 }
 // Caption timing for a video: −0,5 / +0,5 s (+ = the captions come later). In "Diğer" (normal view) and in the
 // caption settings (full screen).
@@ -6812,7 +6865,7 @@ function vpExitFs(vp = state.vp) {
   try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
   if (state.vp === vp && vp.cur >= 0 && state.sentEls[vp.cur]) {
     const node = state.sentEls[vp.cur].parentNode;
-    requestAnimationFrame(() => vpScrollTo(node, true));
+    nextFrame(() => vpScrollTo(node, true));
   }
 }
 // The system's own way out (Android back, Esc) ends our full screen too; entering it turns the phone sideways when allowed.
@@ -7578,7 +7631,7 @@ function vpSideSet(on) {
     box.append(text);
     box.classList.add("vside");
     const line = vp.cur >= 0 && state.sentEls[vp.cur] ? state.sentEls[vp.cur].parentNode : null;
-    if (line) requestAnimationFrame(() => vpSideScroll(line, true));
+    if (line) nextFrame(() => vpSideScroll(line, true));
   } else {
     const s = vp.fs.side;
     vp.fs.side = null;
@@ -7662,6 +7715,8 @@ window.addEventListener("keydown", (e) => {
   if (tg && (tg.isContentEditable || tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT")) return;
   if ($("#settings").classList.contains("open")) return;
   const k = e.key, hint = $("#videoplay .vseek");
+  // The word card (or the phrase bar) is open: keys are for it, not for the video behind it.
+  if (k !== "Escape" && ($("#sheet").classList.contains("open") || state.pick)) return;
   if (k === "Escape") {
     // the word card, the phrase bar and menus have their own Esc
     if ($("#sheet").classList.contains("open") || state.pick || vPopOn()) return;
@@ -8111,7 +8166,7 @@ async function pdfCover(pdf) {
     const c = document.createElement("canvas");
     c.width = Math.round(vp.width); c.height = Math.round(vp.height);
     const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
-    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    await page.render({ canvasContext: ctx, viewport: vp, intent: pdfIntent() }).promise;
     let q = 0.72, url = c.toDataURL("image/jpeg", q);
     while (url.length > 90000 && q > 0.35) { q -= 0.12; url = c.toDataURL("image/jpeg", q); }
     return url.length <= 90000 ? url : null;
@@ -8464,9 +8519,9 @@ function themeVars(c) {
 }
 // The phone's status bar takes the background colour of whatever theme is showing.
 function syncThemeColor() {
-  const m = document.querySelector('meta[name="theme-color"]');
+  // Both tags (light and dark system setting): the app's own theme decides, whatever the system says.
   const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
-  if (m && bg) m.content = bg;
+  if (bg) document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { m.content = bg; });
 }
 function readPrefs() {
   const s = state.settings;
@@ -8793,6 +8848,7 @@ bootStep("theme0", () => applyRead());
 nav.stack = [{ view: "home", restore: () => show("home") }];
 document.body.dataset.view = "home";
 bootStep("appbar", () => setAppbar("home"));
+try { performance.mark("dal-shell"); } catch (e) {}
 (async () => {
   bootStep("key", () => setupKeyBox());
   try {
@@ -8812,6 +8868,7 @@ bootStep("appbar", () => setAppbar("home"));
   if (sh) bootStep("share", () => openShared(sh));
   // Whatever happened above, the start screen is a usable Oku page.
   if (curView() === "home" && $("#home").hidden) bootStep("home", () => show("home"));
+  try { performance.mark("dal-ready"); } catch (e) {}
 })();
 
 </script>

@@ -3385,3 +3385,125 @@ suite("Akış: okuma ve maliyet düzenlemeleri (Wave B, 2026-12)", (t) => {
     show_home();
   });
 });
+
+suite("Akış: tur 3 düzeltmeleri (2026-12)", (t) => {
+  const lastP = () => NET.YT.players[NET.YT.players.length - 1];
+  const size = async (w, h) => { frame.style.width = w + "px"; frame.style.height = h + "px"; await wait(150); };
+  const rect = (sel) => { const n = Q(sel); return n ? n.getBoundingClientRect() : null; };
+  const key = (k, target) => (target || W.document.body).dispatchEvent(new W.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+  const fakeDoc = { id: "zzdoc", title: "Z" };
+  const addWord = (lemma, tr) => {
+    A("nbAdd")({ lemma, text: lemma, tr, def: "def " + lemma, cefr: "B2", type: "word", forms: [] }, fakeDoc, `A sentence with ${lemma}.`, false);
+    return A("state.nb.words")[lemma];
+  };
+  const search = (q) => { const s = Q("#notebook .nbsearch"); s.value = q; s.dispatchEvent(new W.Event("input")); };
+  const item = (lemma) => QA("#notebook .nbitem").find((li) => li.querySelector(".nbl").textContent === lemma);
+
+  t("hazırlık", async () => {
+    await loadApp();
+    setKey();
+    await size(375, 812);
+    addWord("zzlight", "ışık");
+    addWord("zzedit", "eski");
+    click('#tabs button[data-v="notebook"]');
+    await waitFor(() => visible("notebook"));
+  });
+  t("T1 Defter araması Türkçe büyük/küçük harfi tanıyor (Işık → ışık)", async () => {
+    search("Işık");
+    assert(item("zzlight"), "Işık finds ışık");
+    search("IŞIK");
+    assert(item("zzlight"), "IŞIK finds ışık");
+    search("");
+  });
+  t("T2 Türkçe alanı boşaltılınca kelime kilitli kalmıyor; sonraki bakış doldurur", async () => {
+    search("zzedit");
+    const li = await waitFor(() => item("zzedit"));
+    li.querySelector(".nbhead").click();
+    const trIn = li.querySelector(".nbedit");
+    trIn.value = "kendi"; trIn.dispatchEvent(new W.Event("change"));
+    const w = A("state.nb.words").zzedit;
+    assert(w.edited && w.edited.tr, "locked after a real edit");
+    trIn.value = "  "; trIn.dispatchEvent(new W.Event("change"));
+    assert(!(w.edited && w.edited.tr), "emptied: not locked");
+    addWord("zzedit", "yeni anlam");
+    eq(w.tr, "yeni anlam", "next lookup fills it");
+    search("");
+  });
+  t("T5 Defter süzgeci değişince sayfa boyu sıfırlanıyor", async () => {
+    A("state").nbN = 450;
+    const chip = QA("#notebook .chip").find((b) => b.textContent.startsWith("Yeni"));
+    chip.click();
+    eq(A("state.nbN"), 0, "filter resets the page size");
+    A("state").nbF = "all"; A("renderNotebook()");
+  });
+  t("T3 gece yarısı: dünkü oturum sonucu siliniyor, gece yarısı zamanlayıcısı kurulu", async () => {
+    A("state").rvLast = { n: 5, ok: 4 };
+    W.eval("lastDay = '2000-01-01'");
+    W.document.dispatchEvent(new W.Event("visibilitychange"));
+    eq(A("state.rvLast"), null, "old result cleared");
+    assert(A("armMidnight").t, "timer armed for the next midnight");
+  });
+  t("T4 ikinci pencere: düzeltme kaydedilmiyor uyarısı", async () => {
+    A("setReadOnly(true)");
+    search("zzlight");
+    const li = await waitFor(() => item("zzlight"));
+    li.querySelector(".nbhead").click();
+    const trIn = li.querySelector(".nbedit");
+    A("roNote").at = 0;
+    trIn.value = "ışıklı"; trIn.dispatchEvent(new W.Event("change"));
+    await waitFor(() => Q("#toast") && Q("#toast").classList.contains("on") && Q("#toast").textContent.includes("Kaydedilmedi"), "read-only toast", 4000);
+    A("setReadOnly(false)");
+    search("");
+    noScriptErrors();
+  });
+  t("hazırlık: video", async () => {
+    click('#tabs button[data-v="video"]');
+    await waitFor(() => visible("video"));
+    Q("#vUrl").value = "https://youtu.be/dQw4w9WgXcQ"; Q("#vTr").value = VIDEO_TR;
+    click("#vGo");
+    await waitFor(() => visible("videoplay"), "video screen");
+    await waitFor(() => A("state.vp && state.vp.ready"), "player ready");
+    Q("#videoplay").classList.remove("in-push", "in-pop", "in-fade");
+  });
+  t("V4 kelime kartı açıkken boşluk tuşu videoyu oynatmıyor", async () => {
+    const p = lastP();
+    Q("#videoplay .vtext .w").click();
+    await waitFor(() => Q("#sheet").classList.contains("open"), "card open");
+    p.log = [];
+    key(" ");
+    eq(p.log.filter(([k]) => k === "play" || k === "pause").length, 0, "video untouched: " + JSON.stringify(p.log));
+    A("closeCard()");
+    key(" ");
+    assert(p.log.some(([k]) => k === "play" || k === "pause"), "space works again after the card closes");
+  });
+  t("V1 yatay tam ekran + yanda metin: video sol sütunda, panelin altında kalmıyor", async () => {
+    await size(812, 375);
+    A("vpEnterFs()"); Q("#videoplay").classList.remove("in-push", "in-pop", "in-fade");
+    A("vpSideSet(true)");
+    await wait(100);
+    const fr = rect("#videoplay .vframe"), tx = rect("#videoplay .vplayer > .vtext");
+    assert(tx && tx.width > 0, "side text shown");
+    assert(fr.left <= 1 && fr.right <= tx.left + 1, `frame ${fr.left}..${fr.right}, panel from ${tx.left}`);
+    A("vpSideSet(false)");
+    A("vpExitFs()");
+  });
+  t("V5 dikey tam ekran, 'Alt' yeri, denetimler gizliyken altyazı gerçek kenarda", async () => {
+    await size(375, 812);
+    W.eval("state.settings.cap = Object.assign({}, CAP_DEF, state.settings.cap || {}, { yp: 1 }); applyCap();");
+    A("vpEnterFs()"); Q("#videoplay").classList.remove("in-push", "in-pop", "in-fade");
+    const p = lastP();
+    p.time = 5; A("vpTick(state.vp)");
+    const box = Q("#videoplay .vplayer");
+    box.classList.add("idle");
+    await wait(100);
+    const gap = box.getBoundingClientRect().bottom - rect("#videoplay .vcap").bottom;
+    assert(gap < 30, "idle: caption near the edge, gap " + gap);
+    box.classList.remove("idle");
+    await wait(50);
+    const gap2 = box.getBoundingClientRect().bottom - rect("#videoplay .vcap").bottom;
+    assert(gap2 > 90, "controls shown: caption keeps clear of them, gap " + gap2);
+    A("vpExitFs()");
+    noScriptErrors();
+    show_home();
+  });
+});
