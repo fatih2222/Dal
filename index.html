@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dal</title>
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#FBF1E7">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#FBF1E7">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F6F3">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#F7F6F3">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -17,7 +17,7 @@
 <style>
 /* =====================================================================
    Dal design system (2026-12, "soft"): calm, warm and rounded. Follow it for new screens.
-   - Default theme: warm light. Cream canvas (--bg #FBF1E7 fading to --bg2 #F8E6D6), white cards, warm brown text.
+   - Default theme: warm light. Cream canvas (--bg #F7F6F3), white cards, warm brown text.
      Roles: --bg --paper --card --read --ink --muted (>= 4.5:1) --line --rule --accent (lavender text/icons, >= 4.5:1)
      --accent-fill (filled buttons; --accent-ink on it >= 4.5:1) --accent-soft (tint: active tab, selected rows) --mark (butter
      highlighter) --danger --ok (success / known: amber gold). Pastels for tags and covers: --p-sky --p-peach --p-butter --p-lilac
@@ -29,12 +29,12 @@
    - Motion: 180-240ms ease-out, press scales to .98, sheets slide on --spring; none with reduced motion. Controls >= 44px.
    ===================================================================== */
 :root{
-  --bg:#FBF1E7; --bg2:#F8E6D6; --paper:#FFFFFF; --card:#FFFFFF; --read:#FFFDFA;
-  --ink:#2B211C; --muted:#6B5B52; --line:#EADCD0; --rule:#F1E6DC;
-  --accent:#5146E0; --accent-fill:#5B50F0; --accent-ink:#FFFFFF; --accent-soft:#ECEAFE; --ok:#8A5A00;
-  --mark:#F5D76E; --mark-soft:#FBEBB0; --danger:#B42318; --seg-on:var(--card);
-  --p-sky:#DCEAFB; --pi-sky:#1E4C85; --p-peach:#FCE3D6; --pi-peach:#8A3E1A; --p-butter:#FBEFC0; --pi-butter:#6E5200;
-  --p-lilac:#ECE6FD; --pi-lilac:#4B3B9A; --p-rose:#FBE0E7; --pi-rose:#8C2944;
+  --bg:#F7F6F3; --bg2:#F7F6F3; --paper:#FFFFFF; --card:#FFFFFF; --read:#FFFFFF;
+  --ink:#22252A; --muted:#5F6368; --line:#E6E4DF; --rule:#EFEDE8;
+  --accent:#4338CA; --accent-fill:#4F46E5; --accent-ink:#FFFFFF; --accent-soft:#EEF0FF; --ok:#B7791F;
+  --mark:#FDECC8; --mark-soft:#FDECC8; --danger:#C62828; --seg-on:var(--card);
+  --p-sky:#DCE8F8; --pi-sky:#2F5C8F; --p-peach:#F9E3D6; --pi-peach:#8A4B2A; --p-butter:#FBF1CC; --pi-butter:#7A5D00;
+  --p-lilac:#ECE8FB; --pi-lilac:#4B3FA8; --p-rose:#F8E1E7; --pi-rose:#8C3352;
   color-scheme:light;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
@@ -49,9 +49,9 @@
   --t-callout:1rem; --t-sub:.9375rem; --t-foot:.8125rem; --t-cap:.75rem; --t-cap2:.6875rem;
   --ease:cubic-bezier(.25,.1,.25,1); --ease-in:cubic-bezier(.42,0,1,1); --ease-out:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.2,.8,.2,1);
   --r-chip:999px; --r-field:16px; --r-group:22px; --r-card:22px; --r-btn:999px; --r-sheet:28px;
-  --sh-card:0 8px 24px rgba(120,80,50,.08),0 1px 2px rgba(120,80,50,.05);
-  --sh-float:0 12px 36px rgba(120,80,50,.14),0 2px 6px rgba(120,80,50,.06);
-  --hair:0 0 0 1px rgba(60,40,30,.06);
+  --sh-card:0 8px 24px rgba(20,20,30,.06),0 1px 2px rgba(20,20,30,.04);
+  --sh-float:0 12px 36px rgba(20,20,30,.12),0 2px 6px rgba(20,20,30,.05);
+  --hair:0 0 0 1px rgba(20,20,30,.06);
   --ab:2.75rem;
 }
 @media (prefers-color-scheme: dark){
@@ -955,7 +955,7 @@ body[data-view="home"] main.wrap,body[data-view="library"] main.wrap,body[data-v
 .abtitle.brand{font-family:var(--sans);font-style:normal;font-weight:800;font-size:1.25rem;letter-spacing:-.02em;color:var(--ink);text-transform:none;padding-left:.75rem}
 .sethead{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
 .vpop{background:var(--card);border-radius:16px;box-shadow:var(--sh-float);-webkit-backdrop-filter:none;backdrop-filter:none}
-.toast{background:#2B211C;color:#FFF8F2;border-radius:16px;box-shadow:var(--sh-float);-webkit-backdrop-filter:none;backdrop-filter:none}
+.toast{background:#22252A;color:#FFFFFF;border-radius:16px;box-shadow:var(--sh-float);-webkit-backdrop-filter:none;backdrop-filter:none}
 /* Tab bar: a white floating rounded bar; the active tab sits in a tinted pill. */
 .tabs{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:40rem;margin:0 auto;padding:.375rem;gap:.25rem;border-radius:24px;background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--sh-float),var(--hair);transition:transform .24s var(--ease-out)}
 .tabs.away,body.sheet-open .tabs,body.picking .tabs,body[data-view="loading"] .tabs{transform:translateY(calc(100% + 24px + env(safe-area-inset-bottom,0px)))}
@@ -1037,13 +1037,13 @@ mark,.hl{background:linear-gradient(transparent 55%,var(--mark) 55%);color:inher
 #libList{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.75rem;background:none;border-radius:0;box-shadow:none;overflow:visible}
 #libList li{display:block;padding:0;position:relative}
 #libList li::after{display:none}
-#libList .open{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:.25rem;width:100%;aspect-ratio:1/1;min-height:8rem;padding:1rem;border-radius:var(--r-card);overflow:hidden;color:#2B211C;box-shadow:var(--sh-card),var(--hair)}
+#libList .open{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:.25rem;width:100%;aspect-ratio:1/1;min-height:8rem;padding:1rem;border-radius:var(--r-card);overflow:hidden;color:#22252A;box-shadow:var(--sh-card),var(--hair)}
 #libList .open::after{display:none}
 #libList .open>*{position:relative;z-index:1}
-#libList .t{font-family:var(--sans);font-weight:800;font-size:var(--t-callout);line-height:1.2;letter-spacing:-.015em;color:#2B211C;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+#libList .t{font-family:var(--sans);font-weight:800;font-size:var(--t-callout);line-height:1.2;letter-spacing:-.015em;color:#22252A;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 #libList .m{margin:0;color:#5A4A40;font-size:var(--t-cap);font-weight:600}
 #libList .kind{color:#5A4A40}
-#libList .del{position:absolute;top:.375rem;right:.375rem;z-index:2;color:#2B211C;background:rgba(255,255,255,.55);border-radius:50%}
+#libList .del{position:absolute;top:.375rem;right:.375rem;z-index:2;color:#22252A;background:rgba(255,255,255,.55);border-radius:50%}
 .cover{border-radius:10px 16px 16px 10px;box-shadow:var(--sh-card),var(--hair)}
 /* Video list: soft cards with rounded thumbnails. */
 #vidList{display:grid;grid-template-columns:repeat(auto-fill,minmax(10rem,1fr));gap:.75rem;background:none;border-radius:0;box-shadow:none;overflow:visible}
