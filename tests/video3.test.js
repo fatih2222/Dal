@@ -147,9 +147,10 @@ suite("Video: yer imi ile tek dokunuşla ekleme", (t) => {
     eq(A('vSplitCombined("\\n\\nhttps://youtu.be/dQw4w9WgXcQ\\n\\n0:01\\nHello there")').rest, "0:01\nHello there");
     A("vFormClear()");
   });
-  t("üretilen yer imi kodu: javascript: adresi, gövdesi çalışır koda dönüşür, kendi adresini içerir", async () => {
+  t("üretilen yer imi kodu: kısa javascript: adresi, kendi adresini içerir; bm.js var ve çözümlenir", async () => {
     const code = A("dalBookmarklet()");
     assert(code.startsWith("javascript:"), "prefix");
+    assert(code.length < 600, "short loader: " + code.length);
     const body = code.slice("javascript:".length);
     new W.Function(body); // parses
     const base = A("dalBase()");
@@ -159,8 +160,13 @@ suite("Video: yer imi ile tek dokunuşla ekleme", (t) => {
     assert(!body.includes("__BASE__"), "placeholder replaced");
     assert(!body.includes("%"), "no percent sign (javascript: addresses are percent-decoded)");
     assert(!body.includes("\n"), "one line");
-    assert(!/[\u0000-\u0008]/.test(body), "no control characters");
-    assert(body.includes("#vadd="), "opens Dal with the payload");
+    assert(body.includes("bm.js") && body.includes("trustedTypes"), "loads bm.js through a Trusted Types policy");
+    assert(body.includes("alert("), "failures are shown");
+    const src = await (await fetch(base + "bm.js?" + Date.now())).text();
+    new W.Function(src); // bm.js parses
+    assert(src.includes("#vadd="), "opens Dal with the payload");
+    assert(src.includes("__dalB"), "reads the base from the loader");
+    assert(src.includes("/api/timedtext") && src.includes("PerformanceObserver"), "capture + refetch strategies");
     eq(Q("#vBmLink").getAttribute("href"), code, "the drag link carries the same code");
   });
   t("yer imi kodu YouTube dışında çalıştırılınca Türkçe uyarı kutusu çıkar (kod hatasız çalışıyor)", async () => {

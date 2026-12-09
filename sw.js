@@ -59,6 +59,7 @@ self.addEventListener("fetch", (e) => {
   const sameOrigin = url.origin === self.location.origin;
   if (!sameOrigin && !RUNTIME_HOSTS.includes(url.hostname)) return; // Wikipedia etc. stay network-only
   if (sameOrigin && /\/(tests|bench)\//.test(url.pathname)) return; // test and benchmark pages: always fresh
+  if (sameOrigin && /\/bm\.js$/.test(url.pathname)) return; // the bookmarklet code: never served from the saved copy
 
   // App files, fonts, PDF library: saved copy first, network if missing.
   e.respondWith(
