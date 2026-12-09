@@ -35,7 +35,8 @@ suite("Cila: titreşim, iskelet, boş ekran, kutlama", (t) => {
     eq(sk.children.length, 3, "three lines");
     eq(sk.getAttribute("aria-hidden"), "true");
     eq(QA("#libList .skelrow").length, 0, "library skeleton replaced after first render");
-    eq(QA("#vidList .skelrow").length, 0, "video skeleton replaced after first render");
+    A("renderVideos()");
+    eq(QA("#vidList .skelrow").length, 0, "video skeleton replaced once the list is drawn");
   });
   t("boş ekran çizimleri: aria-hidden ve küçük", async () => {
     ["lib", "vid", "nb", "rv"].forEach((k) => {

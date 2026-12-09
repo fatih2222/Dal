@@ -23,7 +23,7 @@ suite("İlerleme ekranı", (t) => {
     st.nb.log.push({ d: day(-1), k: "y", ok: true, g: 2 }, { d: day(0), k: "z", ok: false, g: 0 });
     eq(A("progressStats().streak"), 6, "-5..0 is six days");
     eq(A("progressStats().best"), 6);
-    eq(A("bestStreak(new Set(['2026-02-28','2026-03-01']))"), 1, "Feb 28 and Mar 1 are not consecutive in 2026");
+    eq(A("bestStreak(new Set(['2026-02-28','2026-03-01']))"), 2, "Feb 28 and Mar 1 are consecutive in 2026 (not a leap year)");
     eq(A("bestStreak(new Set(['2028-02-28','2028-02-29','2028-03-01']))"), 3, "leap day");
     clean();
   });
