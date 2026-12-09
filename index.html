@@ -1167,6 +1167,13 @@ body[data-view="home"] .fab,body[data-view="library"] .fab,body[data-view="video
 .vhow{margin-top:.75rem}
 .vhow ol{margin:.2rem 0 .6rem;padding-left:1.25rem;color:var(--muted);font-size:var(--t-foot)}
 .vhow li{padding:.125rem 0}
+/* One-tap add: the new video flashes in the list, the bookmarklet help. */
+#vidList li.vnew{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-card)}
+.vbmline{margin:.5rem 0 0}
+.vbmline .linkbtn{min-height:2.75rem;padding:0;color:var(--accent);font-weight:700;text-decoration:underline}
+.vempty .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+#vBm button.vpaste{margin:.25rem 0}
+.vbmdrag{display:inline-block;padding:.5rem 1rem;border:2px solid var(--accent);border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:700;text-decoration:none;cursor:grab}
 
 /* ----- (spacer: keep) ----- */
 
@@ -1430,7 +1437,7 @@ body[data-view="home"] .fab,body[data-view="library"] .fab,body[data-view="video
           <li>Videonun transkriptini (konuşmaların yazılı hali) kopyala. Aşağıda nasıl yapıldığı anlatılıyor.</li>
           <li>İkisini aşağıdaki forma yapıştırıp “Videoyu ekle”ye bas.</li>
         </ol>
-        <div class="acts"><button class="main" id="vGoForm" type="button">Video ekle</button></div>
+        <div class="acts"><button class="main" id="vGoForm" type="button">Video ekle</button><button id="vGoBm" type="button">Tek dokunuşla ekle (yer imi)</button></div>
       </div>
     </section>
     <section class="vsec" id="vidNew">
@@ -1448,6 +1455,7 @@ body[data-view="home"] .fab,body[data-view="library"] .fab,body[data-view="video
       </div>
       <textarea id="vTr" class="imptext" placeholder="Transkripti buraya yapıştır ya da .srt, .vtt, .txt dosyası seç"></textarea>
       <div class="vcheck vprev" id="vPrev" role="status" hidden></div>
+      <p class="hint vbmline"><button type="button" class="linkbtn" id="vHowBm">Daha kolayı: “Dal” yer imini kur</button></p>
       <details class="nbhow vhow" id="vHow">
         <summary>Transkripti nasıl kopyalarım?</summary>
         <p><b>Telefondan (YouTube uygulaması ya da Chrome):</b></p>
@@ -1470,6 +1478,21 @@ body[data-view="home"] .fab,body[data-view="library"] .fab,body[data-view="video
         <button id="vCancel" type="button" hidden>Vazgeç</button>
       </div>
       <p class="hint" id="vMsg" role="status"></p>
+    </section>
+    <section class="vsec" id="vidBm">
+      <details class="nbhow vhow" id="vBm">
+        <summary>Yer imini kur: tek dokunuşla ekle</summary>
+        <p>Bir kez kurarsan YouTube’da videoyu izlerken tek dokunuşla Dal’a ekleyebilirsin; transkripti elle kopyalamana gerek kalmaz. Yer imi yalnızca o sayfadaki altyazıyı okur, başka yere bir şey göndermez.</p>
+        <p><b>Android tablet ya da telefon (Chrome):</b></p>
+        <ol>
+          <li>Önce bu düğmeye bas: <button class="vpaste" id="vBmCopy" type="button">Kodu kopyala</button></li>
+          <li>Chrome’da herhangi bir sayfa aç. ⋮ menüsünden ☆ (yer imi ekle) simgesine bas, sonra ✎ (düzenle) simgesine dokun. Adı “Dal” yap. Adres kutusundaki her şeyi sil, kopyaladığın kodu yapıştır, kaydet.</li>
+          <li>YouTube’da bir video aç. Adres çubuğuna dokun, “Dal” yaz ve yıldız simgeli yer imine dokun (arama önerisine değil). Videonun üstünde küçük bir kutu çıkar: “Dal’a ekle”ye bas.</li>
+        </ol>
+        <p><b>Bilgisayar (Chrome):</b> bu düğmeyi yer imleri çubuğuna sürükle: <a id="vBmLink" class="vbmdrag" href="#">Dal’a ekle</a>. Sonra YouTube’da bir videoyu açıp ona tıkla.</p>
+        <p>Yer imi YouTube’un bilgisayar görünümünde çalışır. Tablette sayfa mobil görünümdeyse (adres m.youtube.com) Chrome’da ⋮ menüsünden “Masaüstü sitesi”ni işaretle, sayfa yenilenince yer imine tekrar dokun.</p>
+        <p>“İngilizce altyazı yok” derse o video bu yolla eklenemez. Kutu İngilizce olmayan bir metin gösterirse videonun transkript panelinde dili İngilizce yapıp yer imine tekrar dokun. “Kopyala” düğmesi bağlantıyı ve zamanlı transkripti panoya alır; ikisini birden “Videoyu ekle” formunun transkript kutusuna yapıştırabilirsin.</p>
+      </details>
     </section>
   </section>
 
@@ -7268,6 +7291,14 @@ $("#vGo").onclick = () => addVideo();
 $("#vCancel").onclick = () => vFormClear();
 // A transcript with a YouTube link in it fills an empty link field.
 function vTrLink() {
+  // The bookmarklet's "Kopyala" text (link, then the transcript) in the transcript box: the link moves to its own field.
+  const sp = vSplitCombined($("#vTr").value);
+  if (sp && (!$("#vUrl").value.trim() || ytId($("#vUrl").value) === ytId(sp.url))) {
+    $("#vUrl").value = sp.url;
+    $("#vTr").value = sp.rest;
+    vUrlCheck(true);
+    return;
+  }
   if ($("#vUrl").value.trim()) return;
   const l = ytLinkIn($("#vTr").value);
   if (l) { $("#vUrl").value = /^https?:/i.test(l.url) ? l.url : "https://" + l.url; vUrlCheck(true); }
@@ -7290,6 +7321,8 @@ async function vClip() {
 $("#vUrlPaste").onclick = async () => {
   const t = await vClip();
   if (t == null) return;
+  const sp = vSplitCombined(t);
+  if (sp) { $("#vUrl").value = sp.url; $("#vTr").value = sp.rest; vFormRefresh(); vMsg("Bağlantı ve transkript ayrı kutulara yerleştirildi."); return; }
   const l = ytLinkIn(t), id = ytId(t);
   if (!l && !id) { vMsg("Panodaki metinde YouTube bağlantısı yok.", true); return; }
   $("#vUrl").value = l ? (/^https?:/i.test(l.url) ? l.url : "https://" + l.url) : "https://youtu.be/" + id;
@@ -7305,6 +7338,345 @@ $("#vTrPaste").onclick = async () => {
   const p = parseTranscript(t), n = p.chapters.reduce((a, c) => a + c.sentences.length, 0);
   vMsg(n ? `Panodan yapıştırıldı: ${n} cümle${p.timed ? ", zamanlı" : ", zamansız"}.` : "Panodaki metinde okunabilen cümle bulunamadı.", !n);
 };
+/* ---------- One-tap add: the "Dal" bookmarklet (YouTube page → this app) ----------
+   The bookmarklet runs on the YouTube page, reads the timed transcript there (the player's caption file, else the page's
+   own transcript panel), and offers "Dal'a ekle": it opens <Dal>#vadd=<payload> in a new tab. The payload is JSON
+   {v:1,id,title,channel,dur,lines:[[sec,text],…]}, gzip-compressed when the browser can, then base64url. Nothing goes
+   through a server. Dal generates the code with its own address, so the local copy makes a bookmarklet for itself.
+   The code is one line without % or // (a javascript: address is percent-decoded and loses everything after a comment). */
+const BM_SRC = String.raw`(async function(){
+var B="__BASE__",D=document,L=location,R="dal-bm-box";
+function Q(x,r){return(r||D).querySelector(x)}
+function QA(x){return Array.prototype.slice.call(D.querySelectorAll(x))}
+function sl(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function mk(t,css,txt){var e=D.createElement(t);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;return e}
+function cl(){var o=Q("#"+R);if(o)o.remove()}
+function box(title,sub,btns,err){
+cl();
+var o=mk("div","position:fixed;left:0;right:0;margin:0 auto;bottom:16px;width:min(440px,calc(100vw - 24px));z-index:2147483647;background:#fff;color:#1F1B2E;border:2px solid "+(err?"#B3261E":"#7C3AED")+";border-radius:18px;padding:16px;font:16px/1.4 system-ui,sans-serif;box-shadow:0 8px 32px rgba(0,0,0,.4);box-sizing:border-box;text-align:left");
+o.id=R;
+o.append(mk("div","font-weight:700;font-size:17px;margin-bottom:4px;word-break:break-word",title));
+o.append(mk("div","color:"+(err?"#B3261E":"#5B5670")+";margin-bottom:12px;font-size:15px",sub));
+var row=mk("div","display:flex;gap:8px;flex-wrap:wrap");
+btns.forEach(function(b){
+var x=mk("button","flex:1 1 auto;min-height:48px;padding:0 16px;border-radius:24px;font:700 16px system-ui,sans-serif;cursor:pointer;border:2px solid #7C3AED;"+(b[2]?"background:#7C3AED;color:#fff":"background:#fff;color:#6D28D9"),b[0]);
+x.type="button";
+x.onclick=function(){b[1](x)};
+row.append(x)
+});
+o.append(row);
+D.body.append(o);
+return o
+}
+function fail(t,s){box(t,s,[["Kapat",cl]],1)}
+function sec(s){return String(s).trim().split(":").reduce(function(a,b){return a*60+(+b||0)},0)}
+function fmt(n){n=Math.max(0,Math.floor(n));var h=Math.floor(n/3600),m=Math.floor((n-h*3600)/60),s=n-h*3600-m*60;return(h?h+":"+(m<10?"0":"")+m:m)+":"+(s<10?"0":"")+s}
+try{
+var u=new URL(L.href),id=null;
+if(/(^|\.)youtube\.com$/.test(u.hostname)){
+id=u.searchParams.get("v");
+var mm=u.pathname.match(/^\/(?:shorts|live|embed)\/([\w-]{11})/);
+if(!id&&mm)id=mm[1]
+}
+if(!id||!/^[\w-]{11}$/.test(id)){fail("Önce bir YouTube videosu aç","Bu yer imi bir YouTube videosunun sayfasında çalışır. Videoyu aç, sonra yer imine tekrar dokun.");return}
+box("Dal","Altyazı aranıyor…",[["Kapat",cl]]);
+var meta=null,caps=null;
+function take(p){
+if(!p||!p.videoDetails||p.videoDetails.videoId!==id)return;
+if(!meta)meta=p.videoDetails;
+var t=p.captions&&p.captions.playerCaptionsTracklistRenderer&&p.captions.playerCaptionsTracklistRenderer.captionTracks;
+if(!caps&&t&&t.length)caps=t
+}
+try{var pl=Q("#movie_player")||Q(".html5-video-player");if(pl&&pl.getPlayerResponse)take(pl.getPlayerResponse())}catch(e){}
+try{take(window.ytInitialPlayerResponse)}catch(e){}
+if(!caps){
+try{
+var html=await(await fetch("/watch?v="+id,{credentials:"include"})).text();
+var mt=html.match(/ytInitialPlayerResponse\s*=\s*(\{[\s\S]+?\})\s*;\s*(?:var\s|<\/script>)/);
+if(mt)take(JSON.parse(mt[1]))
+}catch(e){}
+}
+var lines=[],how="";
+if(caps){
+var en=caps.filter(function(t){return/^en($|[-_])/i.test(t.languageCode||"")});
+var tr=en.filter(function(t){return t.kind!=="asr"})[0]||en[0],tl="";
+if(!tr){tr=caps.filter(function(t){return t.isTranslatable!==false})[0];tl="&tlang=en"}
+if(tr&&tr.baseUrl){
+try{
+var cu=new URL(tr.baseUrl,L.href);
+cu.protocol=L.protocol;cu.host=L.host;
+cu.searchParams.set("fmt","json3");
+var tu=cu.toString()+tl;
+var txt=await(await fetch(tu,{credentials:"include"})).text();
+if(txt&&txt.length>20){
+var j=JSON.parse(txt);
+(j.events||[]).forEach(function(e){
+if(!e.segs)return;
+var s=e.segs.map(function(g){return g.utf8||""}).join("").replace(/\s+/g," ").trim();
+if(s)lines.push([Math.floor((e.tStartMs||0)/1000),s])
+});
+how="a"
+}
+}catch(e){}
+}
+}
+function evs(j,out){
+(j.events||[]).forEach(function(e){
+if(!e.segs)return;
+var s=e.segs.map(function(g){return g.utf8||""}).join("").replace(/\s+/g," ").trim();
+if(s)out.push([Math.floor((e.tStartMs||0)/1000),s])
+})
+}
+if(lines.length<2){
+var pp=Q("#movie_player")||Q(".html5-video-player"),on=false;
+function seen(){
+var es=performance.getEntriesByType("resource");
+for(var q=es.length-1;q>=0;q--){
+var n=es[q].name;
+if(n.indexOf("/api/timedtext")>0&&n.indexOf("pot=")>0&&n.indexOf("v="+id)>0&&/[?&]lang=en(&|$)/.test(n)&&n.indexOf("tlang=")<0)return n
+}
+return null
+}
+try{
+var su=seen();
+if(!su&&pp&&pp.setOption){
+box("Dal","İngilizce altyazı okunuyor…",[["Kapat",cl]]);
+pp.loadModule("captions");on=true;
+pp.setOption("captions","track",{languageCode:"en"});
+var nz=0,wa=0;
+for(var z=0;z<160&&nz<28&&!(su=seen());z++){
+if(pp.classList.contains("ad-showing")){
+if(!wa)box("Dal","Reklam bitince altyazı okunacak…",[["Kapat",cl]]);
+nz=0;wa=1
+}else{
+if(wa){pp.setOption("captions","track",{languageCode:"en"});wa=0}
+nz++
+}
+await sl(250)
+}
+}
+if(su){
+var t2=await(await fetch(su,{credentials:"include"})).text();
+if(t2&&t2.length>20){var l2=[];evs(JSON.parse(t2),l2);if(l2.length>1){lines=l2;how="p"}}
+}
+}catch(e){}
+if(on){try{pp.unloadModule("captions")}catch(e){}}
+}
+if(lines.length<2){
+var S="ytd-transcript-segment-renderer,ytm-transcript-segment-renderer,transcript-segment-view-model";
+box("Dal","Transkript paneli açılıyor…",[["Kapat",cl]]);
+var clicked=false;
+for(var i=0;i<36&&!Q(S);i++){
+if(!clicked){
+var bt=Q("ytd-video-description-transcript-section-renderer button")||Q("ytm-video-description-transcript-section-renderer button")||Q("[target-id=engagement-panel-searchable-transcript] button")||Q("button[aria-label*=ranscript],button[aria-label*=ranskript]");
+if(bt){bt.click();clicked=true}
+}
+await sl(250)
+}
+await sl(300);
+var got=[];
+QA(S).forEach(function(e){
+var a=Q(".segment-timestamp,.ytwTranscriptSegmentViewModelTimestamp,[class*=imestamp]:not([class*=A11y])",e),b=Q(".segment-text,[role=text],.ytAttributedStringHost,yt-formatted-string",e);
+var tt=a?a.textContent.trim():"",x=(b&&b!==a?b.textContent:"").replace(/\s+/g," ").trim();
+if(/^\d+(:\d{1,2}){1,2}$/.test(tt)&&x)got.push([sec(tt),x])
+});
+if(got.length>lines.length){lines=got;how="b"}
+}
+if(lines.length<2){
+if(caps&&!caps.some(function(t){return/^en($|[-_])/i.test(t.languageCode||"")}))fail("İngilizce altyazı yok","Bu videonun İngilizce altyazısı bulunamadı. Başka bir video dene.");
+else if(!caps&&!Q("ytd-video-description-transcript-section-renderer,ytm-video-description-transcript-section-renderer"))fail("Bu videoda altyazı yok","Videonun altyazısı ya da transkripti bulunamadı. Altyazılı bir video seç.");
+else if(/^m\./.test(L.hostname))fail("Mobil sitede transkript alınamadı","Chrome’da ⋮ menüsünden “Masaüstü sitesi”ni işaretle, sayfa yenilenince yer imine tekrar dokun.");
+else fail("Transkript alınamadı","YouTube altyazıyı vermedi. Sayfayı yenileyip yer imine bir kez daha dokun; olmazsa transkripti elle kopyala.");
+return
+}
+var title=(meta&&meta.title)||D.title.replace(/\s*-\s*YouTube$/,""),ch=(meta&&meta.author)||"",dur=+((meta&&meta.lengthSeconds)||0);
+if(!dur){var vd=Q("video");if(vd&&isFinite(vd.duration))dur=Math.round(vd.duration)}
+var json=JSON.stringify({v:1,id:id,title:title.slice(0,200),channel:ch.slice(0,100),dur:dur,lines:lines});
+var bytes=new TextEncoder().encode(json);
+try{
+var cs=new CompressionStream("gzip"),w=cs.writable.getWriter();
+w.write(bytes);w.close();
+bytes=new Uint8Array(await new Response(cs.readable).arrayBuffer())
+}catch(e){}
+var bin="";
+for(var k=0;k<bytes.length;k+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(k,k+8192));
+var pay=btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+var link=B+"#vadd="+pay;
+var plain="https://www.youtube.com/watch?v="+id+"\n\n"+lines.map(function(l){return fmt(l[0])+"\n"+l[1]}).join("\n");
+function copy(btn){
+var done=function(){btn.textContent="Kopyalandı"};
+var old=function(){
+var ta=mk("textarea","position:fixed;left:0;top:0;opacity:0");
+ta.value=plain;D.body.append(ta);ta.focus();ta.select();
+var ok=false;
+try{ok=D.execCommand("copy")}catch(e){}
+ta.remove();
+if(ok)done();else btn.textContent="Kopyalanamadı"
+};
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(plain).then(done,old);
+else old()
+}
+var wd=lines.slice(0,60).map(function(l){return l[1]}).join(" ").toLowerCase().match(/[a-zçğıöşü']+/g)||[],en=wd.filter(function(w){return/^(the|and|to|of|is|that|you|in|it|we|a|i|this|for|was|have)$/.test(w)}).length,eng=wd.length<8||en/wd.length>0.12;
+var o=box(title,lines.length+" satır, zamanlı"+(ch?" · "+ch:"")+(eng?"":". Metin İngilizce görünmüyor: YouTube senin dilindeki transkripti verdi. Transkript panelinde dili İngilizce yapıp yer imine tekrar dokun."),[
+["Dal’a ekle",function(){window.open(link,"_blank")},1],
+["Kopyala",copy],
+["Kapat",cl]
+],!eng);
+o.setAttribute("data-dal-lines",String(lines.length));
+o.setAttribute("data-dal-how",how);
+o.__dal={link:link,plain:plain,lines:lines,title:title,channel:ch,dur:dur,how:how}
+}catch(e){fail("Bir şey ters gitti",String(e&&e.message||e))}
+})();`;
+function dalBase() { return location.origin + location.pathname.replace(/index\.html$/, ""); }
+function dalBookmarklet() { return "javascript:" + BM_SRC.replace("__BASE__", dalBase()).replace(/\n\s*/g, " "); }
+const VADD_MAX = 4e6;
+function vaddHash() {
+  const h = location.hash || "";
+  return h.startsWith("#vadd=") ? h.slice(6) : null;
+}
+function cleanVaddHash() {
+  try { history.replaceState(history.state, "", location.pathname + location.search); } catch (e) {}
+}
+// base64url (gzip or plain JSON) → the validated payload: { id, title, channel, dur, lines }. Throws a Turkish message.
+async function vaddDecode(s) {
+  const BAD = "Bağlantıdaki video bilgisi okunamadı. Yer imine YouTube sayfasında tekrar dokunup yeni bağlantıyı aç.";
+  if (!s || s.length > VADD_MAX) throw new Error(BAD);
+  let bytes;
+  try {
+    const b = s.replace(/-/g, "+").replace(/_/g, "/");
+    const bin = atob(b + "===".slice((b.length + 3) % 4));
+    bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  } catch (e) { throw new Error(BAD); }
+  if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
+    if (typeof DecompressionStream === "undefined") throw new Error("Bu tarayıcı sıkıştırılmış bağlantıyı açamıyor. Yer imindeki “Kopyala”yı kullan.");
+    try { bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()); }
+    catch (e) { throw new Error(BAD); }
+  }
+  let j;
+  try { j = JSON.parse(new TextDecoder().decode(bytes)); } catch (e) { throw new Error(BAD); }
+  if (!j || j.v !== 1 || typeof j.id !== "string" || !/^[\w-]{11}$/.test(j.id) || !Array.isArray(j.lines)) throw new Error(BAD);
+  const lines = [];
+  for (const l of j.lines.slice(0, 20000)) {
+    if (!Array.isArray(l) || typeof l[0] !== "number" || !isFinite(l[0]) || typeof l[1] !== "string") continue;
+    const t = String(l[1]).replace(/\s+/g, " ").trim();
+    if (t) lines.push([Math.max(0, Math.floor(l[0])), t]);
+  }
+  if (lines.length < 1) throw new Error("Bağlantıda transkript satırı yok.");
+  return { id: j.id, title: String(j.title || "").trim().slice(0, 200), channel: String(j.channel || "").trim().slice(0, 100), dur: j.dur > 0 && j.dur < 1e5 ? Math.round(j.dur) : 0, lines };
+}
+const vaddRaw = (d) => d.lines.map((l) => fmtTime(l[0]) + "\n" + l[1]).join("\n");
+// Opens the Video tab and puts the form's link, title and transcript from the payload (so nothing is lost when saving is not possible).
+function vaddFill(d, raw) {
+  $("#vUrl").value = "https://www.youtube.com/watch?v=" + d.id;
+  $("#vTitle").value = d.title;
+  $("#vTr").value = raw;
+  vFormRefresh();
+}
+function vaddMark(id) {
+  const li = document.querySelector(`#vidList li[data-id="${id}"]`);
+  if (!li) return;
+  li.classList.add("vnew");
+  if (li.scrollIntoView) li.scrollIntoView({ block: "center" });
+  setTimeout(() => li.classList.remove("vnew"), 4000);
+}
+// The whole flow for "#vadd=…". The video screen is shown first (so the start screen never covers it) and the answer follows.
+async function vaddRun(payload) {
+  showVideos();
+  vMsg("Dal’a gönderilen video okunuyor…");
+  let d;
+  try { d = await vaddDecode(payload); } catch (e) { vMsg(e.message, true); return; }
+  if (curView() !== "video") return;
+  const raw = vaddRaw(d), p = parseTranscript(raw);
+  if (!vSentCount(p)) { vMsg("Bağlantıdaki transkriptten okunabilir cümle çıkmadı.", true); return; }
+  if (state.loadFailed || state.readOnly) {
+    vaddFill(d, raw);
+    vMsg(state.loadFailed ? "Dal’ın verileri okunamadı, bu yüzden hiçbir şey kaydedilmiyor. Video bilgisi forma yazıldı; sorun geçince “Videoyu ekle”ye bas." : "Dal başka bir pencerede açık, bu pencerede kayıt yapılmıyor. Video bilgisi forma yazıldı; diğer pencerede ekleyebilirsin.", true);
+    return;
+  }
+  const other = state.videos.find((x) => x.videoId === d.id);
+  if (other) {
+    const same = vKey(p.chapters) === vKey(other.chapters);
+    const open = () => { vFormClear(); openVideo(other.id); };
+    if (same) { vAsk(`Bu video zaten listende: “${other.title}”. Transkripti de aynı.`, [["Var olanı aç", open, true]]); vaddMark(other.id); return; }
+    const lose = vUsed(other) && !!other.chapters.length;
+    vAsk(`Bu video zaten listende: “${other.title}”. Transkriptini YouTube’dan gelen zamanlı metinle değiştirebilirsin${lose ? " (bu videoda dokunduğun kelimelerin işaretleri silinir; Defter’deki kelimelerin kalır)" : ""} ya da var olanı açabilirsin.`, [
+      ["Transkriptini değiştir", () => { vSetTranscript(other, raw, p); if (d.channel && !other.channel) other.channel = d.channel; if (d.dur && !other.dur) other.dur = d.dur; saveDoc(other); vFormClear(); renderVideos(); vaddMark(other.id); toast("Transkript değiştirildi."); }, true],
+      ["Var olanı aç", open],
+    ]);
+    vaddMark(other.id);
+    return;
+  }
+  const v = {
+    kind: "video", id: "v" + Date.now().toString(36), videoId: d.id, title: d.title || "Video", chapters: p.chapters, timed: p.timed, raw, parseV: PARSE_V, splitV: SPLIT_V,
+    createdAt: Date.now(), pos: 0, dur: d.dur || 0, target: round(targetScore()),
+    units: [], taps: [], phrasal: [], terms: [], sentHelps: [], translations: {}, simplified: {}, sentTr: {}, structure: {},
+  };
+  if (d.channel) v.channel = d.channel;
+  state.videos.unshift(v);
+  saveDoc(v);
+  vFormClear();
+  if (!vLooksEnglish(p.chapters)) vMsg("Metin İngilizce görünmüyor: YouTube senin dilindeki transkripti vermiş olabilir. Videoyu açıp Düzenle’den doğru transkripti yapıştırabilirsin.", true);
+  renderVideos();
+  vaddMark(v.id);
+  toastUndo(`Video eklendi: “${v.title}”`, () => {
+    if (!vById(v.id)) return;
+    deleteVideo(v);
+    toast("Eklenen video kaldırıldı.");
+  }, 7000);
+}
+// "Kopyala" text from the bookmarklet (link, blank line, timed lines) pasted anywhere: { url, rest } when the first line
+// is a YouTube link and more text follows, else null.
+function vSplitCombined(text) {
+  const t = String(text || "").replace(/\r\n?/g, "\n").replace(/^\s+/, "");
+  const nl = t.indexOf("\n");
+  if (nl < 0) return null;
+  const first = t.slice(0, nl).trim(), rest = t.slice(nl + 1).replace(/^\s+/, "");
+  const l = ytLinkIn(first);
+  if (!l || !rest || first.replace(l.url, "").trim()) return null;
+  return { url: /^https?:/i.test(l.url) ? l.url : "https://" + l.url, rest };
+}
+// A multi-line paste into the link field (a url input would drop the line breaks) is split into link + transcript.
+$("#vUrl").addEventListener("paste", (e) => {
+  const c = e.clipboardData && e.clipboardData.getData("text");
+  const s = vSplitCombined(c);
+  if (!s) return;
+  e.preventDefault();
+  $("#vUrl").value = s.url;
+  $("#vTr").value = s.rest;
+  vFormRefresh();
+  vMsg("Bağlantı ve transkript ayrı kutulara yerleştirildi.");
+});
+/* "Yer imini kur" help (inside the Video tab): the code to copy, and a link to drag on a computer. */
+function vBmInit() {
+  const a = $("#vBmLink");
+  if (!a) return;
+  a.setAttribute("href", dalBookmarklet());
+  a.onclick = (e) => { e.preventDefault(); toast("Bu düğmeye basma: yer imleri çubuğuna sürükle."); };
+}
+async function vBmCopy() {
+  const code = dalBookmarklet(), btn = $("#vBmCopy");
+  let ok = false;
+  try { await navigator.clipboard.writeText(code); ok = true; } catch (e) {}
+  if (!ok) {
+    const ta = el("textarea");
+    ta.value = code; ta.style.cssText = "position:fixed;left:0;top:0;opacity:0";
+    document.body.append(ta); ta.focus(); ta.select();
+    try { ok = document.execCommand("copy"); } catch (e) {}
+    ta.remove();
+  }
+  btn.textContent = ok ? "Kopyalandı" : "Kopyalanamadı";
+  vMsg(ok ? "Yer imi kodu kopyalandı. Şimdi 2. adımdaki gibi yer imine yapıştır." : "Kod kopyalanamadı. Bu tarayıcıda panoya yazma izni yok.", !ok);
+  setTimeout(() => { btn.textContent = "Kodu kopyala"; }, 3000);
+}
+$("#vBmCopy").onclick = () => vBmCopy();
+vBmInit();
+function vBmOpen() {
+  const d = $("#vBm");
+  d.open = true;
+  nextFrame(() => { if (d.scrollIntoView) d.scrollIntoView({ block: "start" }); });
+}
+$("#vGoBm").onclick = () => vBmOpen();
+$("#vHowBm").onclick = (e) => { e.preventDefault(); vBmOpen(); };
 // Shared to Dal from another app (share_target in the manifest: ./?share&title=…&text=…&url=…). The add form opens
 // with the YouTube link and the title filled in; the address loses the shared values first, so a reload or the
 // history never shares again (and the back guard, added afterwards by show(), sits on the clean address).
@@ -10544,8 +10916,11 @@ try { performance.mark("dal-shell"); } catch (e) {}
   // Opened by sharing a link to Dal: the Video tab's add form.
   const sh = shareParams();
   if (sh) bootStep("share", () => openShared(sh));
+  // Opened by the YouTube bookmarklet ("Dal'a ekle"): #vadd=…, cleaned from the address first like the share values.
+  const va = sh ? null : vaddHash();
+  if (va != null) { cleanVaddHash(); bootStep("vadd", () => { vaddRun(va).catch((e) => logErr("vadd", e)); }); }
   bootStep("daily", () => renderDaily());
-  if (!sh && (!TEST_MODE || new URLSearchParams(location.search).has("onb"))) bootStep("onb", () => { if (onbShouldShow()) openOnboarding(); });
+  if (!sh && va == null && (!TEST_MODE || new URLSearchParams(location.search).has("onb"))) bootStep("onb", () => { if (onbShouldShow()) openOnboarding(); });
   // Whatever happened above, the start screen is a usable Oku page.
   if (curView() === "home" && $("#home").hidden) bootStep("home", () => show("home"));
   try { performance.mark("dal-ready"); } catch (e) {}
