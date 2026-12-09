@@ -1067,6 +1067,43 @@ body[data-view="home"] .fab,body[data-view="library"] .fab,body[data-view="video
 /* ===== end of base design (keep this line) ===== */
 
 /* ===== 2.0 · video (B): video-area styles go right below this line ===== */
+/* List tools: filter chips + sort, badges and last-watched line on the cards, the empty state, the undo bar. */
+.vtools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem .75rem;margin:0 0 .75rem}
+.vfilter{display:flex;flex-wrap:wrap;gap:.5rem}
+.vfilter .chip{min-height:2.75rem}
+.vsortl{display:flex;align-items:center;gap:.5rem;font-size:var(--t-sub);color:var(--muted)}
+.vsortl select{min-height:2.75rem;max-width:11rem;padding:0 .75rem;border:1px solid var(--line);border-radius:var(--r-chip);background:var(--paper);color:var(--ink);font:inherit;font-size:var(--t-sub)}
+.vinfo .vchan{color:var(--muted);font-size:var(--t-cap);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vtags{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem;font-size:var(--t-cap);color:var(--muted)}
+.vbadge{display:inline-block;padding:.0625rem .5rem;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:var(--t-cap);line-height:1.5}
+.vbadge.done{background:var(--surf);color:var(--ok)}
+.vbadge.none{background:var(--surf);color:var(--muted)}
+.vempty{padding:1rem;border:1px solid var(--line);border-radius:var(--r-card);background:var(--paper);color:var(--ink)}
+.vempty ol{margin:.5rem 0 0;padding-left:1.25rem;color:var(--muted)}
+.vempty li{padding:.125rem 0}
+.vempty .acts{margin-top:1rem}
+.vundo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(6.5rem + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:.75rem;max-width:calc(100vw - 1.5rem);padding:.25rem .5rem .25rem 1rem;border-radius:999px;background:var(--ink);color:var(--bg);font-size:var(--t-sub);box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.vundo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vundo button{flex:none;min-height:2.75rem;padding:0 1rem;border:0;border-radius:999px;background:transparent;color:inherit;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+/* Add form: step numbers, the live link check and the transcript preview, the "how to copy" help. */
+.vstep{display:inline-grid;place-items:center;width:1.375rem;height:1.375rem;margin-right:.25rem;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:var(--t-cap);font-weight:700;letter-spacing:0}
+.vcheck{display:flex;flex-direction:column;gap:.25rem;margin:.5rem 0 0;padding:.625rem .875rem;border:1px solid var(--line);border-radius:var(--r-field);background:var(--paper);color:var(--ink);font-size:var(--t-sub)}
+.vcheck[hidden]{display:none}
+.vcheck.ok{border-color:var(--accent)}
+.vcheck.warn{border-color:var(--ok)}
+.vcheck.bad{border-color:var(--danger);color:var(--danger)}
+.vcheck.wait{color:var(--muted)}
+.vcheck > .vthumb{width:6.5rem;align-self:flex-start}
+#vUrlInfo:not(.bad):not(.wait){flex-direction:row;align-items:center;gap:.75rem}
+.vct{display:flex;flex-direction:column;gap:.125rem;min-width:0}
+.vct span{color:var(--muted);font-size:var(--t-cap)}
+.vprev b{font-weight:700}
+.vprev .vsample,.vprev .vchaps{color:var(--muted);font-size:var(--t-cap)}
+.vprev .vwarn2{color:var(--ink);font-size:var(--t-cap)}
+.vprev.bad span{color:var(--muted);font-size:var(--t-cap)}
+.vhow{margin-top:.75rem}
+.vhow ol{margin:.2rem 0 .6rem;padding-left:1.25rem;color:var(--muted);font-size:var(--t-foot)}
+.vhow li{padding:.125rem 0}
 
 /* ----- (spacer: keep) ----- */
 
@@ -1168,37 +1205,68 @@ body[data-view="home"] .fab,body[data-view="library"] .fab,body[data-view="video
   <section id="video" hidden>
     <h1>Video</h1>
     <section class="lib" id="vidLib">
+      <div class="vtools" id="vidTools" hidden>
+        <div class="vfilter" id="vidFilter" role="group" aria-label="Videoları süz">
+          <button type="button" class="chip" data-f="all" aria-pressed="true">Hepsi</button>
+          <button type="button" class="chip" data-f="going" aria-pressed="false">Devam eden</button>
+          <button type="button" class="chip" data-f="done" aria-pressed="false">Biten</button>
+        </div>
+        <label class="vsortl">Sırala <select id="vidSort" aria-label="Sıralama">
+          <option value="recent">Son izlenen</option>
+          <option value="added">Yeni eklenen</option>
+          <option value="title">Ada göre</option>
+        </select></label>
+      </div>
       <input id="vidSearch" class="nbsearch" type="search" autocomplete="off" placeholder="Videolarda ara" aria-label="Videolarda ara" hidden>
       <ul id="vidList"></ul>
       <p class="empty" id="vidNone" hidden>Bu aramaya uyan video yok.</p>
-      <p class="empty" id="vidEmpty">Henüz video yok. Aşağıdan bir YouTube videosu ve transkriptini ekle; videoyu izlerken metnini okur, kelimelere dokunursun.</p>
+      <div class="empty vempty" id="vidEmpty">
+        <p><b>Henüz video yok.</b> Videoyu izlerken konuşmanın yazısını okur, bilmediğin kelimelere dokunursun.</p>
+        <ol>
+          <li>İngilizce bir YouTube videosunun bağlantısını kopyala.</li>
+          <li>Videonun transkriptini (konuşmaların yazılı hali) kopyala. Aşağıda nasıl yapıldığı anlatılıyor.</li>
+          <li>İkisini aşağıdaki forma yapıştırıp “Videoyu ekle”ye bas.</li>
+        </ol>
+        <div class="acts"><button class="main" id="vGoForm" type="button">Video ekle</button></div>
+      </div>
     </section>
     <section class="vsec" id="vidNew">
       <h2 id="vFormHead">Yeni video</h2>
       <p class="lvl">İngilizce bir YouTube videosunun bağlantısını ve transkriptini (konuşmaların yazılı hali) ekle. Transkripti sonra da ekleyebilirsin.</p>
-      <label class="vfl" for="vUrl">YouTube bağlantısı</label>
+      <label class="vfl" for="vUrl"><span class="vstep">1</span> YouTube bağlantısı</label>
       <div class="vurlrow"><input id="vUrl" class="nbsearch" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://youtu.be/…"><button class="vpaste" id="vUrlPaste" type="button" aria-label="Bağlantıyı panodan yapıştır">Yapıştır</button></div>
+      <div class="vcheck" id="vUrlInfo" role="status" hidden></div>
       <label class="vfl" for="vTitle">Başlık <span class="opt">(isteğe bağlı)</span></label>
       <input id="vTitle" class="nbsearch" type="text" autocomplete="off" placeholder="Boş bırakırsan YouTube’dan alınır">
-      <label class="vfl" for="vTr">Transkript</label>
+      <label class="vfl" for="vTr"><span class="vstep">2</span> Transkript</label>
       <div class="vtrrow">
         <button class="vpaste" id="vTrPaste" type="button" aria-label="Transkripti panodan yapıştır">Panodan yapıştır</button>
         <span class="filebtn">Dosya seç<input type="file" id="vFile" accept=".srt,.vtt,.txt,text/plain,text/vtt" aria-label="Transkript dosyası seç (.srt, .vtt, .txt)"></span>
       </div>
       <textarea id="vTr" class="imptext" placeholder="Transkripti buraya yapıştır ya da .srt, .vtt, .txt dosyası seç"></textarea>
+      <div class="vcheck vprev" id="vPrev" role="status" hidden></div>
+      <details class="nbhow vhow" id="vHow">
+        <summary>Transkripti nasıl kopyalarım?</summary>
+        <p><b>Telefondan (YouTube uygulaması ya da Chrome):</b></p>
+        <ol>
+          <li>Videoyu aç ve başlığın altındaki açıklamayı genişlet (“…daha fazla”).</li>
+          <li>En altta “Transkripti göster”e bas. Zamanlı satırlar açılır. (Chrome’da görünmezse ⋮ menüsünden “Masaüstü sitesi”ni aç.)</li>
+          <li>Bir satıra uzun bas, “Tümünü seç”, sonra “Kopyala”.</li>
+          <li>Buraya dön ve “Panodan yapıştır”a bas.</li>
+        </ol>
+        <p><b>Bilgisayardan:</b></p>
+        <ol>
+          <li>Videoyu youtube.com’da aç, açıklamayı genişlet, “Transkripti göster”e bas.</li>
+          <li>Paneldeki metni baştan sona seç, kopyala (Ctrl+C); kendine e-posta ya da not olarak gönder, telefonda yapıştır.</li>
+        </ol>
+        <p>Altyazı dosyan (.srt, .vtt) varsa “Dosya seç” ile de ekleyebilirsin. Zamanı olmayan düz metin de olur; o zaman yalnızca okunur, videoyla birlikte ilerlemez. Bazı videolarda transkript yoktur: videoyu transkriptsiz ekleyip sonra tamamlayabilirsin.</p>
+        <p>Kısayol: YouTube’da Paylaş → Dal’ı seçersen bağlantı kendiliğinden gelir.</p>
+      </details>
       <div class="acts">
         <button class="main" id="vGo" type="button">Videoyu ekle</button>
         <button id="vCancel" type="button" hidden>Vazgeç</button>
       </div>
       <p class="hint" id="vMsg" role="status"></p>
-      <details class="nbhow">
-        <summary>Transkripti nasıl kopyalarım?</summary>
-        <p>1. Bilgisayarda videoyu youtube.com’da aç.</p>
-        <p>2. Videonun altındaki açıklamayı genişlet ve en alttaki “Transkripti göster” düğmesine bas. Sağda zamanlı satırlarla bir panel açılır.</p>
-        <p>3. Paneldeki metnin tamamını seç: ilk satırın başından son satırın sonuna kadar fareyle sürükle, sonra kopyala (Ctrl+C).</p>
-        <p>4. Kopyaladığın metni telefona geçir (kendine e-posta ya da not olarak gönder) ve bu kutuya yapıştır. Zamanlar da gelirse metin videoyla birlikte ilerler.</p>
-        <p>Altyazı dosyan (.srt, .vtt) varsa onu da seçebilirsin. Zaman bilgisi olmayan düz metin de olur; o zaman yalnızca okunur, videoyla eşleşmez.</p>
-      </details>
     </section>
   </section>
 
@@ -5985,15 +6053,16 @@ function vMsg(t, err, field) {
 }
 const vSentCount = (v) => v.chapters.reduce((a, c) => a + c.sentences.length, 0);
 // The video's title from YouTube's oEmbed service (allowed from any page), and whether its frame is upright (a Short):
-// { title, tall }; title "" when it cannot be reached.
+// { title, tall, channel, status }; title "" when it cannot be reached. status: 0 = no answer (offline, slow),
+// otherwise YouTube's HTTP status (404/400 = no such video, 401/403 = private or not allowed to play elsewhere).
 async function ytInfo(id) {
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 6000);
   try {
     const r = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id), { signal: ctl.signal });
-    if (!r.ok) return { title: "", tall: false };
+    if (!r.ok) return { title: "", tall: false, channel: "", status: r.status || 0 };
     const j = (await r.json()) || {};
-    return { title: String(j.title || "").trim().slice(0, 200), tall: j.width > 0 && j.height > j.width };
-  } catch (e) { return { title: "", tall: false }; } finally { clearTimeout(tm); }
+    return { title: String(j.title || "").trim().slice(0, 200), tall: j.width > 0 && j.height > j.width, channel: String(j.author_name || "").trim().slice(0, 100), status: 200 };
+  } catch (e) { return { title: "", tall: false, channel: "", status: 0 }; } finally { clearTimeout(tm); }
 }
 function showVideos() {
   show("video");
@@ -6002,30 +6071,75 @@ function showVideos() {
 }
 // Most recently opened first (added counts as opened).
 const vLast = (v) => v.openedAt || v.createdAt || 0;
-// More than V_SEARCH_MIN videos: a search box over the list (titles).
-const V_SEARCH_MIN = 8;
+// More than V_SEARCH_MIN videos: a search box over the list (titles). From V_TOOLS_MIN on: filter chips and sorting.
+const V_SEARCH_MIN = 8, V_TOOLS_MIN = 3;
 const vFold = (s) => String(s || "").toLocaleLowerCase("tr").replace(/ı/g, "i").normalize("NFD").replace(/[̀-ͯ]/g, "");
+// Where a video stands: "done" (watched to the end, or marked), "going" (started), "new".
+function vStatus(v) {
+  if (v.finished) return "done";
+  if (v.dur > 0 && (v.pos || 0) > 0 && v.pos >= v.dur - 15) return "done";
+  return (v.pos || 0) > 10 ? "going" : "new";
+}
+const V_STATUS_LABEL = { done: "Bitti", going: "Devam ediyor", new: "Yeni" };
+// "bugün", "dün", "3 gün önce", "2 hafta önce", "4 ay önce" (calendar days, local time).
+function vAgo(ts) {
+  const a = new Date(ts), b = new Date();
+  const n = Math.max(0, Math.round((new Date(b.getFullYear(), b.getMonth(), b.getDate()) - new Date(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5));
+  if (n === 0) return "bugün";
+  if (n === 1) return "dün";
+  if (n < 14) return n + " gün önce";
+  if (n < 60) return Math.round(n / 7) + " hafta önce";
+  return Math.round(n / 30) + " ay önce";
+}
+state.vFilter = "all"; state.vSort = "recent";
+const vSorters = {
+  recent: (a, b) => vLast(b) - vLast(a),
+  added: (a, b) => (b.createdAt || 0) - (a.createdAt || 0),
+  title: (a, b) => String(a.title).localeCompare(String(b.title), "tr"),
+};
 function renderVideos() {
-  const ul = $("#vidList"), sb = $("#vidSearch");
+  const ul = $("#vidList"), sb = $("#vidSearch"), tools = $("#vidTools");
   ul.innerHTML = "";
   sb.hidden = state.videos.length <= V_SEARCH_MIN;
   if (sb.hidden) sb.value = "";
+  tools.hidden = state.videos.length < V_TOOLS_MIN;
+  if (tools.hidden) { state.vFilter = "all"; state.vSort = "recent"; }
+  document.querySelectorAll("#vidFilter .chip").forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.f === state.vFilter)));
+  $("#vidSort").value = state.vSort;
   const q = vFold(sb.value.trim());
-  const list = state.videos.slice().sort((a, b) => vLast(b) - vLast(a)).filter((v) => !q || vFold(v.title).includes(q));
-  $("#vidNone").hidden = !q || list.length > 0;
+  const list = state.videos.slice().sort(vSorters[state.vSort] || vSorters.recent)
+    .filter((v) => (!q || vFold(v.title).includes(q) || vFold(v.channel).includes(q)) && (state.vFilter === "all" || vStatus(v) === state.vFilter));
+  const none = $("#vidNone");
+  none.hidden = !state.videos.length || list.length > 0;
+  none.textContent = q ? "Bu aramaya uyan video yok." : state.vFilter === "done" ? "Henüz bitirdiğin video yok." : "Devam eden video yok.";
   list.forEach((v) => {
     const li = el("li");
     li.dataset.id = v.id;
     const b = el("button", "open vopen");
     b.type = "button";
-    const n = vSentCount(v);
-    const meta = !n ? "transkript yok" : v.dur ? `${fmtTime(Math.min(v.pos || 0, v.dur))} / ${fmtTime(v.dur)}` : `${n} cümle`;
+    const n = vSentCount(v), st = vStatus(v);
+    const last = n && v.timed ? vLastT(v) : null;
+    let meta;
+    if (!n) meta = "transkript yok";
+    else if (st === "done") meta = `izlendi${v.dur ? " · " + fmtTime(v.dur) : ""}`;
+    else if (v.dur) meta = `${fmtTime(Math.min(v.pos || 0, v.dur))} / ${fmtTime(v.dur)}`;
+    else meta = `${n} cümle${last ? " · " + fmtTime(last) : ""}`;
     const info = el("span", "vinfo");
-    info.append(el("span", "t", v.title), el("span", "m", meta));
-    if (v.dur > 0) {
+    info.append(el("span", "t", v.title));
+    if (v.channel) info.append(el("span", "vchan", v.channel));
+    info.append(el("span", "m", meta));
+    const tags = el("span", "vtags");
+    if (n && st !== "new") tags.append(el("span", "vbadge " + st, V_STATUS_LABEL[st]));
+    else if (n && !v.openedAt) tags.append(el("span", "vbadge new", "Yeni"));
+    if (!n) tags.append(el("span", "vbadge none", "Transkript ekle"));
+    if (v.openedAt && n) tags.append(el("span", "vago", "Son izleme: " + vAgo(v.openedAt)));
+    else if (v.createdAt) tags.append(el("span", "vago", "Eklendi: " + vAgo(v.createdAt)));
+    info.append(tags);
+    if (v.dur > 0 || st === "done") {
       const bar = el("span", "vbar"), fill = el("i");
       bar.setAttribute("aria-hidden", "true");
-      fill.style.width = Math.max(0, Math.min(100, ((v.pos || 0) / v.dur) * 100)).toFixed(1) + "%";
+      const pct = st === "done" ? 100 : v.dur > 0 ? Math.max(0, Math.min(100, ((v.pos || 0) / v.dur) * 100)) : 0;
+      fill.style.width = pct.toFixed(1) + "%";
       bar.append(fill);
       info.append(bar);
     }
@@ -6040,20 +6154,10 @@ function renderVideos() {
     more.onclick = (e) => {
       e.stopPropagation();
       if (vPopOn(more)) { vPopClose(); return; }
-      let timer;
       vPopOpen(more, [
         { label: "Düzenle", fn: () => vEdit(v.id) },
-        // Two taps: the first only asks (for 3.5 s).
-        { label: "Sil", cls: "del", keep: true, fn: (d) => {
-          if (!d.classList.contains("sure")) {
-            d.classList.add("sure"); d.textContent = "Emin misin? Sil";
-            timer = setTimeout(() => { d.classList.remove("sure"); d.textContent = "Sil"; }, 3500);
-            return;
-          }
-          clearTimeout(timer);
-          vPopClose();
-          deleteVideo(v);
-        } },
+        { label: st === "done" ? "Yeniden izleniyor olarak işaretle" : "Bitti olarak işaretle", fn: () => vMarkDone(v, st !== "done") },
+        { label: "Sil", cls: "del", fn: () => deleteVideoUndo(v) },
       ], "Video seçenekleri");
     };
     li.append(b, more);
@@ -6062,6 +6166,23 @@ function renderVideos() {
   $("#vidEmpty").hidden = state.videos.length > 0;
 }
 $("#vidSearch").addEventListener("input", () => renderVideos());
+$("#vidFilter").addEventListener("click", (e) => { const c = e.target.closest(".chip"); if (!c) return; state.vFilter = c.dataset.f; renderVideos(); });
+$("#vidSort").addEventListener("change", (e) => { state.vSort = e.target.value; renderVideos(); });
+// "Video ekle": to the form, with the cursor in the link field.
+function vToForm() {
+  const f = $("#vidNew");
+  if (f && f.scrollIntoView) f.scrollIntoView({ block: "start" });
+  try { $("#vUrl").focus({ preventScroll: true }); } catch (e) {}
+}
+$("#vGoForm").onclick = () => vToForm();
+// Marked watched / unwatched by hand. Unmarking a video that stands at its end starts it from the beginning.
+function vMarkDone(v, done) {
+  v.finished = !!done;
+  if (!done && v.dur > 0 && (v.pos || 0) >= v.dur - 15) v.pos = 0;
+  saveDoc(v);
+  renderVideos();
+  toast(done ? "Bitenlere taşındı." : "Devam edenlere döndü.");
+}
 // The video's picture from YouTube (lazy). Offline, or when it cannot load, the plain box with a play mark stays.
 // Never fetched in test mode (tests do not touch the real network): the address is kept in data-src there.
 function vThumb(v) {
@@ -6137,9 +6258,41 @@ function deleteVideo(v) {
   if (state.db && !state.loadFailed) {
     const busy = inflight[v.id];
     col().doc(v.id).delete().catch((e) => console.warn(e));
-    if (busy) setTimeout(() => col().doc(v.id).delete().catch(() => {}), 3000);
+    // A write that was already running may land after the delete: delete again, unless the delete was undone meanwhile.
+    if (busy) setTimeout(() => { if (deletedIds.has(v.id)) col().doc(v.id).delete().catch(() => {}); }, 3000);
   }
   renderVideos();
+}
+// Delete from the list's menu: gone at once, and a bar with "Geri al" for 6 s puts it back (the transcript, the
+// place and the reader's marks come back as they were).
+function deleteVideoUndo(v) {
+  const had = state.videos.indexOf(v);
+  deleteVideo(v);
+  vUndoBar(`“${v.title}” silindi.`, () => {
+    if (vById(v.id)) return;
+    deletedIds.delete(v.id);
+    state.videos.splice(Math.min(Math.max(had, 0), state.videos.length), 0, v);
+    saveDoc(v);
+    if (curView() === "video") renderVideos();
+    toast("Video geri getirildi.");
+  });
+}
+function vUndoBar(msg, undo) {
+  vUndoClose();
+  const bar = el("div", "vundo");
+  bar.id = "vUndo";
+  bar.setAttribute("role", "status");
+  const b = el("button", null, "Geri al");
+  b.type = "button";
+  b.onclick = () => { vUndoClose(); undo(); };
+  bar.append(el("span", null, msg), b);
+  document.body.append(bar);
+  vUndoBar.t = setTimeout(vUndoClose, 6000);
+}
+function vUndoClose() {
+  clearTimeout(vUndoBar.t);
+  const b = $("#vUndo");
+  if (b) b.remove();
 }
 // Does a transcript look English? Of its first ~300 words, at least half must be words the lists know. A transcript
 // that YouTube translated automatically (Turkish, say) fails this; the reader is warned and may still save it.
@@ -6164,7 +6317,81 @@ function vFormClear() {
   $("#vGo").textContent = "Videoyu ekle";
   $("#vCancel").hidden = true;
   vMsg("");
+  vFormRefresh();
 }
+/* Live checks while the form is filled: the link (is it a YouTube video, already in the list?) and the transcript
+   (a preview of what was read: sentences, length, chapters, timed or not, and what looks wrong), before anything is saved. */
+function vParsedLast(p) {
+  let m = null;
+  p.chapters.forEach((c) => {
+    (c.segments || []).forEach((g) => { if (g.t != null && (m == null || g.t > m)) m = g.t; });
+    c.sentences.forEach((x) => { if (x.t != null && (m == null || x.t > m)) m = x.t; });
+  });
+  return m;
+}
+function vUrlCheck(final) {
+  const box = $("#vUrlInfo"), raw = $("#vUrl").value.trim(), u = $("#vUrl");
+  box.innerHTML = "";
+  box.className = "vcheck";
+  u.removeAttribute("aria-invalid");
+  if (!raw) { box.hidden = true; return; }
+  const id = ytId(raw);
+  box.hidden = false;
+  if (!id) {
+    // While typing, only a hint; the complaint comes when the field is left.
+    if (!final) { box.classList.add("wait"); box.textContent = "Bağlantı bekleniyor…"; return; }
+    box.classList.add("bad");
+    u.setAttribute("aria-invalid", "true");
+    box.textContent = /^(https?:\/\/)?([\w-]+\.)*(youtube\.com|youtu\.be)\/?$/i.test(raw) ? "Bu adres videonun kendisi değil, YouTube’un ana sayfası. Videoyu açıp “Paylaş → Bağlantıyı kopyala” de." : "Bu bir YouTube bağlantısına benzemiyor. Örnek: https://youtu.be/… ya da https://www.youtube.com/watch?v=…";
+    return;
+  }
+  const same = state.videos.find((x) => x.videoId === id && x.id !== state.vEdit);
+  box.classList.add(same ? "warn" : "ok");
+  box.append(vThumb({ videoId: id }));
+  const t = el("span", "vct");
+  t.append(el("b", null, same ? "Bu video zaten listende" : "YouTube videosu bulundu"));
+  t.append(el("span", null, same ? `“${same.title}”. Yeni transkript eklersen onunla değiştirebilirsin.` : ytShort(raw) ? "Kısa video (Shorts)." : "Başlığı YouTube’dan alınacak."));
+  box.append(t);
+}
+function vTrCheck() {
+  const box = $("#vPrev"), raw = $("#vTr").value;
+  box.innerHTML = "";
+  box.className = "vcheck vprev";
+  if (!raw.trim()) { box.hidden = true; return; }
+  box.hidden = false;
+  const p = parseTranscript(raw), n = vSentCount(p);
+  if (!n) {
+    box.classList.add("bad");
+    box.append(el("b", null, "Okunabilen cümle bulunamadı."), el("span", null, "Transkriptin tamamını seçip kopyaladığından emin ol. Zamanlı satırlar (0:04 ile başlayanlar), .srt ve .vtt dosyaları olur."));
+    return;
+  }
+  const last = p.timed ? vParsedLast(p) : null, ed = state.vEdit ? vById(state.vEdit) : null;
+  const facts = [`${n} cümle`, p.timed ? "zamanlı" : "zamansız"];
+  if (last != null) facts.push(`yaklaşık ${fmtTime(last)}`);
+  if (p.chapters.length > 1) facts.push(`${p.chapters.length} bölüm`);
+  const warns = [];
+  if (n < 5) warns.push("Çok kısa: transkriptin tamamını kopyaladığından emin ol.");
+  if (!p.timed) warns.push("Zaman bilgisi yok: metin okunur ama videoyla birlikte ilerlemez.");
+  if (!vLooksEnglish(p.chapters)) warns.push("Metin İngilizce görünmüyor. YouTube transkripti otomatik çevirmiş olabilir: transkript panelinde dili İngilizce seç.");
+  const dur = ed && ed.dur > 0 && ed.videoId === ytId($("#vUrl").value) ? ed.dur : 0;
+  if (dur && last != null && last > dur + 30) warns.push(`Transkript (${fmtTime(last)}) videodan (${fmtTime(dur)}) uzun: başka bir videoya ait olabilir.`);
+  else if (dur && last != null && dur > 300 && last < dur * 0.3) warns.push(`Transkript (${fmtTime(last)}) videodan (${fmtTime(dur)}) çok kısa: eksik kopyalanmış olabilir.`);
+  box.classList.add(warns.length ? "warn" : "ok");
+  box.append(el("b", null, "Okunan: " + facts.join(" · ")));
+  const sample = p.chapters.find((c) => c.sentences.length).sentences.slice(0, 2).map((x) => x.text).join(" ");
+  if (sample) box.append(el("span", "vsample", "“" + (sample.length > 140 ? sample.slice(0, 140) + "…" : sample) + "”"));
+  if (p.chapters.length > 1) {
+    const titles = p.chapters.map((c) => c.title).filter(Boolean);
+    if (titles.length) box.append(el("span", "vchaps", "Bölümler: " + titles.slice(0, 4).join(", ") + (titles.length > 4 ? ` ve ${titles.length - 4} bölüm daha` : "")));
+  }
+  warns.forEach((w) => box.append(el("span", "vwarn2", w)));
+}
+let vCheckTimer = 0;
+function vFormRefresh() { clearTimeout(vCheckTimer); vUrlCheck(true); vTrCheck(); }
+$("#vUrl").addEventListener("input", () => vUrlCheck(false));
+$("#vUrl").addEventListener("change", () => vUrlCheck(true));
+$("#vUrl").addEventListener("blur", () => vUrlCheck(true));
+$("#vTr").addEventListener("input", () => { clearTimeout(vCheckTimer); vCheckTimer = setTimeout(vTrCheck, 250); });
 // A saved transcript as text for the form; videos saved before the raw text was kept get their sentences back.
 function vRawOf(v) {
   if (typeof v.raw === "string") return v.raw;
@@ -6184,6 +6411,7 @@ function vEdit(id) {
   $("#vGo").textContent = "Kaydet";
   $("#vCancel").hidden = false;
   vMsg(v.chapters.length ? "Başlığı, bağlantıyı ya da transkripti değiştirip Kaydet’e bas." : "Transkripti kutuya yapıştır ya da bir dosya seç, sonra Kaydet’e bas.");
+  vFormRefresh();
   nextFrame(() => { const f = $("#vidNew"); if (f && f.scrollIntoView) f.scrollIntoView({ block: "start" }); });
 }
 // A question under the form with its own buttons (same video added twice).
@@ -6201,12 +6429,13 @@ async function addVideo() {
   if (btn.disabled) return;
   const ed = state.vEdit ? vById(state.vEdit) : null;
   if (state.vEdit && !ed) vFormClear();
-  const forced = state.vForce;
-  state.vForce = null;
+  // The questions already answered with a second press (a list: two different questions can follow each other).
+  const forced = Array.isArray(state.vForce) ? state.vForce : [];
+  state.vForce = forced.slice();
   btn.textContent = ed ? "Kaydet" : "Videoyu ekle";
   const ask = (key, msg, label, field) => {
-    if (forced === key) return true;
-    state.vForce = key;
+    if (forced.includes(key)) return true;
+    state.vForce = forced.concat(key);
     vMsg(msg, true, field);
     btn.textContent = label;
     return false;
@@ -6235,19 +6464,28 @@ async function addVideo() {
     ed ? "Transkriptsiz kaydet" : "Transkriptsiz ekle", "#vTr")) return;
   if (ed && trChanged && vUsed(ed) && vKey(p.chapters) !== vKey(ed.chapters) && !ask("reset|" + raw,
     "Transkript değişti: bu videoda dokunduğun kelimelerin, çevirilerin işaretleri silinecek (Defter’deki kelimelerin kalır). Onaylamak için düğmeye bir kez daha bas.", "Yine de kaydet")) return;
-  let title = $("#vTitle").value.trim(), tall = false;
+  let title = $("#vTitle").value.trim(), tall = false, channel = "";
   if (!title && !(ed && ed.videoId === id)) {
     btn.disabled = true;
     vMsg("Videonun adı alınıyor…");
     const info = await ytInfo(id);
     btn.disabled = false;
+    // YouTube says there is no such video, or it is private / not to be played elsewhere: say so before saving.
+    if (info.status === 404 || info.status === 400) {
+      if (!ask("gone|" + id, "YouTube bu videoyu bulamadı: bağlantı yanlış, video silinmiş ya da gizli olabilir. Bağlantıyı kontrol et; doğruysa yine de eklemek için düğmeye bir kez daha bas.", ed ? "Yine de kaydet" : "Yine de ekle", "#vUrl")) return;
+    } else if (info.status === 401 || info.status === 403) {
+      if (!ask("noembed|" + id, "Bu video başka uygulamalarda oynatılmaya kapalı ya da özel olabilir; Dal’da oynamayabilir. Yine de eklemek için düğmeye bir kez daha bas.", ed ? "Yine de kaydet" : "Yine de ekle", "#vUrl")) return;
+    }
     tall = info.tall;
     title = info.title;
+    channel = info.channel;
+    if (!title && info.status === 0) toast("YouTube’a ulaşılamadı: video “Video” adıyla kaydedildi. Düzenle’den adını değiştirebilirsin.", 4000);
   }
   if (ed) {
     // Deleted meanwhile: nothing to save.
     if (!vById(ed.id)) return;
     ed.title = title || ed.title;
+    if (channel) ed.channel = channel;
     if (ed.videoId !== id) { ed.videoId = id; ed.pos = 0; ed.dur = 0; delete ed.syncOffset; ed.short = ytShort(url) || tall; }
     else if (ytShort(url)) ed.short = true;
     if (trChanged) vSetTranscript(ed, raw, p);
@@ -6264,6 +6502,7 @@ async function addVideo() {
     units: [], taps: [], phrasal: [], terms: [], sentHelps: [], translations: {}, simplified: {}, sentTr: {}, structure: {},
   };
   if (ytShort(url) || tall) v.short = true;
+  if (channel) v.channel = channel;
   state.videos.unshift(v);
   saveDoc(v);
   vFormClear();
@@ -6279,7 +6518,7 @@ $("#vCancel").onclick = () => vFormClear();
 function vTrLink() {
   if ($("#vUrl").value.trim()) return;
   const l = ytLinkIn($("#vTr").value);
-  if (l) $("#vUrl").value = /^https?:/i.test(l.url) ? l.url : "https://" + l.url;
+  if (l) { $("#vUrl").value = /^https?:/i.test(l.url) ? l.url : "https://" + l.url; vUrlCheck(true); }
 }
 $("#vTr").addEventListener("input", vTrLink);
 // "Yapıştır" / "Panodan yapıştır": the clipboard's text (Chrome asks once for permission). Without the
@@ -6302,6 +6541,7 @@ $("#vUrlPaste").onclick = async () => {
   const l = ytLinkIn(t), id = ytId(t);
   if (!l && !id) { vMsg("Panodaki metinde YouTube bağlantısı yok.", true); return; }
   $("#vUrl").value = l ? (/^https?:/i.test(l.url) ? l.url : "https://" + l.url) : "https://youtu.be/" + id;
+  vUrlCheck(true);
   vMsg("Bağlantı yapıştırıldı.");
 };
 $("#vTrPaste").onclick = async () => {
@@ -6309,6 +6549,7 @@ $("#vTrPaste").onclick = async () => {
   if (t == null) return;
   $("#vTr").value = t;
   vTrLink();
+  vTrCheck();
   const p = parseTranscript(t), n = p.chapters.reduce((a, c) => a + c.sentences.length, 0);
   vMsg(n ? `Panodan yapıştırıldı: ${n} cümle${p.timed ? ", zamanlı" : ", zamansız"}.` : "Panodaki metinde okunabilen cümle bulunamadı.", !n);
 };
@@ -6340,6 +6581,7 @@ function openShared(sh) {
     const had = state.videos.find((x) => x.videoId === l.id);
     vMsg(had ? `Bu video zaten listende: “${had.title}”. Yeni bir transkript eklemek istersen yapıştırıp düğmeye bas.` : "Paylaşılan video bağlantısı eklendi. Şimdi transkriptini yapıştır ya da bir dosya seç, sonra “Videoyu ekle”ye bas.");
   } else vMsg("Paylaşılan metinde bir YouTube bağlantısı bulunamadı. Videonun bağlantısını kutuya yapıştır.", true);
+  vFormRefresh();
   nextFrame(() => { const f = $("#vidNew"); if (f && f.scrollIntoView) f.scrollIntoView({ block: "start" }); });
 }
 $("#vFile").onchange = async (e) => {
@@ -6349,6 +6591,7 @@ $("#vFile").onchange = async (e) => {
     const text = await f.text();
     $("#vTr").value = text;
     vTrLink();
+    vTrCheck();
     const p = parseTranscript(text);
     const n = p.chapters.reduce((a, c) => a + c.sentences.length, 0);
     vMsg(n ? `Dosya okundu: ${n} cümle${p.timed ? ", zamanlı" : ", zamansız"}.` : "Dosyada okunabilen metin bulunamadı.", !n);
@@ -6793,7 +7036,7 @@ function vpState(vp, st) {
   vpCtlSync(vp, st);
   // A (re)loaded video (unstarted, cued) loads YouTube's captions again when it plays.
   if (st === -1 || st === 5) vp.ccOff = false;
-  if (st === 0) vpEndShow(); else if (st === 1 || st === 3) vpEndHide();
+  if (st === 0) { vpEndShow(); vp.endedAt = Date.now(); if (!vp.v.finished) { vp.v.finished = true; saveDoc(vp.v); } } else if (st === 1 || st === 3) vpEndHide();
   if (st === 1 && !vp.ccOff) { vp.ccOff = true; vpCcOff(vp); }
   if (st === 1) {
     // Started again meanwhile (by the reader): nothing left to resume when the card closes.
@@ -6835,6 +7078,8 @@ function vpSavePos(vp, force) {
   if (typeof t !== "number" || deletedIds.has(v.id)) return;
   if (!force && Date.now() - vp.savedAt < VP_SAVE_MS) return;
   vp.savedAt = Date.now();
+  // Watched again after being finished (or marked): it is "devam ediyor" again once it is well into the video.
+  if (v.finished && t > 20 && Date.now() - (vp.endedAt || 0) > 3000 && !(v.dur > 0 && t >= v.dur - 15)) v.finished = false;
   if (Math.abs((v.pos || 0) - t) < 1) return;
   v.pos = Math.round(t);
   saveDoc(v);
