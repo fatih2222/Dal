@@ -29,7 +29,7 @@ suite("2.0 D: seri ve günlük hedef", (t) => {
     st.library = []; st.nb.words = {}; st.nb.log = [];
     A("setGoal('words', 10)");
     let g = A("dailyProgress()");
-    eq(g.kind, "words"); eq(g.target, 1, "no words: target stays 1"); eq(g.done, false);
+    eq(g.kind, "text", "no words to review: reading one text is the goal"); eq(g.target, 1); eq(g.done, false);
     st.library = [{ kind: "text", id: "tx2", title: "Y", paragraphs: ["a."], finished: true, finishedAt: Date.now(), taps: [], createdAt: Date.now() }];
     g = A("dailyProgress()");
     eq(g.done, true, "a finished text completes the goal");

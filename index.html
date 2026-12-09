@@ -5352,6 +5352,7 @@ function dailyProgress() {
   if (g.kind === "off") return { kind: "off", reviewed, texts, cur: 0, target: 0, done: false };
   if (g.kind === "text") return { kind: "text", reviewed, texts, cur: Math.min(1, texts), target: 1, done: texts >= 1 };
   const avail = reviewed + dueWords().length;
+  if (!avail) return { kind: "text", reviewed, texts, cur: Math.min(1, texts), target: 1, done: texts >= 1 }; // nothing to review today: reading one text is the goal
   const target = Math.max(1, Math.min(g.n, avail));
   const done = texts >= 1 || (avail > 0 && reviewed >= target);
   return { kind: "words", reviewed, texts, cur: done ? target : Math.min(reviewed, target), target, done };
