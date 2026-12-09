@@ -4677,7 +4677,7 @@ function renderResume() {
 }
 // The last opened video that was left part way: more than 10 s in and not in its last 15 s.
 function vResumable() {
-  return (state.videos || []).filter((v) => v.openedAt && v.pos > 10 && !(v.dur > 0 && v.pos > v.dur - 15)).sort((a, b) => b.openedAt - a.openedAt)[0] || null;
+  return (state.videos || []).filter((v) => v.openedAt && !v.finished && v.pos > 10 && !(v.dur > 0 && v.pos > v.dur - 15)).sort((a, b) => b.openedAt - a.openedAt)[0] || null;
 }
 function writeNb(retried) {
   if (!state.db || !nbDirty || state.loadFailed) return;
