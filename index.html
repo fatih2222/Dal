@@ -1531,7 +1531,9 @@ body[data-view="home"] .fab,body[data-view="library"] .fab,body[data-view="video
         <button class="main" id="bkSave" type="button">Yedekle</button>
         <button id="bkShare" type="button" hidden>Paylaş</button>
         <span class="filebtn">Geri yükle<input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" aria-label="Geri yüklenecek yedek dosyasını seç"></span>
+        <span class="filebtn">Başka cihazdan birleştir<input type="file" id="bkMerge" accept=".json,.txt,application/json,text/plain" aria-label="Birleştirilecek yedek dosyasını seç"></span>
       </div>
+      <p class="hint">Tabletten telefona: tablette Paylaş ile dosyayı gönder, telefonda Başka cihazdan birleştir ile aç. Telefondaki hiçbir şey silinmez.</p>
       <div class="bkcheck" id="bkCheck" role="status" hidden></div>
       <p class="hint">Yedek; metinlerini, kitaplarını, videolarını, Defter’ini, tekrar planını ve ayarlarını tek bir dosyada toplar. API anahtarı yedeğe girmez. Dosya İndirilenler klasörüne iner. “Paylaş” ile Drive’a ya da kendine e-postayla gönderebilirsin (dosyanın sonu .txt olabilir; geri yüklerken sorun olmaz).</p>
     </section>
@@ -1980,6 +1982,11 @@ function localDb() {
         entries: () => run("readonly", (s) => {
           const k = s.getAllKeys(range()), v = s.getAll(range());
           return () => (k.result || []).map((key, i) => ({ id: String(key).slice(path.length + 1), data: v.result[i] }));
+        }),
+        // Merging from another device: these documents are written, nothing else is touched (one transaction).
+        putAll: (entries) => run("readwrite", (s) => {
+          entries.forEach((e) => s.put(e.data, path + "/" + e.id));
+          return () => entries.length;
         }),
         // Restoring a backup: everything in the collection is replaced in one transaction (all or nothing).
         replaceAll: (entries) => run("readwrite", (s) => {
@@ -10353,6 +10360,217 @@ async function doRestore(b, btn) {
   toast("Yedek geri yüklendi. Uygulama yeniden açılıyor…", 4000);
   setTimeout(() => reloadPage(), 700);
 }
+/* ---------- Merge from another device (Settings → Yedek → "Başka cihazdan birleştir") ----------
+   Adds what a backup from another device has and this one lacks; nothing here is deleted or replaced wholesale.
+   Only words, review answers, texts, books and videos are taken. Settings, safety copies, the error log and the API key never are.
+   mergePlan is pure (stored entries + backup documents in, documents to write + counts out), so it is also the preview. */
+const mgLast = (d) => Math.max(d.openedAt || 0, d.finishedAt || 0, d.updatedAt || 0);
+const mgTaps = (d) => (Array.isArray(d.taps) ? d.taps.length : 0);
+const mgUniq = (a) => [...new Set(a)];
+const mgClone = (x) => JSON.parse(JSON.stringify(x));
+const mgGrade = (e) => (e.g != null ? e.g : e.ok ? 2 : 0);
+// A Defter older than sv 2 counted review steps differently (see nbUpgrade): converted here the same way, on a copy.
+function mgNbV2(nb) {
+  const n = mgClone(nb);
+  if (n.sv !== 2) { Object.values(n.words || {}).forEach((w) => { if (w && w.recall && w.recall.streak > 0) w.recall.streak--; }); n.sv = 2; }
+  return n;
+}
+// Same word on both devices. The local meaning stays unless empty; lists are joined; the review plan of whichever side
+// was reviewed last (the more advanced one if equal) is kept, with the days remembered from both.
+function mergeWord(L, R) {
+  const w = mgClone(L);
+  ["tr", "def", "cefr", "type", "sentence", "docId", "docTitle"].forEach((f) => { if (!w[f] && R[f]) w[f] = R[f]; });
+  if (!w.video && R.video) w.video = mgClone(R.video);
+  w.edited = Object.assign({}, R.edited || {}, w.edited || {});
+  if (!Object.keys(w.edited).length) delete w.edited;
+  w.forms = mgUniq([...(w.forms || []), ...(R.forms || [])]).slice(0, 12);
+  const ex = mgUniq([...(w.examples || []), ...(R.examples || []), ...(R.sentence ? [R.sentence] : [])]).filter((x) => x && x !== w.sentence).slice(0, 5);
+  if (ex.length) w.examples = ex;
+  w.docs = mgUniq([...(w.docs || []), ...(R.docs || [])]);
+  w.seenIn = mgUniq([...(w.seenIn || []), ...(R.seenIn || [])]).slice(-20);
+  w.firstAt = Math.min(L.firstAt || Infinity, R.firstAt || Infinity);
+  if (!isFinite(w.firstAt)) delete w.firstAt;
+  ["lastAt", "lastSeenAt", "lastAskedAt"].forEach((f) => { const m = Math.max(L[f] || 0, R[f] || 0); if (m) w[f] = m; });
+  w.enc = Math.max(L.enc || 0, R.enc || 0);
+  w.seen = Math.max(L.seen || 0, R.seen || 0);
+  const lr = L.recall, rr = R.recall;
+  if (rr) {
+    let remoteWins;
+    if (!lr) remoteWins = true;
+    else if ((lr.lastAt || 0) !== (rr.lastAt || 0)) remoteWins = (rr.lastAt || 0) > (lr.lastAt || 0);
+    else if ((lr.n || 0) !== (rr.n || 0)) remoteWins = (rr.n || 0) > (lr.n || 0);
+    else remoteWins = (rr.streak || 0) > (lr.streak || 0);
+    const best = Object.assign({}, remoteWins ? rr : lr), other = remoteWins ? lr : rr;
+    if (!best.due && other && other.due) best.due = other.due;
+    best.okDates = mgUniq([...((lr && lr.okDates) || []), ...(rr.okDates || [])]).sort();
+    best.n = Math.max((lr && lr.n) || 0, rr.n || 0);
+    const la = Math.max((lr && lr.lastAt) || 0, rr.lastAt || 0);
+    if (la) best.lastAt = la;
+    w.recall = best;
+  }
+  w.status = nbStatus(w);
+  return w;
+}
+// Same document id on both sides: the other copy replaces this one only if it saw clearly more recent activity and
+// lost none of the reader's taps; otherwise this one stays. Position and "finished" only ever move forward.
+function mergeSameDoc(L, R) {
+  let out = mgLast(R) > mgLast(L) && mgTaps(R) >= mgTaps(L) ? mgClone(R) : mgClone(L);
+  if (out.kind === "video" || out.kind === "text") {
+    const p = Math.max(L.pos || 0, R.pos || 0);
+    if (out.kind === "video" && p) out.pos = p;
+    if (out.kind === "video" && (L.finished || R.finished)) out.finished = true;
+  }
+  return out;
+}
+const mgHasLines = (v) => Array.isArray(v.chapters) && v.chapters.some((c) => c && Array.isArray(c.sentences) && c.sentences.length);
+// The same YouTube video under another id: this copy stays; position moves forward, and the transcript comes over
+// only if this copy has none (or an untimed one and the other is timed).
+function mergeSameVideo(L, R) {
+  const out = mgClone(L);
+  out.pos = Math.max(L.pos || 0, R.pos || 0);
+  if (L.finished || R.finished) out.finished = true;
+  if (mgHasLines(R) && (!mgHasLines(L) || (!L.timed && R.timed))) {
+    ["chapters", "timed", "raw", "parseV", "splitV"].forEach((f) => { if (R[f] !== undefined) out[f] = mgClone(R[f]); });
+  }
+  return out;
+}
+function mergePlan(localEntries, remoteDocs) {
+  const loc = new Map(localEntries.map((e) => [e.id, e.data]));
+  const c = { newWords: 0, updWords: 0, videos: 0, videosUpd: 0, texts: 0, textsUpd: 0, books: 0, logs: 0 };
+  const out = new Map(); // id → data to write
+  const idMap = {}; // incoming video id → the local id it is the same video as
+  const vidLoc = new Map();
+  loc.forEach((d) => { if (d && d.kind === "video" && d.videoId && !vidLoc.has(d.videoId)) vidLoc.set(d.videoId, d); });
+  const vidIn = new Map();
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  remoteDocs.filter((e) => e.data.kind === "video").forEach(({ id, data: r }) => {
+    const l = loc.get(id);
+    if (l) {
+      if (l.kind !== "video") return;
+      const m = mergeSameDoc(l, r);
+      if (!same(m, l)) { out.set(id, m); c.videosUpd++; }
+      return;
+    }
+    const twin = r.videoId && (vidLoc.get(r.videoId) || vidIn.get(r.videoId));
+    if (twin) {
+      idMap[id] = twin.id;
+      if (vidLoc.get(r.videoId) === twin) {
+        const base = out.get(twin.id) || twin, m = mergeSameVideo(base, r);
+        if (!same(m, base)) { if (!out.has(twin.id)) c.videosUpd++; out.set(twin.id, m); }
+      }
+      return;
+    }
+    out.set(id, mgClone(r));
+    c.videos++;
+    if (r.videoId) vidIn.set(r.videoId, r);
+  });
+  remoteDocs.filter((e) => e.data.kind === "text" || e.data.kind === "import").forEach(({ id, data: r }) => {
+    const l = loc.get(id);
+    if (l) {
+      if (l.kind !== r.kind || r.kind === "import") return;
+      const m = mergeSameDoc(l, r);
+      if (!same(m, l)) { out.set(id, m); c.textsUpd++; }
+      return;
+    }
+    out.set(id, mgClone(r));
+    if (r.kind === "import") c.books++;
+    else if (!r.importId) c.texts++;
+  });
+  // The Defter.
+  const ln = [...loc.values()].find((d) => d && d.kind === "notebook"), rn = (remoteDocs.find((e) => e.data.kind === "notebook") || {}).data;
+  if (rn && rn.words && typeof rn.words === "object") {
+    const nbId = [...loc].find(([, d]) => d && d.kind === "notebook");
+    const base = ln && ln.words ? mgNbV2(ln) : { kind: "notebook", words: {}, sv: 2 };
+    const inc = mgNbV2(rn);
+    const before = JSON.stringify(base);
+    const fix = (x) => (x && idMap[x] ? idMap[x] : x);
+    Object.entries(inc.words).forEach(([key, rw]) => {
+      if (!rw || typeof rw !== "object") return;
+      rw.docId = fix(rw.docId);
+      ["docs", "seenIn"].forEach((f) => { if (Array.isArray(rw[f])) rw[f] = mgUniq(rw[f].map(fix)); });
+      if (rw.video && rw.video.doc) rw.video.doc = fix(rw.video.doc);
+      const lw = base.words[key];
+      if (!lw) { rw.key = rw.key || key; base.words[key] = rw; c.newWords++; return; }
+      const m = mergeWord(lw, rw);
+      if (!same(m, lw)) { base.words[key] = m; c.updWords++; }
+    });
+    // Review answers: joined, the same answer on the same day counted once.
+    const seen = new Set((base.log || []).map((e) => `${e.d}|${e.k}|${mgGrade(e)}`));
+    const add = (inc.log || []).filter((e) => e && e.d && e.k && !seen.has(`${e.d}|${e.k}|${mgGrade(e)}`) && seen.add(`${e.d}|${e.k}|${mgGrade(e)}`));
+    if (add.length) {
+      base.log = [...(base.log || []), ...add.map(mgClone)].map((e, i) => [e, i]).sort((a, b) => (a[0].d < b[0].d ? -1 : a[0].d > b[0].d ? 1 : a[1] - b[1])).map((x) => x[0]).slice(-3000);
+      c.logs = add.length;
+    }
+    if (JSON.stringify(base) !== before || !ln || ln.sv !== 2) out.set(nbId ? nbId[0] : "notebook", base);
+  }
+  return { writes: [...out].map(([id, data]) => ({ id, data })), counts: c };
+}
+const mergeTotal = (c) => c.newWords + c.updWords + c.videos + c.videosUpd + c.texts + c.textsUpd + c.books + c.logs;
+function mergeSummary(c) {
+  const p = [`+${c.newWords} yeni kelime`, `${c.updWords} kelimenin geçmişi güncellenecek`, `+${c.videos} video`, `+${c.texts} metin`, `+${c.books} kitap`];
+  if (c.videosUpd) p.push(`${c.videosUpd} videonun konumu ya da yazısı güncellenecek`);
+  if (c.textsUpd) p.push(`${c.textsUpd} metin güncellenecek`);
+  if (c.logs) p.push(`+${c.logs} tekrar cevabı`);
+  return p.join(", ");
+}
+// What is stored now, after the saves still waiting have been written.
+async function mergeLocalEntries() {
+  flushSaves();
+  await waitIdle(3000);
+  return col().entries();
+}
+async function onMergeFile(file) {
+  const box = $("#bkCheck");
+  box.innerHTML = "";
+  box.hidden = false;
+  if (state.readOnly) { box.append(el("p", "err", "Dal başka bir pencerede açık. Birleştirmeyi o pencerede yap ya da önce bu pencerede “Burada devam et”e bas.")); return; }
+  if (state.loadFailed) { box.append(el("p", "err", "Bu telefondaki veriler okunamadı, bu yüzden birleştirme yapılamaz (üstüne yazılırsa kaybolurlar). “Geri yükle” ile bir yedeği geri yükleyebilirsin.")); return; }
+  let text = "";
+  try { text = await file.text(); } catch (e) { box.append(el("p", "err", "Dosya okunamadı.")); return; }
+  const r = parseBackup(text);
+  if (r.error) { box.append(el("p", "err", r.error)); return; }
+  let plan;
+  try { plan = mergePlan(await mergeLocalEntries(), r.backup.docs); }
+  catch (e) { logErr("merge:plan", e); box.append(el("p", "err", "Birleştirme hazırlanamadı. Verilerin değişmedi.")); return; }
+  const when = r.backup.exportedAt && !isNaN(Date.parse(r.backup.exportedAt)) ? " (" + longDate(Date.parse(r.backup.exportedAt)) + ")" : "";
+  box.append(el("p", "bksum", `Dosya${when}: ${backupSummary(r.counts)}.`));
+  if (!mergeTotal(plan.counts) || !plan.writes.length) {
+    box.append(el("p", null, "Bu dosyada bu telefonda olmayan yeni bir şey yok. Hiçbir şey değişmeyecek."));
+    const ok = el("div", "acts");
+    ok.append(actBtn("Tamam", () => { box.hidden = true; box.innerHTML = ""; }));
+    box.append(ok);
+    return;
+  }
+  box.append(el("p", null, "Birleştirince: " + mergeSummary(plan.counts) + "."),
+    el("p", "hint", "Telefondaki hiçbir şey silinmez; aynı kelimede anlam ve geçmiş korunur, tekrar planı en son tekrar edilene göre seçilir. Ayarlar ve API anahtarı alınmaz."));
+  const acts = el("div", "acts");
+  acts.append(actBtn("Birleştir", (btn) => doMerge(r.backup, btn), true), actBtn("Vazgeç", () => { box.hidden = true; box.innerHTML = ""; }));
+  box.append(acts);
+}
+async function doMerge(b, btn) {
+  if (state.readOnly || state.frozen || state.loadFailed) return;
+  btn.disabled = true;
+  btn.textContent = "Birleştiriliyor…";
+  const fail = (e, msg) => {
+    logErr("merge", e);
+    state.frozen = false;
+    btn.disabled = false;
+    btn.textContent = "Birleştir";
+    $("#bkCheck").append(el("p", "err", msg));
+  };
+  try {
+    flushSaves();
+    await waitIdle(3000);
+    // From here on nothing in memory is saved over the merged data; the app reopens afterwards.
+    state.frozen = true;
+    const plan = mergePlan(await col().entries(), b.docs);
+    if (plan.writes.length) await col().putAll(plan.writes);
+    toast("Birleştirildi: " + mergeSummary(plan.counts).replace(/ güncellenecek/g, " güncellendi") + ". Uygulama yeniden açılıyor…", 5000);
+    setTimeout(() => reloadPage(), 1500);
+  } catch (e) {
+    fail(e, e && e.name === "QuotaExceededError" ? "Birleştirilemedi: telefonda yer yok. Verilerin değişmedi." : "Birleştirilemedi. Verilerin değişmedi.");
+  }
+}
 function renderBackupBox() {
   const last = +lsGet(BK_LS) || 0;
   $("#bkState").textContent = last ? `Son yedek: ${longDate(last)}.` : "Bu telefonda henüz yedek almadın.";
@@ -10413,7 +10631,8 @@ async function copyErrlog() {
 }
 $("#bkSave").onclick = () => backupNow(false).catch((e) => { logErr("backup", e); toast("Yedek alınamadı."); });
 $("#bkShare").onclick = () => backupNow(true).catch((e) => { logErr("backup", e); toast("Paylaşılamadı."); });
-$("#bkFile").onchange = (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) onBackupFile(f); };
+$("#bkMerge").onchange = (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) onMergeFile(f); };
+$("#bkFile").onchange =(e) => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) onBackupFile(f); };
 $("#errCopy").onclick = () => copyErrlog();
 
 /* =========================================================
