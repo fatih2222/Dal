@@ -1306,6 +1306,39 @@ body[data-view="home"] .fab,body[data-view="library"] .fab,body[data-view="video
 .nblist .empty.teach{display:grid;gap:.5rem;justify-items:start;padding:1.25rem}
 .nblist .empty.teach p{margin:0}
 
+/* İlerleme screen */
+.progopen{display:inline-flex;align-items:center;min-height:2.75rem;margin:0 0 .25rem;padding:0 .25rem;font-weight:800}
+.pstats{display:grid;grid-template-columns:1fr 1fr;gap:.625rem;margin-top:1rem}
+.pstat{display:flex;flex-direction:column;justify-content:center;gap:.125rem;min-height:4.5rem;padding:.75rem 1rem;background:var(--grp);border:2px solid var(--line);border-radius:var(--r-group);box-shadow:0 4px 0 var(--line)}
+.pstat b{font-size:1.75rem;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--accent)}
+.pstat.hot b{color:var(--ok)}
+.pstat span{font-size:.875rem;color:var(--muted)}
+.progcard{margin-top:.875rem}
+.progh{margin:0 0 .625rem;font-size:1.0625rem}
+.progweek{margin:0;line-height:1.5}
+.heatwrap{display:flex;gap:.5rem;align-items:stretch}
+.heatdays{display:grid;grid-template-rows:repeat(7,1fr);gap:.1875rem;font-size:.6875rem;color:var(--muted);text-align:center;align-items:center;width:.875rem}
+.heat{flex:1;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(7,auto);grid-auto-flow:column;gap:.1875rem}
+.hm{display:block;aspect-ratio:1;border-radius:4px;background:var(--line)}
+.hm.l1{background:color-mix(in srgb,var(--accent) 25%,var(--paper))}
+.hm.l2{background:color-mix(in srgb,var(--accent) 50%,var(--paper))}
+.hm.l3{background:color-mix(in srgb,var(--accent) 75%,var(--paper))}
+.hm.l4{background:var(--accent)}
+.hm.goal{background:var(--ok)}
+.hm.fut{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.hm.now{outline:2px solid var(--accent);outline-offset:1px}
+.heatleg{display:flex;align-items:center;gap:.25rem;margin:.75rem 0 0;font-size:.75rem;color:var(--muted)}
+.heatleg .hm{width:.75rem;aspect-ratio:1}
+.heatleg span:nth-of-type(2){margin-right:.75rem}
+.chart svg{display:block;width:100%;height:auto}
+.chart .ax{font-size:9px;fill:var(--muted)}
+.chart .ax.sm{font-size:8px}
+.chart .tline{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.chart .tarea{fill:var(--accent-soft);opacity:.7}
+.chart .tdot{fill:var(--paper);stroke:var(--accent);stroke-width:2}
+.chart .bar{fill:var(--accent);opacity:.5}
+.chart .bar.cur{opacity:1}
+
 /* ----- (spacer: keep) ----- */
 </style>
 </head>
@@ -1325,6 +1358,7 @@ body[data-view="home"] .fab,body[data-view="library"] .fab,body[data-view="video
       <span class="dstreak"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.4 2.5c.3 3-1.1 4.6-2.5 6.2C8.4 10.3 7 12 7 14.6A5 5 0 0 0 12 20a5 5 0 0 0 5-5.1c0-2.3-1.2-3.8-2-5.2-.4 1.3-1.2 2-2.1 2.3.5-3.6-.1-6.2-.5-9.5z"/></svg><b id="dStreak">0</b><span id="dStreakLbl">gün seri</span></span>
       <span class="dgoal"><span class="dbar" aria-hidden="true"><i id="dBar"></i></span><span class="dtxt" id="dTxt"></span></span>
     </button>
+    <button class="linkbtn progopen" id="progOpen" type="button">İlerlemeni gör ›</button>
     <p class="hello">Merhaba</p>
     <h1>Bugün neyi merak ediyorsun?</h1>
     <form class="ask" id="askForm">
@@ -1380,6 +1414,11 @@ body[data-view="home"] .fab,body[data-view="library"] .fab,body[data-view="video
   <section id="notebook" hidden></section>
 
   <section id="review" hidden></section>
+
+  <section id="progress" hidden>
+    <h1>İlerleme</h1>
+    <div id="progBody"></div>
+  </section>
 
   <section id="placement" hidden></section>
 
@@ -3116,6 +3155,7 @@ function restoreFor(view) {
   if (view === "importdoc") { const id = state.curImport; return () => showImport(id); }
   if (view === "notebook") return () => { show("notebook"); renderNotebook(); };
   if (view === "review") return () => showReviewHome();
+  if (view === "progress") return () => showProgress();
   if (view === "placement") return () => { state.pt = null; show("placement"); renderPlacement(); };
   if (view === "loading") return () => show("home");
   if (view === "video") return () => showVideos();
@@ -3184,7 +3224,7 @@ function toast(msg, ms = 2200) {
   toast.t = setTimeout(() => t.classList.remove("on"), ms);
 }
 
-const VIEW_TITLES = { video: "Video", library: "Kitaplık", trees: "Kitaplık", notebook: "Defter", review: "Tekrar", tree: "Okuma ağacı", importv: "Kendi metnin", placement: "Seviye testi", loading: "Hazırlanıyor" };
+const VIEW_TITLES = { video: "Video", library: "Kitaplık", trees: "Kitaplık", notebook: "Defter", review: "Tekrar", progress: "İlerleme", tree: "Okuma ağacı", importv: "Kendi metnin", placement: "Seviye testi", loading: "Hazırlanıyor" };
 const AB_ICON = {
   settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   tree: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="19" r="2"/><path d="M6 7v10M6 12h10"/></svg>',
@@ -3262,12 +3302,12 @@ function show(view) {
   if (view !== "videoplay") stopVideo();
   stopClip();
   const how = navRecord(view);
-  ["home", "loading", "reader", "tree", "library", "notebook", "review", "importv", "importdoc", "placement", "video", "videoplay"].forEach((v) => ($("#" + v).hidden = v !== view));
+  ["home", "loading", "reader", "tree", "library", "notebook", "review", "progress", "importv", "importdoc", "placement", "video", "videoplay"].forEach((v) => ($("#" + v).hidden = v !== view));
   document.body.dataset.view = view;
   { const fl = { home: "Yeni metin", library: "Kendi metnini ekle", video: "Yeni video ekle" }[view]; if (fl) $("#fab").setAttribute("aria-label", fl); }
   if (view === "home") { try { renderResume(); } catch (e) { /* the home rails are only a view */ } bootStep("daily", () => renderDaily()); }
   const tab = view === "reader" && state.doc && state.doc.importId ? "library"
-    : { home: "home", loading: "home", reader: "home", tree: "library", library: "library", notebook: "notebook", review: "review", importv: "home", importdoc: "library", placement: "home", video: "video", videoplay: "video" }[view];
+    : { home: "home", loading: "home", reader: "home", tree: "library", library: "library", notebook: "notebook", review: "review", progress: "home", importv: "home", importdoc: "library", placement: "home", video: "video", videoplay: "video" }[view];
   document.querySelectorAll("#tabs button").forEach((b) => { if (b.dataset.v === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   $("#tabs").classList.remove("away");
   $("#appbar").classList.remove("away");
@@ -5367,6 +5407,7 @@ function renderReviewHome(box) {
     tabs.append(b);
   });
   box.append(tabs);
+  { const pl = el("button", "linkbtn progopen", "İlerleme ›"); pl.type = "button"; pl.onclick = () => showProgress(); box.append(pl); }
   if (tab === "words") return renderWordsPage(box);
   const t = today(), due = dueWords();
   // Today
@@ -5691,6 +5732,166 @@ function renderGoalRow() {
   });
   row.append(seg);
 }
+/* =========================================================
+   İlerleme (progress) screen. Everything is computed from data that is already stored: finished texts (finishedAt),
+   the review log (state.nb.log), Defter words (firstAt, status), settings.history (reader level per finished text) and
+   videos (pos = seconds reached). Nothing new is saved and no request is made. Weeks start on Monday.
+   ========================================================= */
+const WK_INIT = ["P", "S", "Ç", "P", "C", "C", "P"];
+const WK_FULL = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
+const MON_SHORT = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+const nfmt = (n) => Math.round(n).toLocaleString("tr-TR");
+const dayParts = (day) => day.split("-").map(Number);
+const weekdayOf = (day) => { const [y, m, d] = dayParts(day); return (new Date(y, m - 1, d).getDay() + 6) % 7; }; // 0 = Monday
+const mondayOf = (day) => addDays(day, -weekdayOf(day));
+const dayLabel = (day) => { const p = dayParts(day); return `${p[2]} ${MON_SHORT[p[1] - 1]}`; };
+// Longest run of consecutive days in a set of day strings.
+function bestStreak(days) {
+  const a = [...days].sort();
+  let best = 0, run = 0, prev = null;
+  a.forEach((d) => { run = prev && addDays(prev, 1) === d ? run + 1 : 1; if (run > best) best = run; prev = d; });
+  return best;
+}
+// day -> { texts: finished that day, reviews: distinct words reviewed that day }
+function dayCounts() {
+  const c = {}, seen = {}, at = (d) => c[d] || (c[d] = { texts: 0, reviews: 0 });
+  state.library.forEach((d) => { if (d.finished && d.finishedAt) at(dayStr(d.finishedAt)).texts++; });
+  (state.nb.log || []).forEach((e) => {
+    if (!e || !e.d) return;
+    const s = seen[e.d] || (seen[e.d] = new Set());
+    if (!s.has(e.k)) { s.add(e.k); at(e.d).reviews++; }
+  });
+  return c;
+}
+const heatLevel = (x) => { const s = x.texts * 3 + x.reviews; return s <= 0 ? 0 : s < 5 ? 1 : s < 10 ? 2 : s < 20 ? 3 : 4; };
+function progressStats() {
+  const t = today(), counts = dayCounts(), g = goalPrefs();
+  const days = activityDays(), words = Object.values(state.nb.words || {});
+  // 12 weeks x 7 days, week by week (Monday first); the days after today stay empty.
+  const first = addDays(mondayOf(t), -77), heat = [];
+  for (let i = 0; i < 84; i++) {
+    const day = addDays(first, i), x = counts[day] || { texts: 0, reviews: 0 };
+    const future = day > t;
+    heat.push({ day, texts: x.texts, reviews: x.reviews, future, today: day === t, lvl: future ? 0 : heatLevel(x),
+      goal: !future && g.kind !== "off" && (x.texts >= 1 || (g.kind === "words" && x.reviews >= g.n)) });
+  }
+  // New Defter words per week, last 8 weeks, oldest first.
+  const w0 = addDays(mondayOf(t), -49), weeks = [];
+  for (let i = 0; i < 8; i++) weeks.push({ start: addDays(w0, 7 * i), n: 0 });
+  words.forEach((w) => {
+    if (!w.firstAt) return;
+    const k = Math.floor(daysBetween(w0, mondayOf(dayStr(w.firstAt))) / 7);
+    if (k >= 0 && k < 8) weeks[k].n++;
+  });
+  const mon = mondayOf(t);
+  let wTexts = 0, wReviews = 0;
+  Object.keys(counts).forEach((d) => { if (d >= mon && d <= t) wTexts += counts[d].texts; });
+  (state.nb.log || []).forEach((e) => { if (e && e.d >= mon && e.d <= t) wReviews++; });
+  const hist = (state.settings.history || []).filter((e) => typeof e.reader === "number" && e.at);
+  const videoSec = (state.videos || []).reduce((s, v) => s + (v.pos > 0 ? v.pos : 0), 0);
+  const st = streakInfo();
+  return {
+    streak: st.n, best: Math.max(bestStreak(days), st.n),
+    defter: words.length, learned: words.filter((w) => w.status === "learned" || nbStatus(w) === "learned").length,
+    texts: state.library.filter((d) => d.finished).length, videoMin: Math.round(videoSec / 60),
+    level: readerLevel(), heat, weeks, trend: hist.map((e) => ({ at: e.at, v: e.reader })),
+    week: { texts: wTexts, reviews: wReviews, words: weeks[7].n },
+  };
+}
+function weekSentence(w) {
+  const p = [];
+  if (w.texts) p.push(`${nfmt(w.texts)} metin okudun`);
+  if (w.reviews) p.push(`${nfmt(w.reviews)} kelime tekrar ettin`);
+  if (w.words) p.push(`${nfmt(w.words)} yeni kelime ekledin`);
+  if (!p.length) return "Bu hafta henüz bir şey yapmadın. Bugün küçük bir adımla başla: bir metin oku ya da birkaç kelime tekrar et.";
+  return `Bu hafta ${p.length > 1 ? p.slice(0, -1).join(", ") + " ve " + p[p.length - 1] : p[0]}.`;
+}
+function progCard(title, ...kids) {
+  const c = el("section", "lvcard progcard");
+  c.append(el("h2", "progh", title), ...kids);
+  return c;
+}
+function progStat(num, label, cls) {
+  const d = el("div", "pstat" + (cls ? " " + cls : ""));
+  d.append(el("b", null, num), el("span", null, label));
+  return d;
+}
+function heatEl(heat) {
+  const wrap = el("div", "heatwrap"), lab = el("div", "heatdays");
+  lab.setAttribute("aria-hidden", "true");
+  WK_INIT.forEach((c) => lab.append(el("span", null, c)));
+  const grid = el("div", "heat");
+  grid.setAttribute("role", "group");
+  grid.setAttribute("aria-label", "Son 12 haftanın etkinliği");
+  heat.forEach((h) => {
+    const c = el("i", "hm l" + h.lvl + (h.goal ? " goal" : "") + (h.today ? " now" : "") + (h.future ? " fut" : ""));
+    c.setAttribute("role", "img");
+    const p = dayParts(h.day);
+    const parts = [h.texts ? `${h.texts} metin` : "", h.reviews ? `${h.reviews} kelime tekrar` : ""].filter(Boolean);
+    c.setAttribute("aria-label", `${p[2]} ${MON_SHORT[p[1] - 1]} ${WK_FULL[weekdayOf(h.day)]}: ` + (h.future ? "henüz gelmedi" : parts.length ? parts.join(", ") : "etkinlik yok") + (h.goal ? ", hedef tamam" : "") + (h.today ? ", bugün" : ""));
+    c.dataset.day = h.day;
+    grid.append(c);
+  });
+  wrap.append(lab, grid);
+  const leg = el("p", "heatleg");
+  leg.innerHTML = '<span>az</span><i class="hm l0"></i><i class="hm l1"></i><i class="hm l2"></i><i class="hm l3"></i><i class="hm l4"></i><span>çok</span><i class="hm l2 goal"></i><span>hedef tamam</span>';
+  leg.setAttribute("aria-hidden", "true");
+  const box = el("div");
+  box.append(wrap, leg);
+  return box;
+}
+function trendEl(trend) {
+  if (trend.length < 2) return el("p", "empty", "Seviye çizgisi için en az iki metin bitirmen gerekiyor. Bitirdikçe burada yükselişini göreceksin.");
+  const W = 320, H = 132, L = 30, R = 10, T = 14, B = 22;
+  const lo = Math.floor(Math.min(...trend.map((p) => p.v)) - 2), hi = Math.ceil(Math.max(...trend.map((p) => p.v)) + 2);
+  const X = (i) => L + ((W - L - R) * i) / (trend.length - 1), Y = (v) => T + ((H - T - B) * (hi - v)) / (hi - lo);
+  const pts = trend.map((p, i) => `${X(i).toFixed(1)},${Y(p.v).toFixed(1)}`);
+  const area = `M${X(0).toFixed(1)},${H - B} L${pts.join(" L")} L${X(trend.length - 1).toFixed(1)},${H - B} Z`;
+  const box = el("div", "chart");
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Okur seviyen: ${nfmt(trend[0].v)} değerinden ${nfmt(trend[trend.length - 1].v)} değerine, ${trend.length} metin"><path d="${area}" class="tarea"/><polyline points="${pts.join(" ")}" class="tline"/>`
+    + trend.map((p, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${i === trend.length - 1 ? 4.5 : 3}" class="tdot"/>`).join("")
+    + `<text x="${L - 6}" y="${T + 4}" text-anchor="end" class="ax">${nfmt(hi)}</text><text x="${L - 6}" y="${H - B}" text-anchor="end" class="ax">${nfmt(lo)}</text>`
+    + `<text x="${L}" y="${H - 5}" class="ax">${dayLabel(dayStr(trend[0].at))}</text><text x="${W - R}" y="${H - 5}" text-anchor="end" class="ax">${dayLabel(dayStr(trend[trend.length - 1].at))}</text></svg>`;
+  return box;
+}
+function barsEl(weeks) {
+  const max = Math.max(1, ...weeks.map((w) => w.n)), W = 320, H = 132, T = 16, B = 22, bw = 24, gap = (W - 8 * bw) / 9;
+  const box = el("div", "chart");
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Haftalık yeni kelime: ${weeks.map((w) => `${dayLabel(w.start)} haftası ${w.n}`).join(", ")}">`
+    + weeks.map((w, i) => {
+      const x = gap + i * (bw + gap), h = Math.max(w.n ? 3 : 0, ((H - T - B) * w.n) / max), y = H - B - h;
+      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="5" class="bar${i === 7 ? " cur" : ""}"/>`
+        + `<text x="${(x + bw / 2).toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" class="ax">${w.n ? nfmt(w.n) : ""}</text>`
+        + `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 5}" text-anchor="middle" class="ax sm">${dayLabel(w.start)}</text>`;
+    }).join("") + "</svg>";
+  return box;
+}
+function renderProgress() {
+  const box = $("#progBody");
+  if (!box) return;
+  box.innerHTML = "";
+  const s = progressStats();
+  const hero = el("div", "pstats");
+  hero.append(
+    progStat(nfmt(s.streak), "gün seri", s.streak ? "hot" : ""),
+    progStat(nfmt(s.best), "en uzun seri"),
+    progStat(nfmt(s.defter), "kelime Defter’de"),
+    progStat(nfmt(s.learned), "öğrenilmiş kelime"),
+    progStat(nfmt(s.texts), "bitirilen metin"),
+    progStat(nfmt(s.level), "okur seviyen"),
+  );
+  if (s.videoMin > 0) hero.append(progStat(nfmt(s.videoMin), "dakika video"));
+  box.append(hero, progCard("Bu hafta", el("p", "progweek", weekSentence(s.week))), progCard("Son 12 hafta", heatEl(s.heat)), progCard("Okur seviyen", trendEl(s.trend)));
+  const bars = progCard("Haftalık yeni kelime");
+  if (!s.weeks.some((w) => w.n)) bars.append(el("p", "empty", "Son 8 haftada Defter’e kelime eklemedin. Okurken bilmediğin bir kelimeye dokunduğunda burada görünür."));
+  bars.append(barsEl(s.weeks));
+  box.append(bars);
+}
+function showProgress() {
+  show("progress");
+  renderProgress();
+}
+$("#progOpen").onclick = () => showProgress();
 // A small card in the middle of the screen for a few seconds; it never takes touches and makes no sound.
 function celebrate(title, sub) {
   const old = $("#cele");
