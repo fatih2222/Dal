@@ -19,9 +19,19 @@ suite("2.0 D: seri ve günlük hedef", (t) => {
   t("bitirilen metin de günü sayar; geri alınca finishedAt silinir", async () => {
     const st = A("state");
     st.nb.log = [];
-    st.library = [{ kind: "text", id: "tx1", title: "X", paragraphs: ["a b c."], finished: true, finishedAt: Date.now(), taps: [], createdAt: Date.now() }];
+    st.library = [{ kind: "text", id: "tx1", title: "X", paragraphs: ["a b c."], units: [], terms: [], phrasal: [], translations: {}, simplified: {}, sentTr: {}, structure: {}, sentHelps: [], finished: true, finishedAt: Date.now(), taps: [], createdAt: Date.now() }];
     eq(A("streakInfo().n"), 1);
     eq(A("dailyProgress().texts"), 1);
+    // "Bitirmeyi geri al": the text is no longer finished and its finish day is gone, so the day does not count.
+    A('openDoc(byId("tx1"))');
+    await waitFor(() => visible("reader"), "reader");
+    const ub = QA("#article .endsec .acts button").find((b) => b.textContent === "Bitirmeyi geri al");
+    assert(ub, "undo-finish button");
+    ub.click();
+    eq(A('byId("tx1").finished'), false, "not finished");
+    eq(A('byId("tx1").finishedAt'), undefined, "finishedAt deleted");
+    eq(A("dailyProgress().texts"), 0, "no longer counts for today");
+    eq(A("streakInfo().n"), 0, "streak back");
     st.library = [];
   });
   t("hedef: kelime sayısı mevcut kelimeleri geçmez; bir metin her hedefi tamamlar", async () => {
@@ -129,6 +139,22 @@ suite("2.0 D: ayarlar, geri alma, boş ekran", (t) => {
     Q("#noSampleOpen").click();
     await waitFor(() => Q("#settings").classList.contains("open"), "settings open");
     A("closeSettings()");
+  });
+  t("tek geri al çubuğu: yenisi eskisini değiştirir, eskisinin bekleyen işi yapılır", async () => {
+    let c1 = 0, c2 = 0, u1 = 0;
+    A("toastUndo")("bir", () => { u1++; }, 7000, () => { c1++; });
+    A("toastUndo")("iki", () => {}, 7000, () => { c2++; });
+    eq(QA("#utoast").length, 1, "one bar");
+    eq(c1, 1, "replaced one committed");
+    eq(u1, 0, "not undone");
+    eq(c2, 0, "current one still pending");
+    W.document.dispatchEvent(new W.Event("visibilitychange"));
+    eq(c2, 0, "visible page: nothing yet");
+    A("commitUndo()");
+    eq(c2, 1, "commit once");
+    eq(Q("#utoast"), null, "bar gone");
+    A("commitUndo()");
+    eq(c2, 1, "not twice");
   });
   t("Defter'den kelime silinince 'Geri al' ile geri gelir", async () => {
     const st = A("state");

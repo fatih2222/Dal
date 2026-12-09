@@ -1930,6 +1930,12 @@ const writesBlocked = () => !!(state.readOnly || state.frozen);
 // only right after their own tap or typing (not for the app's background saves).
 let lastInputAt = 0;
 ["click", "change", "keydown"].forEach((t) => document.addEventListener(t, () => { lastInputAt = Date.now(); }, true));
+// Adaptation costs money and its result is not saved in a second window: refuse there, with the reason.
+function roBlocked() {
+  if (!state.readOnly) return false;
+  toast("Dal başka bir pencerede açık; burada uyarlama yapılmaz (sonucu kaydedilmez, para boşa gider). Üstteki “Burada devam et” ile bu pencereye geç.", 5000);
+  return true;
+}
 function roNote() {
   if (state.readOnly && Date.now() - lastInputAt < 3000 && Date.now() - (roNote.at || 0) > 5000) {
     roNote.at = Date.now();
@@ -3016,44 +3022,20 @@ function bookActions(imp, panel) {
 function renameBook(imp, title, author) {
   imp.title = title;
   imp.author = author;
-  secsOf(imp).forEach((d) => { d.topic = title; if (imp.sections.length === 1) d.title = title; saveDoc(d); });
+  secsOf(imp).forEach((d) => { d.topic = title; if (secsOf(imp).length === 1) d.title = title; saveDoc(d); });
   saveDoc(imp);
   renderLibrary();
   if (curView() === "importdoc" && state.curImport === imp.id) showImport(imp.id);
 }
-// Deleting a book hides it at once and really deletes it after a few seconds, unless "Geri al" is tapped.
-let pendingBookDel = null;
-function commitBookDel() {
-  const p = pendingBookDel;
-  if (!p) return;
-  pendingBookDel = null;
-  clearTimeout(p.timer);
-  const ub = $("#undobar");
-  if (ub) ub.classList.remove("on");
-  shelfHidden.delete(p.imp.id);
-  deleteImport(p.imp);
-}
+// Deleting a book hides it at once and really deletes it when the shared undo bar (toastUndo) is replaced, runs out,
+// or the app is hidden, unless "Geri al" is tapped.
+function commitBookDel() { commitUndo(); }
 function deleteBookUndo(imp) {
-  commitBookDel();
+  commitUndo();
   shelfHidden.add(imp.id);
-  const p = (pendingBookDel = { imp, timer: setTimeout(commitBookDel, 7000) });
   renderShelf();
-  let ub = $("#undobar");
-  if (!ub) { ub = el("div", "undobar"); ub.id = "undobar"; ub.setAttribute("role", "status"); document.body.append(ub); }
-  ub.innerHTML = "";
-  const undo = el("button", "linkbtn", "Geri al"); undo.type = "button";
-  undo.onclick = () => {
-    if (pendingBookDel !== p) return;
-    clearTimeout(p.timer);
-    pendingBookDel = null;
-    shelfHidden.delete(imp.id);
-    ub.classList.remove("on");
-    renderShelf();
-  };
-  ub.append(el("span", null, `“${imp.title}” silindi.`), undo);
-  ub.classList.add("on");
+  toastUndo(`“${imp.title}” silindi.`, () => { shelfHidden.delete(imp.id); renderShelf(); }, 7000, () => { shelfHidden.delete(imp.id); deleteImport(imp); });
 }
-document.addEventListener("visibilitychange", () => { if (document.hidden) commitBookDel(); });
 async function deleteDocs(ids) {
   const set = new Set(ids);
   state.library.forEach((d) => {
@@ -5707,7 +5689,19 @@ function dailyReward() {
   } catch (e) { logErr("daily", e); }
 }
 // A message with a "Geri al" button (for an action that was confirmed but is still easy to take back).
-function toastUndo(msg, undo, ms = 7000) {
+// ONE bar for all undo actions: a new bar replaces the old one, and the replaced (or expired, or hidden-app) one
+// commits its pending action (`commit`, e.g. the real delete) instead of losing it.
+let undoPending = null;
+function commitUndo() {
+  const p = undoPending;
+  if (!p) return;
+  undoPending = null;
+  clearTimeout(p.timer);
+  if (p.t) p.t.remove();
+  try { if (p.commit) p.commit(); } catch (e) { logErr("undo-commit", e); }
+}
+function toastUndo(msg, undo, ms = 7000, commit) {
+  commitUndo();
   const old = $("#utoast");
   if (old) old.remove();
   const t = el("div", "toast utoast on");
@@ -5715,12 +5709,12 @@ function toastUndo(msg, undo, ms = 7000) {
   t.setAttribute("role", "status");
   const b = el("button", "linkbtn", "Geri al");
   b.type = "button";
-  b.onclick = () => { clearTimeout(toastUndo.t); t.remove(); try { undo(); } catch (e) { logErr("undo", e); } };
+  const p = (undoPending = { t, commit, timer: setTimeout(commitUndo, ms) });
+  b.onclick = () => { if (undoPending !== p) return; undoPending = null; clearTimeout(p.timer); t.remove(); try { undo(); } catch (e) { logErr("undo", e); } };
   t.append(el("span", null, msg), b);
   document.body.append(t);
-  clearTimeout(toastUndo.t);
-  toastUndo.t = setTimeout(() => t.remove(), ms);
 }
+document.addEventListener("visibilitychange", () => { if (document.hidden) commitUndo(); });
 // An empty Defter says what fills it, with a way to go and read.
 function emptyNotebook(total) {
   const li = el("li", "empty teach");
@@ -6292,10 +6286,12 @@ function zipEntries(buf) {
   if (e < 0) throw { code: "bad_zip" };
   const n = u16(dv, e + 10);
   let p = u32(dv, e + 16);
+  if (n === 0xFFFF || p === 0xFFFFFFFF) throw { code: "zip64" };
   const map = new Map(), dec = new TextDecoder();
   for (let k = 0; k < n; k++) {
     if (p + 46 > buf.length || u32(dv, p) !== 0x02014b50) throw { code: "bad_zip" };
     const nl = u16(dv, p + 28), xl = u16(dv, p + 30), cl = u16(dv, p + 32);
+    if (u32(dv, p + 20) === 0xFFFFFFFF || u32(dv, p + 24) === 0xFFFFFFFF || u32(dv, p + 42) === 0xFFFFFFFF) throw { code: "zip64" };
     map.set(dec.decode(buf.subarray(p + 46, p + 46 + nl)), { flags: u16(dv, p + 8), method: u16(dv, p + 10), csize: u32(dv, p + 20), usize: u32(dv, p + 24), off: u32(dv, p + 42) });
     p += 46 + nl + xl + cl;
   }
@@ -6322,7 +6318,8 @@ function zipPath(base, href) {
   return out.join("/");
 }
 const xmlOf = (s) => { const d = new DOMParser().parseFromString(s, "application/xml"); return d.getElementsByTagName("parsererror").length ? new DOMParser().parseFromString(s, "text/html") : d; };
-const tagsOf = (doc, name) => [...doc.getElementsByTagName("*")].filter((e) => e.localName.toLowerCase() === name);
+// (When the OPF is not valid XML the HTML parser keeps the prefix in the name: "dc:title" → match "title" too.)
+const tagsOf = (doc, name) => [...doc.getElementsByTagName("*")].filter((e) => e.localName.toLowerCase().split(":").pop() === name);
 const attrOf = (e, a) => (e && e.getAttribute(a)) || "";
 const flatText = (e) => fixLig(e.textContent || "").replace(/\s+/g, " ").trim();
 // One XHTML chapter → [{ heading, paras }]. Headings start a new block; lists, quotes and plain divs become paragraphs.
@@ -6331,16 +6328,28 @@ function xhtmlBlocks(doc) {
   const blocks = [];
   let cur = { heading: "", paras: [] };
   const BLK = "p,li,blockquote,h1,h2,h3,h4,h5,h6,div,section,article,ul,ol,pre,figure,table";
+  const BLKTAG = /^(p|li|blockquote|div|section|article|ul|ol|pre|figure|table|dl|dt|dd|tr|td|th|main|header|footer|center)$/;
+  const addPara = (t) => { if (t && (wc(t) > 1 || /[.!?]$/.test(t))) cur.paras.push(...splitLong(t)); };
+  // Loose text (and inline tags) next to block children, or in a body of bare text and <br>, is a paragraph too:
+  // it is gathered in `run` and ends at the next block, heading or <br>.
   const walk = (n) => {
-    for (const c of n.children) {
+    let run = "";
+    const flush = () => { const t = fixLig(run).replace(/\s+/g, " ").trim(); run = ""; addPara(t); };
+    for (const c of n.childNodes) {
+      if (c.nodeType === 3) { run += c.nodeValue; continue; }
+      if (c.nodeType !== 1) continue;
       const tag = c.localName.toLowerCase();
       if (/^(script|style|nav|svg|img|image|aside|head|sup)$/.test(tag) || /noteref|footnote|pagebreak/.test(attrOf(c, "epub:type"))) continue;
+      if (tag === "br") { flush(); continue; }
       if (/^h[1-6]$/.test(tag)) {
+        flush();
         const t = flatText(c);
         if (t) { if (cur.paras.length || cur.heading) blocks.push(cur); cur = { heading: t, paras: [] }; }
-      } else if (c.querySelector(BLK)) walk(c);
-      else { const t = flatText(c); if (t && (wc(t) > 1 || /[.!?]$/.test(t))) cur.paras.push(...splitLong(t)); }
+      } else if (c.querySelector(BLK)) { flush(); walk(c); }
+      else if (BLKTAG.test(tag)) { flush(); addPara(flatText(c)); }
+      else run += " " + (c.textContent || "") + " ";
     }
+    flush();
   };
   walk(body);
   if (cur.paras.length || cur.heading) blocks.push(cur);
@@ -7024,31 +7033,14 @@ function deleteVideo(v) {
 function deleteVideoUndo(v) {
   const had = state.videos.indexOf(v);
   deleteVideo(v);
-  vUndoBar(`“${v.title}” silindi.`, () => {
+  toastUndo(`“${v.title}” silindi.`, () => {
     if (vById(v.id)) return;
     deletedIds.delete(v.id);
     state.videos.splice(Math.min(Math.max(had, 0), state.videos.length), 0, v);
     saveDoc(v);
     if (curView() === "video") renderVideos();
     toast("Video geri getirildi.");
-  });
-}
-function vUndoBar(msg, undo) {
-  vUndoClose();
-  const bar = el("div", "vundo");
-  bar.id = "vUndo";
-  bar.setAttribute("role", "status");
-  const b = el("button", null, "Geri al");
-  b.type = "button";
-  b.onclick = () => { vUndoClose(); undo(); };
-  bar.append(el("span", null, msg), b);
-  document.body.append(bar);
-  vUndoBar.t = setTimeout(vUndoClose, 6000);
-}
-function vUndoClose() {
-  clearTimeout(vUndoBar.t);
-  const b = $("#vUndo");
-  if (b) b.remove();
+  }, 6000);
 }
 // Does a transcript look English? Of its first ~300 words, at least half must be words the lists know. A transcript
 // that YouTube translated automatically (Turkish, say) fails this; the reader is warned and may still save it.
@@ -9412,6 +9404,7 @@ function impProg(run, stage, msg) {
 }
 const IMP_ERR = {
   drm: "Bu EPUB kopya korumalı (DRM); Dal korumalı kitapları açamaz. Korumasız bir kopya dene ya da metni yapıştır.",
+  zip64: "Bu EPUB çok büyük ya da desteklenmeyen biçimde (ZIP64). Daha küçük bir dosya dene ya da metni kopyalayıp yapıştır.",
   bad_zip: "Dosya açılamadı: bozuk olabilir ya da gerçekten bir EPUB değil.",
   no_inflate: "Bu tarayıcı sıkıştırılmış dosyayı açamıyor. Chrome'u güncelle ya da PDF/TXT dene.",
   empty: "Bu dosyadan okunabilir bir metin çıkmadı (yalnızca resim ya da boş olabilir). Başka bir dosya dene ya da metni yapıştır.",
@@ -9818,6 +9811,7 @@ function adaptBox(imp, st) {
 }
 // Shows the estimated cost and waits for the reader's yes before any request is sent.
 function adaptAsk(imp, parts) {
+  if (roBlocked()) return;
   const box = $("#adaptAsk");
   if (!box) return;
   if (!state.sample) { box.hidden = false; box.textContent = NO_KEY; return; }
@@ -9825,7 +9819,7 @@ function adaptAsk(imp, parts) {
   box.hidden = false;
   box.innerHTML = "";
   const t = adaptTargetFor(parts[0]);
-  box.append(el("p", null, `${parts.length} parça ${scoreName(t)} düzeyine uyarlanacak. Tahmini maliyet: ${centsText(cents)}${cents >= 1 ? " (bazen daha fazla olabilir)" : ""}.`));
+  box.append(el("p", null, `${parts.length} parça ${scoreName(t)} düzeyine uyarlanacak. Tahmini maliyet: ${centsText(cents)} ile ${centsText(cents * 3)} arası (düzeltme turları gerekirse üçe katlanabilir).`));
   const acts = el("div", "acts");
   const go = el("button", "main", "Uyarla"), no = el("button", null, "Vazgeç");
   go.type = no.type = "button";
@@ -9837,7 +9831,7 @@ function adaptAsk(imp, parts) {
 }
 // Adapts the given parts one after the other in the background, with progress on the book page.
 async function runAdapt(imp, parts) {
-  if (adaptBatch || !state.sample) return;
+  if (adaptBatch || !state.sample || roBlocked()) return;
   const ctl = new AbortController();
   const b = (adaptBatch = { imp, n: parts.length, i: 0, ctl });
   refreshImport(imp);
@@ -9895,6 +9889,7 @@ function readPos(d) {
 }
 async function switchMode(d, mode) {
   if ((d.mode || "orig") === mode) return;
+  if (mode === "adapt" && !(d.views && d.views.adapt) && roBlocked()) return;
   if (adaptRuns.has(d.id)) { toast("Bu parça şu an uyarlanıyor."); return; }
   const pos = readPos(d);
   if (mode === "adapt" && !state.sample && !(d.views && d.views.adapt)) { state.importErr = NO_KEY; return openDoc(d); }
@@ -9926,7 +9921,7 @@ async function switchMode(d, mode) {
 }
 // Adapts a text again (the adapted copy was made for another level). The old copy is kept if this fails.
 async function readapt(d) {
-  if ((d.mode || "orig") !== "adapt" || adaptRuns.has(d.id)) return;
+  if ((d.mode || "orig") !== "adapt" || adaptRuns.has(d.id) || roBlocked()) return;
   stashView(d);
   const old = d.views.adapt;
   Object.assign(d, d.views.orig);
@@ -9964,7 +9959,7 @@ function importTools(d, tools) {
   const hint = el("p", "hint adhint");
   if (mode === "adapt") hint.textContent = `Uyarlanmış metin (hedef ${scoreName(d.target)}). “Orijinal”e dokununca okuma yerin korunur.`;
   else if (d.views && d.views.adapt) hint.textContent = "Bu parçanın uyarlanmış hali kayıtlı; ücretsiz açılır.";
-  else hint.textContent = `Uyarlama hedefi: ${scoreName(tg)}. Dokunursan yaklaşık ${centsText(adaptCents(adaptWords(d)))} harcanır; sonuç kaydedilir. Hedefi kitabın sayfasından değiştirebilirsin.`;
+  else hint.textContent = `Uyarlama hedefi: ${scoreName(tg)}. Dokunursan yaklaşık ${centsText(adaptCents(adaptWords(d)))} (bazen 3 katına kadar) harcanır; sonuç kaydedilir. Hedefi kitabın sayfasından değiştirebilirsin.`;
   tools.append(hint);
 }
 // The request itself, without any screen: returns the adapted view or throws.

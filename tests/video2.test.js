@@ -94,10 +94,12 @@ suite("Video 2.0: ekleme formu ve liste", (t) => {
     Q('#vidList li[data-id="w2"] .vimore').click();
     QA(".vpop .vpi").find((b) => b.textContent === "Sil").click();
     eq(A("state.videos.length"), 3);
-    assert(Q("#vUndo") && Q("#vUndo").textContent.includes("Lesson 2"), "undo bar names the video");
-    click("#vUndo button");
-    eq(Q("#vUndo"), null, "bar closed");
+    assert(Q("#utoast") && Q("#utoast").textContent.includes("Lesson 2"), "undo bar names the video");
+    click("#utoast .linkbtn");
+    eq(Q("#utoast"), null, "bar closed");
     eq(A("state.videos.length"), 4);
+    await wait(900);
+    assert((await A("col()").get()).docs.some((x) => x.data().id === "w2"), "restored video is in the database");
     eq(A("state.videos.map((v) => v.id)").join(","), before.join(","), "same place");
     assert(QA("#vidList li").some((li) => li.dataset.id === "w2"), "back in the list");
     // a second delete without undo really removes it

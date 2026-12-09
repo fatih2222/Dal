@@ -1225,7 +1225,7 @@ suite("Akış: video", (t) => {
     Q(".vpop .del").click();
     eq(Q(".vpop"), null, "menu closed");
     eq(A("state.videos.length"), 1, "deleted at once, with an undo bar");
-    assert(Q("#vUndo"), "undo bar");
+    assert(Q("#utoast"), "undo bar");
     eq(QA("#vidList li").length, 1);
     await wait(300);
     const docs = (await A("col()").get()).docs.map((x) => x.data());
