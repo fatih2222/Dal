@@ -1064,6 +1064,58 @@ mark,.hl{background:linear-gradient(transparent 55%,var(--mark) 55%);color:inher
 body[data-view="home"] .fab,body[data-view="library"] .fab,body[data-view="video"] .fab{display:grid}
 .tabs.away~.fab,body.sheet-open .fab,body.picking .fab{transform:translateY(calc(5.25rem + 10px));transition:transform .24s var(--ease-out)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}.primary:active,.ghost:active,.acts button:active,.chip:active,.tile:active,.fab:active,.pcard:active,.resume:active,#libList .open:active,#vidList .open:active{transform:none}}
+/* ===== 2.0 · app (D): home / reader / notebook / review / settings styles go right below this line ===== */
+
+/* Daily goal row on Oku */
+.daily{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;min-height:2.75rem;margin:0 0 .75rem;padding:.5rem .875rem;border:2px solid var(--line);border-radius:var(--r-field,14px);background:var(--paper);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.daily[hidden]{display:none}
+.dstreak{display:inline-flex;align-items:center;gap:.375rem;flex:none;font-weight:700;color:var(--muted)}
+.dstreak svg{width:1.375rem;height:1.375rem}
+.daily.hot .dstreak{color:var(--ok)}
+.dstreak span{font-weight:500;font-size:var(--t-foot)}
+.dgoal{display:flex;align-items:center;gap:.625rem;flex:1;min-width:0;justify-content:flex-end}
+.dgoal[hidden]{display:none}
+.dbar{flex:1;max-width:9rem;height:.625rem;border-radius:999px;background:var(--line);overflow:hidden}
+.dbar i{display:block;height:100%;border-radius:inherit;background:var(--accent);transition:width .4s var(--ease-out,ease)}
+.daily.done .dbar i{background:var(--ok)}
+.dtxt{font-size:var(--t-foot);color:var(--muted);white-space:nowrap}
+.daily.done .dtxt{color:var(--ok);font-weight:700}
+.dailyline{margin:.5rem 0 0}
+
+/* Celebration card and undo toast */
+.cele{position:fixed;left:50%;top:24%;z-index:50;display:grid;justify-items:center;gap:.25rem;padding:1.25rem 1.75rem;background:var(--paper);color:var(--ink);border:2px solid var(--ok);border-radius:var(--r-card,20px);box-shadow:var(--sh-float);text-align:center;pointer-events:none;transform:translateX(-50%);animation:celePop .5s var(--spring,ease-out) both,celeOut .4s ease 3.1s forwards}
+.cele b{font-size:var(--t-sub)}
+.cele span:not(.cbadge){font-size:var(--t-foot);color:var(--muted)}
+.cbadge{display:grid;place-items:center;width:3rem;height:3rem;border-radius:50%;background:var(--ok);color:var(--paper)}
+.cbadge svg{width:1.75rem;height:1.75rem}
+@keyframes celePop{from{opacity:0;transform:translateX(-50%) scale(.8)}to{opacity:1;transform:translateX(-50%) scale(1)}}
+@keyframes celeOut{to{opacity:0}}
+.utoast{display:flex;align-items:center;gap:.5rem;pointer-events:auto;white-space:normal}
+.utoast .linkbtn{min-height:2.75rem;padding:0 .5rem;color:inherit;font-weight:700;text-decoration:underline}
+@media (prefers-reduced-motion:reduce){.cele{animation:none}.dbar i{transition:none}}
+
+/* Settings: goal chips wrap on narrow phones */
+#goalRow .seg{flex-wrap:wrap}
+#goalRow .chip{min-height:2.75rem}
+
+/* First-run tour */
+.onb{position:fixed;inset:0;z-index:60;overflow:auto;background:var(--bg);color:var(--ink);overscroll-behavior:contain}
+.onbcard{max-width:30rem;margin:0 auto;padding:calc(2rem + env(safe-area-inset-top,0px)) 1.25rem calc(2rem + env(safe-area-inset-bottom,0px))}
+.onbcard h2{font-size:var(--t-title2,1.5rem);margin:.5rem 0 1rem;outline:0}
+.onbcard p,.onbcard li{line-height:1.5}
+.onbcard ul{padding-left:1.25rem}
+.onbdots{display:flex;gap:.375rem}
+.onbdots i{width:1.5rem;height:.5rem;border-radius:999px;background:var(--line)}
+.onbdots i.on{background:var(--accent)}
+.onbkey{width:100%;margin:.5rem 0;min-height:2.75rem}
+.onbacts{display:grid;gap:.5rem;margin-top:1.25rem}
+.onbacts button{min-height:2.75rem;width:100%}
+.onbacts .onbback{background:transparent;border-color:transparent;color:var(--muted)}
+.onbmsg:empty{display:none}
+
+/* Empty Defter that teaches */
+.nblist .empty.teach{display:grid;gap:.5rem;justify-items:start;padding:1.25rem}
+.nblist .empty.teach p{margin:0}
 </style>
 </head>
 <body>
@@ -1078,6 +1130,10 @@ body[data-view="home"] .fab,body[data-view="library"] .fab,body[data-view="video
 <main class="wrap">
   <div class="notice robanner" id="roBanner" role="alert" hidden><p id="roText"></p><div class="acts"><button class="main" id="roTake" type="button">Burada devam et</button></div></div>
   <section class="home" id="home">
+    <button class="daily" id="daily" type="button" hidden>
+      <span class="dstreak"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.4 2.5c.3 3-1.1 4.6-2.5 6.2C8.4 10.3 7 12 7 14.6A5 5 0 0 0 12 20a5 5 0 0 0 5-5.1c0-2.3-1.2-3.8-2-5.2-.4 1.3-1.2 2-2.1 2.3.5-3.6-.1-6.2-.5-9.5z"/></svg><b id="dStreak">0</b><span id="dStreakLbl">gün seri</span></span>
+      <span class="dgoal"><span class="dbar" aria-hidden="true"><i id="dBar"></i></span><span class="dtxt" id="dTxt"></span></span>
+    </button>
     <p class="hello">Merhaba</p>
     <h1>Bugün neyi merak ediyorsun?</h1>
     <form class="ask" id="askForm">
@@ -1086,7 +1142,7 @@ body[data-view="home"] .fab,body[data-view="library"] .fab,body[data-view="video
       <button class="primary" id="goBtn" type="submit" aria-label="Metni hazırla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
     </form>
     <p class="asksub">Türkçe ya da İngilizce yazabilirsin. Metin Wikipedia’dan alınıp seviyene göre yazılır.</p>
-    <div class="notice" id="noSample" hidden>Metin hazırlamak için önce Anthropic API anahtarını gir. <button class="linkbtn" id="noSampleOpen" type="button">Ayarları aç</button></div>
+    <div class="notice" id="noSample" hidden><p>Yeni metin hazırlamak ve kelime anlamı almak için bir API anahtarı gerekir. Anahtar olmadan Defter, Tekrar, seviye testi ve bitirdiğin metinler yine açılır.</p> <button class="linkbtn" id="noSampleOpen" type="button">Anahtarı gir</button> · <button class="linkbtn" id="noSampleTour" type="button">Nasıl çalışır?</button></div>
     <div id="resumeBox"></div>
     <div class="bkremind" id="bkRemind" hidden></div>
     <div class="lvcard" id="lvcard">
@@ -1217,22 +1273,30 @@ body[data-view="home"] .fab,body[data-view="library"] .fab,body[data-view="video
     <div class="grabbar" aria-hidden="true"></div>
     <div class="sethead"><h2 id="setTitle">Ayarlar</h2><button class="x" id="setClose" type="button" aria-label="Ayarları kapat">×</button></div>
     <section class="setsec">
-      <h3>Seviye</h3>
+      <h3>Okuma</h3>
+      <p class="hint">Yeni metinlerin hangi zorlukta ve ne kadar uzun yazılacağını belirler.</p>
       <div class="row" id="readerRow"><span class="lbl">Okur seviyen yanlış görünüyorsa düzelt</span><label class="scorein">Puan <input id="readerIn" type="number" min="5" max="95" step="1" inputmode="numeric" aria-label="Okur seviyen"></label><button class="chip" id="readerSet" type="button">Güncelle</button><span class="hint" id="readerMsg" style="flex-basis:100%;margin:0"></span></div>
       <div class="row" id="levels"><span class="lbl">Yeni metinlerin seviyesi</span><label class="scorein" id="scoreWrap">Puan <input id="scoreIn" type="number" min="5" max="95" step="1" inputmode="numeric" aria-label="Zorluk puanı"></label></div>
       <div class="row" id="lens"><span class="lbl">Uzunluk</span></div>
       <div class="row"><button class="chip" id="setPt" type="button">Seviye testini yap</button></div>
     </section>
+    <section class="setsec" id="goalBox">
+      <h3>Tekrar ve günlük hedef</h3>
+      <p class="hint">Seri, her gün bir metin bitirerek ya da kelime tekrar ederek sürer. Hedef yalnızca ana ekrandaki ilerleme çubuğunu belirler; bir metin bitirmek her hedefi tamamlar.</p>
+      <div class="row" id="goalRow"><span class="lbl">Günlük hedef</span></div>
+    </section>
     <section class="setsec">
-      <h3>Okuma görünümü</h3>
+      <h3>Görünüm</h3>
+      <p class="hint">Yazı boyu, satır aralığı ve renk teması. Değişiklik hemen uygulanır.</p>
       <div id="setRead"></div>
     </section>
     <section class="setsec">
       <h3>Video altyazısı</h3>
+      <p class="hint">Videolardaki altyazının yazı boyu, rengi ve yeri.</p>
       <div id="setCap"></div>
     </section>
     <section class="setsec" id="bkBox">
-      <h3>Yedek</h3>
+      <h3>Veri ve yedek</h3>
       <p class="hint" id="bkState"></p>
       <p class="hint" id="bkPersist"></p>
       <div class="acts">
@@ -1250,9 +1314,10 @@ body[data-view="home"] .fab,body[data-view="library"] .fab,body[data-view="video
     </section>
     <section class="setsec" id="keyBox">
       <h3>API anahtarı</h3>
+      <p class="hint">Metinleri yapay zekâ (Anthropic Claude) yazar; bunun için kendi API anahtarın gerekir. Metin başına yaklaşık yarım sent harcanır. Anahtarı console.anthropic.com adresinden alırsın.</p>
       <p class="hint" id="keyState"></p>
       <div class="row"><input id="keyIn" class="keyin" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" aria-label="Anthropic API anahtarı"></div>
-      <div class="row"><button class="chip" id="keySave" type="button">Kaydet</button><button class="chip" id="keyDel" type="button">Sil</button></div>
+      <div class="row"><button class="chip" id="keySave" type="button">Kaydet</button><button class="chip" id="keyDel" type="button">Sil</button><button class="chip" id="setTour" type="button">Başlangıç turunu göster</button></div>
       <p class="hint">Anahtar yalnızca bu cihazdaki tarayıcıda saklanır; başka hiçbir yere gönderilmez, sadece Anthropic’e yapılan isteklerde kullanılır. Anthropic Console’da bu anahtar için harcama limiti koyman iyi olur.</p>
     </section>
   </div>
@@ -2634,8 +2699,8 @@ function navRecord(view) {
   nav.stack.push(entry);
   return "push";
 }
-function overlayOpen() { return $("#sheet").classList.contains("open") || $("#settings").classList.contains("open") || !!state.pick || vpCapSetOn() || vpMoreOn() || vPopOn(); }
-function closeOverlays() { if (vPopOn()) vPopClose(); if ($("#settings").classList.contains("open")) closeSettings(); if (vpCapSetOn()) vpCapSetClose(); if (vpMoreOn()) vpMoreClose(); if (state.pick) endPick(); if ($("#sheet").classList.contains("open")) closeCard(); }
+function overlayOpen() { return onbOpen() || $("#sheet").classList.contains("open") || $("#settings").classList.contains("open") || !!state.pick || vpCapSetOn() || vpMoreOn() || vPopOn(); }
+function closeOverlays() { if (onbOpen()) { onbClose(); return; } if (vPopOn()) vPopClose(); if ($("#settings").classList.contains("open")) closeSettings(); if (vpCapSetOn()) vpCapSetClose(); if (vpMoreOn()) vpMoreClose(); if (state.pick) endPick(); if ($("#sheet").classList.contains("open")) closeCard(); }
 // Puts a guard entry on the history when back has something to do inside the app.
 function syncGuard() {
   if (nav.armed) return;
@@ -2766,7 +2831,7 @@ function show(view) {
   ["home", "loading", "reader", "tree", "library", "notebook", "review", "importv", "importdoc", "placement", "video", "videoplay"].forEach((v) => ($("#" + v).hidden = v !== view));
   document.body.dataset.view = view;
   { const fl = { home: "Yeni metin", library: "Kendi metnini ekle", video: "Yeni video ekle" }[view]; if (fl) $("#fab").setAttribute("aria-label", fl); }
-  if (view === "home") { try { renderResume(); } catch (e) { /* the home rails are only a view */ } }
+  if (view === "home") { try { renderResume(); } catch (e) { /* the home rails are only a view */ } bootStep("daily", () => renderDaily()); }
   const tab = view === "reader" && state.doc && state.doc.importId ? "library"
     : { home: "home", loading: "home", reader: "home", tree: "library", library: "library", notebook: "notebook", review: "review", importv: "home", importdoc: "library", placement: "home", video: "video", videoplay: "video" }[view];
   document.querySelectorAll("#tabs button").forEach((b) => { if (b.dataset.v === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
@@ -2803,6 +2868,7 @@ function openSettings() {
   renderReadPanel($("#setRead"));
   renderCapPanel($("#setCap"), { demo: true });
   renderLevels();
+  bootStep("goal", () => renderGoalRow());
   bootStep("backupbox", () => { $("#bkCheck").hidden = true; $("#bkCheck").innerHTML = ""; renderBackupBox(); renderErrBox(); });
   void st.offsetWidth;
   st.classList.add("open");
@@ -2817,7 +2883,9 @@ function closeSettings() {
 }
 $("#setClose").onclick = () => closeSettings();
 $("#setBack").onclick = () => closeSettings();
-$("#noSampleOpen").onclick = () => openSettings();
+$("#noSampleOpen").onclick = () => { openSettings(); setTimeout(() => { const k = $("#keyIn"); if (k) { try { k.scrollIntoView({ block: "center" }); k.focus({ preventScroll: true }); } catch (e) {} } }, 340); };
+$("#noSampleTour").onclick = () => openOnboarding();
+$("#setTour").onclick = () => { closeSettings(); openOnboarding(); };
 $("#setPt").onclick = () => { closeSettings(); $("#ptOpen").click(); };
 
 function showTree(rootId) {
@@ -3220,10 +3288,18 @@ function cleanUnits(arr) {
       cefr: LV.includes(String(u.cefr || "").toUpperCase()) ? String(u.cefr).toUpperCase() : "",
     }));
 }
-function showHomeNotice(msg) {
+// retry (optional): a "Tekrar dene" button under the message.
+function showHomeNotice(msg, retry) {
   let n = $("#homeNotice");
-  if (!n) { n = el("div", "notice"); n.id = "homeNotice"; $("#topics").after(n); }
+  if (!n) { n = el("div", "notice"); n.id = "homeNotice"; n.setAttribute("role", "alert"); $("#topics").after(n); }
   n.textContent = msg;
+  if (retry) {
+    const acts = el("div", "acts"), b = el("button", "main", "Tekrar dene");
+    b.type = "button";
+    b.onclick = () => { n.remove(); retry(); };
+    acts.append(b);
+    n.append(acts);
+  }
 }
 
 $("#askForm").onsubmit = (ev) => { ev.preventDefault(); const t = $("#topic").value.trim(); if (t) askTopic(t); };
@@ -3277,8 +3353,9 @@ async function generate(topic, ctx) {
   const fail = (msg) => {
     if (left()) return;
     if (ctx) { if (nav.stack.length > 1) { nav.stack.pop(); const e = nav.stack[nav.stack.length - 1]; nav.restoring = true; try { e.restore(); } finally { nav.restoring = false; } } else openDoc(ctx.parent); if (msg) toast(msg, 6000); }
-    else { show("home"); if (msg) showHomeNotice(msg); }
+    else { show("home"); if (msg) showHomeNotice(msg, retryable ? () => askTopic(topic, true) : null); }
   };
+  let retryable = false;
   const t0 = Date.now();
   const review = reviewWords();
   try {
@@ -3345,6 +3422,7 @@ async function generate(topic, ctx) {
     if (left()) { renderLibrary(); return; }
     openDoc(d);
   } catch (e) {
+    retryable = !(e && e.code === "cancelled");
     fail(e && e.code === "cancelled" ? "" : errorCopy(e, "Metin"));
   }
 }
@@ -3551,7 +3629,7 @@ function renderEnd() {
   const fin = el("section", "endsec result");
   if (!d.finished) {
     const b = el("button", "primary finishbtn", "Bitirdim");
-    b.onclick = () => { d.finished = true; d.finishedAt = d.finishedAt || Date.now(); updateResult(d); nbAfterFinish(d); saveDoc(d); renderEnd(); };
+    b.onclick = () => { if (d.finished) return; d.finished = true; d.finishedAt = d.finishedAt || Date.now(); updateResult(d); nbAfterFinish(d); saveDoc(d); renderEnd(); dailyReward(); };
     fin.append(b, el("p", "hint", "Bitirdiğin metinler okur seviyeni günceller."));
   } else {
     const r = d.result || readerResult(d, m);
@@ -3560,6 +3638,7 @@ function renderEnd() {
       el("p", null, `Bu metinde ${String(r.U).replace(".", ",")} bilinmeyen kelime ya da ifade sayıldı (${r.n} kelime içinden). Bu metne göre okuman: ${round(r.reader)}.`),
       el("p", null, `Okur seviyen şimdi ${round(rl)} (${scoreName(rl)}).`));
     if (r.notCounted) fin.append(el("p", "hint", "Bu bölümü orijinal haliyle okudun ve metin seviyenden çok uzaktı; bu yüzden okur seviyeni etkilemedi. Seviyene uyarlanmış haliyle okuduğun bölümler etkiler."));
+    fin.append(dailyLineEl());
     const he = state.settings.history.find((e) => e.id === d.id);
     if (he && uninformative(he)) fin.append(el("p", "hint", "Bu metin seviyenin altında kaldı ve neredeyse her kelimeyi bildin; bu yüzden seviyeni düşürmedi."));
     const undoBox = el("details", "undofold");
@@ -3567,6 +3646,7 @@ function renderEnd() {
     const undo = el("div", "acts");
     undo.append(actBtn("Bitirmeyi geri al", () => {
       d.finished = false;
+      delete d.finishedAt; // finishing again later is a new finish: a new day for the streak
       delete d.result;
       state.settings.history = state.settings.history.filter((e) => e.id !== d.id);
       saveSettings();
@@ -4726,6 +4806,7 @@ function dayCheck() {
   armMidnight();
   bootStep("day", () => {
     updateBadges();
+    renderDaily();
     if (curView() === "review" && !state.rv) renderReview();
     if (curView() === "notebook") renderNotebook();
   });
@@ -4743,6 +4824,7 @@ window.addEventListener("focus", () => dayCheck());
 // The Tekrar tab opens on the calendar; a session starts from its button (or from the notebook).
 function showReviewHome() {
   state.rv = null;
+  if (state.calDay !== today()) { state.calDay = today(); state.calSel = null; state.calMonth = null; }
   show("review");
   renderReview();
 }
@@ -4778,6 +4860,7 @@ function endReview() {
   if (rv) state.rvLast = { n: rv.asked, ok: rv.ok };
   state.rv = null;
   updateBadges();
+  dailyReward();
   renderReview();
 }
 function markSentence(sentence, forms) {
@@ -4801,7 +4884,7 @@ function renderReview() {
   box.append(el("h1", null, "Tekrar"));
   // A word deleted from the Defter during the session leaves the queue, so the counter stays right.
   while (rv && rv.i < rv.queue.length && !state.nb.words[rv.queue[rv.i]]) { rv.queue.splice(rv.i, 1); if (rv.i < rv.first) rv.first--; }
-  if (rv && rv.i >= rv.queue.length) { state.rvLast = { n: rv.asked, ok: rv.ok }; state.rv = null; updateBadges(); }
+  if (rv && rv.i >= rv.queue.length) { state.rvLast = { n: rv.asked, ok: rv.ok }; state.rv = null; updateBadges(); dailyReward(); }
   if (!state.rv) return renderReviewHome(box);
   const w = state.nb.words[rv.queue[rv.i]];
   const again = rv.i >= rv.first;
@@ -4861,7 +4944,7 @@ function renderReviewHome(box) {
   // Today
   const card = el("div", "rvcard rvtoday");
   const last = state.rvLast;
-  if (last && last.n) card.append(el("p", "rvdone", `${last.n} kelimeden ${last.ok} tanesini hatırladın.`));
+  if (last && last.n) card.append(el("p", "rvdone", `${last.n} kelimeden ${last.ok} tanesini hatırladın.`), dailyLineEl());
   if (!Object.keys(state.nb.words).length) {
     card.append(el("p", "rvnow", "Henüz tekrar edilecek kelime yok."),
       el("p", "hint", "Okurken bilmediğin bir kelimeye dokun: Defter’e girer ve ertesi gün burada sorulur."));
@@ -5094,6 +5177,150 @@ function answerReview(w, grade) {
 }
 
 /* =========================================================
+   Daily goal and streak ("seri"). Nothing new is stored about the days themselves: a day counts when a text was
+   finished (d.finishedAt) or a word was reviewed (state.nb.log). Only the reader's choice (settings.goal) and the
+   day a celebration was shown (settings.goalDay, settings.streakDay) are kept.
+   Goal kinds: "words" (N reviews, N = 5/10/20, never more than the words available today), "text" (one finished
+   text) and "off". Finishing a text completes any goal. No sound; the celebration is only a card.
+   ========================================================= */
+const GOAL_WORDS = [5, 10, 20];
+function goalPrefs() {
+  const g = (state.settings && state.settings.goal) || {};
+  return { kind: g.kind === "text" || g.kind === "off" ? g.kind : "words", n: GOAL_WORDS.includes(g.n) ? g.n : 10 };
+}
+function setGoal(kind, n) {
+  state.settings.goal = { kind, n: GOAL_WORDS.includes(n) ? n : goalPrefs().n };
+  saveSettings();
+  renderDaily();
+}
+function activityDays() {
+  const days = new Set();
+  state.library.forEach((d) => { if (d.finished && d.finishedAt) days.add(dayStr(d.finishedAt)); });
+  (state.nb.log || []).forEach((e) => { if (e && e.d) days.add(e.d); });
+  return days;
+}
+// n: days in a row up to today (or up to yesterday while today has no activity yet: the streak is not broken until the day ends).
+function streakInfo() {
+  const days = activityDays(), t = today();
+  let cur = days.has(t) ? t : addDays(t, -1), n = 0;
+  while (days.has(cur) && n < 5000) { n++; cur = addDays(cur, -1); }
+  return { n, today: days.has(t) };
+}
+function dailyProgress() {
+  const g = goalPrefs(), t = today();
+  const reviewed = new Set((state.nb.log || []).filter((e) => e.d === t).map((e) => e.k)).size;
+  const texts = state.library.filter((d) => d.finished && d.finishedAt && dayStr(d.finishedAt) === t).length;
+  if (g.kind === "off") return { kind: "off", reviewed, texts, cur: 0, target: 0, done: false };
+  if (g.kind === "text") return { kind: "text", reviewed, texts, cur: Math.min(1, texts), target: 1, done: texts >= 1 };
+  const avail = reviewed + dueWords().length;
+  const target = Math.max(1, Math.min(g.n, avail));
+  const done = texts >= 1 || (avail > 0 && reviewed >= target);
+  return { kind: "words", reviewed, texts, cur: done ? target : Math.min(reviewed, target), target, done };
+}
+const goalText = (g) => (g.kind === "text" ? `${g.cur} / 1 metin` : `${g.cur} / ${g.target} kelime tekrar`);
+function dailyLineEl() {
+  const p = el("p", "hint dailyline"), st = streakInfo(), g = dailyProgress(), parts = [];
+  if (g.kind !== "off") parts.push(g.done ? "Günlük hedefi tamamladın" : `Günlük hedef: ${goalText(g)}`);
+  parts.push(st.n ? `${st.n} gün seri` : "Seri bugün başlıyor");
+  p.textContent = parts.join(" · ");
+  return p;
+}
+function renderDaily() {
+  const box = $("#daily");
+  if (!box) return;
+  const st = streakInfo(), g = dailyProgress();
+  box.hidden = false;
+  box.classList.toggle("done", g.done);
+  box.classList.toggle("hot", st.today);
+  $("#dStreak").textContent = String(st.n);
+  const goalEl = box.querySelector(".dgoal");
+  goalEl.hidden = g.kind === "off";
+  if (g.kind !== "off") {
+    $("#dBar").style.width = (g.done ? 100 : g.target ? Math.round((100 * g.cur) / g.target) : 0) + "%";
+    $("#dTxt").textContent = g.done ? "Hedef tamam" : goalText(g);
+  }
+  box.setAttribute("aria-label", `${st.n} gün seri. ` + (st.n && !st.today ? "Seriyi sürdürmek için bugün bir metin bitir ya da kelime tekrar et. " : "")
+    + (g.kind === "off" ? "" : g.done ? "Günlük hedef tamam." : `Günlük hedef: ${goalText(g)}.`));
+}
+$("#daily").onclick = () => {
+  const g = dailyProgress();
+  if (!g.done && g.kind === "words" && dueWords().length) return showReviewHome();
+  if (g.kind === "off" || g.done) return toast(g.done ? "Bugünkü hedefi tamamladın." : "Seriyi sürdürmek için bir metin bitir ya da kelime tekrar et.", 3200);
+  const t = $("#topic"); if (t) t.focus();
+};
+function renderGoalRow() {
+  const row = $("#goalRow");
+  if (!row) return;
+  row.querySelectorAll(".seg").forEach((x) => x.remove());
+  const g = goalPrefs(), seg = el("div", "seg");
+  [["words", 5, "5 kelime"], ["words", 10, "10 kelime"], ["words", 20, "20 kelime"], ["text", 0, "1 metin"], ["off", 0, "Kapalı"]].forEach(([k, n, l]) => {
+    const b = el("button", "chip", l);
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(g.kind === k && (k !== "words" || g.n === n)));
+    b.onclick = () => { setGoal(k, n); renderGoalRow(); };
+    seg.append(b);
+  });
+  row.append(seg);
+}
+// A small card in the middle of the screen for a few seconds; it never takes touches and makes no sound.
+function celebrate(title, sub) {
+  const old = $("#cele");
+  if (old) old.remove();
+  const c = el("div", "cele");
+  c.id = "cele";
+  c.setAttribute("role", "status");
+  const badge = el("span", "cbadge");
+  badge.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  c.append(badge, el("b", null, title));
+  if (sub) c.append(el("span", null, sub));
+  document.body.append(c);
+  haptic(20);
+  clearTimeout(celebrate.t);
+  celebrate.t = setTimeout(() => c.remove(), 3600);
+}
+// Called after a text is finished or a review session ends: celebrates the goal once a day, then refreshes the home row.
+function dailyReward() {
+  try {
+    const s = state.settings, g = dailyProgress(), st = streakInfo(), t = today();
+    if (g.done && s.goalDay !== t) {
+      s.goalDay = t;
+      saveSettings();
+      celebrate("Günlük hedef tamam", st.n > 1 ? `${st.n} gündür aralıksız` : "Serin bugün başladı");
+    } else if (g.kind === "off" && st.today && st.n > 1 && s.streakDay !== t) {
+      s.streakDay = t;
+      saveSettings();
+      celebrate(`${st.n} günlük seri`, "Bugünü de ekledin");
+    }
+    renderDaily();
+  } catch (e) { logErr("daily", e); }
+}
+// A message with a "Geri al" button (for an action that was confirmed but is still easy to take back).
+function toastUndo(msg, undo, ms = 7000) {
+  const old = $("#utoast");
+  if (old) old.remove();
+  const t = el("div", "toast utoast on");
+  t.id = "utoast";
+  t.setAttribute("role", "status");
+  const b = el("button", "linkbtn", "Geri al");
+  b.type = "button";
+  b.onclick = () => { clearTimeout(toastUndo.t); t.remove(); try { undo(); } catch (e) { logErr("undo", e); } };
+  t.append(el("span", null, msg), b);
+  document.body.append(t);
+  clearTimeout(toastUndo.t);
+  toastUndo.t = setTimeout(() => t.remove(), ms);
+}
+// An empty Defter says what fills it, with a way to go and read.
+function emptyNotebook(total) {
+  const li = el("li", "empty teach");
+  if (total) { li.textContent = "Bu filtrede kelime yok."; return li; }
+  li.append(el("b", null, "Defter’in henüz boş"), el("p", null, "Okurken bilmediğin bir kelimeye dokun: anlamı çıkar ve kelime buraya girer. Ertesi gün Tekrar’da sana sorulur."));
+  const a = actBtn("Okumaya git", () => goTab("home"), true);
+  a.type = "button";
+  li.append(a);
+  return li;
+}
+
+/* =========================================================
    Placement test: yes/no vocabulary checklist with pseudowords
    (Meara and Buxton 1987; the method behind LexTALE and X_Lex).
    Ten random words from each list level and twenty pseudowords. Each level's "yes" rate is corrected for
@@ -5281,7 +5508,7 @@ function renderNotebook() {
       .sort(cmp);
     const n = Math.max(NB_PAGE, state.nbN || 0);
     ws.slice(0, n).forEach((w) => list.append(nbItem(w)));
-    if (!ws.length) list.append(el("li", "empty", all.length ? "Bu filtrede kelime yok." : "Henüz kelime yok. Okurken dokunduğun kelimeler burada birikir."));
+    if (!ws.length) list.append(emptyNotebook(all.length));
     if (ws.length > n) more.append(actBtn(`Daha fazla göster (${(ws.length - n).toLocaleString("tr-TR")} kaldı)`, () => { state.nbN = n + NB_PAGE; draw(); }));
   };
   q.oninput = () => { state.nbQ = q.value; state.nbN = 0; draw(); };
@@ -5367,7 +5594,10 @@ function nbItem(w) {
   if (src) acts.append(actBtn("Metne git", () => openDoc(src)));
   if (w.video && vById(w.video.doc)) acts.append(actBtn("Videoya git", () => openVideo(w.video.doc, w.video.t)));
   if (w.status === "learned" || w.status === "familiar") acts.append(confirmBtn("Yeniden öğren", "Emin misin? İlerleme sıfırlanır", () => { w.enc = 0; w.seen = 0; w.guess = false; w.recall = { n: 0, streak: 0, okDates: [], due: planDay(1, w.key) }; w.status = nbStatus(w); saveNb(); renderNotebook(); }));
-  acts.append(confirmBtn("Sil", "Emin misin? Sil", () => { delete state.nb.words[w.key]; saveNb(); renderNotebook(); }));
+  acts.append(confirmBtn("Sil", "Emin misin? Sil", () => {
+    delete state.nb.words[w.key]; saveNb(); renderNotebook();
+    toastUndo(`“${w.lemma}” silindi.`, () => { if (state.nb.words[w.key]) return; state.nb.words[w.key] = w; saveNb(); if (curView() === "notebook") renderNotebook(); });
+  }));
   body.append(trIn, defIn, acts);
   if (w.video && w.video.t != null) body.insertBefore(clipBox(w.video), trIn);
   li.append(head, bar, body);
@@ -8834,7 +9064,7 @@ function setupKeyBox() {
     state.sample = has ? (state.sample || makeSample()) : null;
     $("#noSample").hidden = has;
     $("#goBtn").disabled = !has;
-    $("#keyState").textContent = has ? "Kayıtlı bir anahtar var." : "Henüz anahtar girilmedi.";
+    $("#keyState").textContent = has ? "Kayıtlı bir anahtar var." : "Henüz anahtar girilmedi. Anahtar olmadan metin hazırlanamaz; Defter, Tekrar ve seviye testi çalışır.";
     $("#keyDel").disabled = !has;
   };
   $("#keySave").onclick = () => {
@@ -9042,6 +9272,106 @@ $("#bkFile").onchange = (e) => { const f = e.target.files && e.target.files[0]; 
 $("#errCopy").onclick = () => copyErrlog();
 
 /* =========================================================
+   First run: a short tour (what Dal does, the API key explained, an optional level test).
+   Shown once, only to someone with no data and no key; "Atla", the back button or finishing marks it done
+   (settings.onboarded). Settings → "Başlangıç turunu göster" opens it again. In tests it opens only with ?onb.
+   ========================================================= */
+var onb = null;
+function onbOpen() { return !!(onb && onb.box && onb.box.isConnected); }
+function onbShouldShow() {
+  const s = state.settings;
+  if (s.onboarded || !state.db || state.loadFailed || state.readOnly || getKey()) return false;
+  return !state.library.length && !(state.imports || []).length && !(state.videos || []).length
+    && !Object.keys(state.nb.words).length && !(s.history || []).length && !s.levelReset;
+}
+function openOnboarding(step) {
+  if (onbOpen()) return;
+  const box = el("div", "onb");
+  box.setAttribute("role", "dialog");
+  box.setAttribute("aria-modal", "true");
+  box.setAttribute("aria-labelledby", "onbTitle");
+  box.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); onbClose(); } });
+  document.body.append(box);
+  document.body.classList.add("modal-open");
+  onb = { box, step: step || 0 };
+  renderOnb();
+  syncGuard();
+}
+function onbClose() {
+  if (!onbOpen()) return;
+  onb.box.remove();
+  onb = null;
+  document.body.classList.remove("modal-open");
+  if (!state.settings.onboarded) { state.settings.onboarded = true; saveSettings(); }
+}
+function renderOnb() {
+  const box = onb.box, n = 3, st = onb.step;
+  box.innerHTML = "";
+  const card = el("div", "onbcard");
+  const dots = el("div", "onbdots");
+  dots.setAttribute("role", "img");
+  dots.setAttribute("aria-label", `Adım ${st + 1} / ${n}`);
+  for (let i = 0; i < n; i++) dots.append(el("i", i === st ? "on" : null));
+  const h = el("h2");
+  h.id = "onbTitle";
+  h.tabIndex = -1;
+  const acts = el("div", "acts onbacts");
+  const btn = (label, fn, main) => { const b = el("button", main ? "main" : null, label); b.type = "button"; b.onclick = fn; acts.append(b); return b; };
+  const go = (k) => () => { onb.step = k; renderOnb(); };
+  const msg = el("p", "hint onbmsg");
+  msg.setAttribute("role", "status");
+  card.append(dots, h);
+  if (st === 0) {
+    h.textContent = "Dal’a hoş geldin";
+    const ul = el("ul");
+    ["Bir konu yaz; Wikipedia’dan seviyene uygun bir İngilizce metin hazırlanır.",
+      "Bilmediğin kelimeye dokun: anlamı çıkar ve kelime Defter’ine girer.",
+      "Defter’deki kelimeler doğru günlerde Tekrar’a gelir. Her gün biraz okuyunca serin büyür."].forEach((t) => ul.append(el("li", null, t)));
+    card.append(el("p", null, "Dal, İngilizceyi okuyarak öğrenmen için seviyene göre metin hazırlar."), ul);
+    btn("Başlayalım", go(1), true);
+    btn("Atla", () => onbClose());
+  } else if (st === 1) {
+    h.textContent = "Bir API anahtarı gerekiyor";
+    card.append(el("p", null, "Metinleri ve kelime anlamlarını yapay zekâ (Anthropic Claude) hazırlar. Bunun için kendi API anahtarın olmalı."),
+      el("p", "hint", "Anahtar almak ücretsiz; ama kullandıkça Anthropic hesabından küçük bir ücret düşer: bir metin yaklaşık yarım sent. Anthropic Console’da (console.anthropic.com) “API Keys” bölümünden anahtar oluşturur, oradan harcama limiti de koyabilirsin. Anahtar yalnızca bu telefonda saklanır."));
+    if (getKey()) {
+      card.append(el("p", null, "Anahtarın kayıtlı. Bir şey yapman gerekmiyor."));
+      btn("Devam", go(2), true);
+    } else {
+      const inp = el("input", "keyin onbkey");
+      inp.type = "password";
+      inp.autocomplete = "off";
+      inp.spellcheck = false;
+      inp.placeholder = "sk-ant-…";
+      inp.setAttribute("aria-label", "Anthropic API anahtarı");
+      card.append(inp);
+      const save = () => {
+        if (!inp.value.trim()) { msg.textContent = "Önce anahtarı yapıştır ya da “Şimdilik atla”ya bas."; return; }
+        $("#keyIn").value = inp.value;
+        $("#keySave").click();
+        if (!getKey()) { msg.textContent = "Anahtar bu tarayıcıda kaydedilemedi. Tarayıcı ayarlarında site verilerine izin verildiğinden emin ol."; return; }
+        onb.step = 2;
+        renderOnb();
+      };
+      inp.addEventListener("keydown", (e) => { if (e.key === "Enter") save(); });
+      btn("Kaydet ve devam", save, true);
+      btn("Şimdilik atla", go(2));
+      card.append(msg, el("p", "hint", "Anahtarsız da Defter, Tekrar ve seviye testi çalışır; yeni metin hazırlamak için anahtar gerekir. Anahtarı sonra Ayarlar’dan girebilirsin."));
+    }
+    btn("Geri", go(0)).classList.add("onbback");
+  } else {
+    h.textContent = "Seviyeni bulalım";
+    card.append(el("p", null, "İstersen birkaç dakikalık bir kelime testi yap: ilk metinlerin seviyene daha iyi uyar. Test internet ve API harcamaz."),
+      el("p", "hint", "Yapmazsan B1+ ile başlarsın. Bitirdiğin her metinle seviyen kendiliğinden ayarlanır; testi sonra da yapabilirsin."));
+    btn("Seviye testini yap", () => { onbClose(); $("#ptOpen").click(); }, true);
+    btn(getKey() ? "Şimdi bir konu yazayım" : "Şimdilik böyle başla", () => { onbClose(); const t = $("#topic"); if (t && curView() === "home") t.focus(); });
+    btn("Geri", go(1)).classList.add("onbback");
+  }
+  card.append(acts);
+  box.append(card);
+  try { h.focus({ preventScroll: true }); } catch (e) {}
+}
+/* =========================================================
    Startup
    ========================================================= */
 // Every step on its own (bootStep): an error in one is logged and the app still opens on Oku with its data.
@@ -9069,6 +9399,8 @@ try { performance.mark("dal-shell"); } catch (e) {}
   // Opened by sharing a link to Dal: the Video tab's add form.
   const sh = shareParams();
   if (sh) bootStep("share", () => openShared(sh));
+  bootStep("daily", () => renderDaily());
+  if (!sh && (!TEST_MODE || new URLSearchParams(location.search).has("onb"))) bootStep("onb", () => { if (onbShouldShow()) openOnboarding(); });
   // Whatever happened above, the start screen is a usable Oku page.
   if (curView() === "home" && $("#home").hidden) bootStep("home", () => show("home"));
   try { performance.mark("dal-ready"); } catch (e) {}
