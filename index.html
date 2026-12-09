@@ -1123,6 +1123,27 @@ body[data-view="home"] .fab,body[data-view="library"] .fab,body[data-view="video
 .book .bp{height:10px;border-radius:999px;background:var(--line)}
 .book .bp i{border-radius:999px;box-shadow:inset 0 2px 0 rgba(255,255,255,.28)}
 .setpanel{border:2px solid var(--line);border-bottom:0;box-shadow:none}
+/* ----- polish (P1): skeletons, empty art, confetti, flame pop, smooth bars, switch row ----- */
+.skel{display:block;border-radius:8px;background:linear-gradient(90deg,var(--surf) 0%,color-mix(in srgb,var(--accent-fill) 14%,var(--surf)) 50%,var(--surf) 100%);background-size:200% 100%;animation:shimmer 1.3s linear infinite}
+.skel-lines{display:grid;gap:.5rem;margin:.5rem 0}
+.skel-lines .skel{height:.9rem}.skel-lines .skel:nth-child(2){width:80%}.skel-lines .skel:nth-child(3){width:55%}
+.skelrow{display:grid;gap:.5rem;padding:1rem;border:2px solid var(--line);border-radius:var(--r-card,16px);margin-bottom:.75rem;list-style:none}
+.skelrow .skel{height:1rem}.skelrow .skel:first-child{height:4rem}.skelrow .skel:last-child{width:60%}
+.vthumb.skel{animation:shimmer 1.3s linear infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+.eart{display:block;width:5rem;height:4.5rem;margin:0 auto .5rem;color:var(--accent)}
+.eart svg{width:100%;height:100%}.eart .g{stroke:var(--ok)}
+.nblist .empty.teach .eart{margin:0 0 .25rem}
+.confetti{position:fixed;left:50%;top:30%;width:0;height:0;z-index:51;pointer-events:none}
+.confetti i{position:absolute;left:0;top:0;width:8px;height:12px;border-radius:2px;background:var(--c);opacity:0;animation:confFly 1s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes confFly{0%{opacity:1;transform:translate(0,0) rotate(0)}80%{opacity:1}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 120px)) rotate(var(--rot))}}
+.dstreak svg.pop{animation:flamePop .6s var(--spring,ease-out)}
+@keyframes flamePop{0%{transform:scale(1)}40%{transform:scale(1.55) rotate(-8deg)}100%{transform:scale(1)}}
+.dbar i,.bp i,#readprog,.vptrack i{transition:width .5s var(--ease-out,ease-out)}
+.setsec .row.sws{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.setsec .row.sws .chip.sw{width:auto;border:0}
+button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.skel,.vthumb.skel{animation:none}.confetti,.dstreak svg.pop{animation:none}}
 /* ===== end of base design (keep this line) ===== */
 
 /* ===== 2.0 · video (B): video-area styles go right below this line ===== */
@@ -1354,7 +1375,7 @@ body[data-view="home"] .fab,body[data-view="library"] .fab,body[data-view="video
       <button class="chip" type="button" data-sec="books" aria-pressed="false">Kitaplarım</button>
     </div>
     <section class="lib" id="libTexts">
-      <ul id="libList"></ul>
+      <ul id="libList"><li class="skelrow" aria-hidden="true"><span class="skel"></span><span class="skel"></span></li><li class="skelrow" aria-hidden="true"><span class="skel"></span><span class="skel"></span></li></ul>
       <p class="empty" id="libEmpty">Henüz metin yok. Oku sekmesinden bir konu yazarak başla.</p>
       <p class="empty" id="noDb" hidden>Okuduğun metinler bu oturumda kaydedilemiyor; sayfayı yenilersen kaybolur.</p>
     </section>
@@ -1428,7 +1449,7 @@ body[data-view="home"] .fab,body[data-view="library"] .fab,body[data-view="video
         </select></label>
       </div>
       <input id="vidSearch" class="nbsearch" type="search" autocomplete="off" placeholder="Videolarda ara" aria-label="Videolarda ara" hidden>
-      <ul id="vidList"></ul>
+      <ul id="vidList"><li class="skelrow" aria-hidden="true"><span class="skel"></span><span class="skel"></span></li><li class="skelrow" aria-hidden="true"><span class="skel"></span><span class="skel"></span></li></ul>
       <p class="empty" id="vidNone" hidden>Bu aramaya uyan video yok.</p>
       <div class="empty vempty" id="vidEmpty">
         <p><b>Henüz video yok.</b> Videoyu izlerken konuşmanın yazısını okur, bilmediğin kelimelere dokunursun.</p>
@@ -3108,7 +3129,10 @@ async function deleteDocs(ids) {
 // Kitaplık; show("trees") still works and opens that part.
 const ROOTS = ["home", "library", "video", "notebook", "review"];
 const nav = { stack: [], restoring: false, armed: false };
-const haptic = (ms = 8) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+// Vibration feedback. kind: a number of ms, a pattern, or "tap" | "ok" | "success" | "warn". Off with settings.haptics === false; no-op without navigator.vibrate.
+const HAP = { tap: 8, ok: [10, 30, 16], success: [10, 40, 10, 40, 26], warn: [18, 40, 18] };
+const haptic = (kind = 8) => { try { if (state.settings && state.settings.haptics === false) return; if (navigator.vibrate) navigator.vibrate(typeof kind === "string" ? HAP[kind] || 8 : kind); } catch (e) {} };
+document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest(".primary,.acts button.main,.fab,#tabs button,.text .w")) haptic("tap"); }, true);
 const curView = () => document.body.dataset.view || "home";
 function restoreFor(view) {
   if (view === "reader") { const d = state.doc; return () => (d && byId(d.id) ? openDoc(d) : show("home")); }
@@ -4243,7 +4267,7 @@ function bindWordTaps(art, before) {
     lp = { x: e.clientX, y: e.clientY, t: setTimeout(() => {
       lp = null;
       suppressClick = true;
-      if (navigator.vibrate) navigator.vibrate(15);
+      haptic(15);
       if (before) before();
       startPick(i);
     }, 450) };
@@ -4566,6 +4590,23 @@ function renderCardError(msg, retry) {
   if (retry) { const a = el("div", "acts"); a.append(actBtn("Tekrar dene", () => retry(), true)); f.append(a); }
   $("#back").innerHTML = "";
 }
+// Placeholder lines (shimmer) for content that is on its way; replaced when the card is drawn again.
+function skeletonEl(n = 3) {
+  const d = el("div", "skel-lines");
+  d.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < n; i++) d.append(el("span", "skel"));
+  return d;
+}
+function emptyArt(kind) {
+  const P = { lib: '<rect x="14" y="16" width="30" height="40" rx="5"/><path d="M22 26h14M22 34h14M22 42h8"/><rect x="34" y="22" width="30" height="40" rx="5" class="g"/><path d="M42 32h14M42 40h14"/>',
+    vid: '<rect x="10" y="18" width="60" height="38" rx="8"/><path d="M34 28l16 9-16 9z" class="g"/><path d="M26 64h28"/>',
+    nb: '<rect x="18" y="12" width="44" height="52" rx="6"/><path d="M26 26h28M26 36h28M26 46h16"/><path d="M58 52l8-8 4 4-8 8-5 1z" class="g"/>',
+    rv: '<circle cx="40" cy="38" r="24"/><path d="M40 24v15l10 6" /><path d="M62 14l4 6M18 14l-4 6" class="g"/>' };
+  const s = el("span", "eart");
+  s.setAttribute("aria-hidden", "true");
+  s.innerHTML = `<svg viewBox="0 0 80 72" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${P[kind] || P.lib}</svg>`;
+  return s;
+}
 function actBtn(label, fn, main) {
   const b = el("button", main ? "main" : null, label);
   b.onclick = (e) => { e.stopPropagation(); fn(b); };
@@ -4579,7 +4620,7 @@ function renderCard() {
   if (a.k == null) {
     const top = el("div", "top");
     top.append(el("h3", null, a.loading), closeBtn());
-    f.append(top, el("p", "wait", "Anlamı getiriliyor…"), sentenceClone(a.s));
+    f.append(top, el("p", "wait", "Anlamı getiriliyor…"), skeletonEl(3), sentenceClone(a.s));
     peekify(f, 2);
     return;
   }
@@ -5374,7 +5415,7 @@ function renderReviewHome(box) {
   const last = state.rvLast;
   if (last && last.n) card.append(el("p", "rvdone", `${last.n} kelimeden ${last.ok} tanesini hatırladın.`), dailyLineEl());
   if (!Object.keys(state.nb.words).length) {
-    card.append(el("p", "rvnow", "Henüz tekrar edilecek kelime yok."),
+    card.append(emptyArt("rv"), el("p", "rvnow", "Henüz tekrar edilecek kelime yok."),
       el("p", "hint", "Okurken bilmediğin bir kelimeye dokun: Defter’e girer ve ertesi gün burada sorulur."));
     const acts = el("div", "acts");
     acts.append(actBtn("Okumaya git", () => goTab("home"), true));
@@ -5601,6 +5642,7 @@ function answerReview(w, grade) {
     else rv.queue.push(w.key);
   }
   rv.i++;
+  if (grade === 2) haptic("ok"); else if (grade === 0) haptic("warn");
   renderReview();
 }
 
@@ -5692,6 +5734,23 @@ function renderGoalRow() {
   row.append(seg);
 }
 // A small card in the middle of the screen for a few seconds; it never takes touches and makes no sound.
+// A short burst of gold and eflatun pieces from CSS only; removed after about a second. Not shown with reduced motion.
+function confetti() {
+  const old = $("#confetti");
+  if (old) old.remove();
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = el("div", "confetti");
+  c.id = "confetti";
+  c.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 22; i++) {
+    const p = el("i");
+    const a = (i / 22) * Math.PI * 2 + Math.random() * 0.4, r = 90 + Math.random() * 110;
+    p.style.cssText = `--x:${Math.round(Math.cos(a) * r)}px;--y:${Math.round(Math.sin(a) * r - 60)}px;--rot:${Math.round(Math.random() * 540 - 270)}deg;--c:${["#FFC800", "#7C3AED", "#A78BFA", "#FFD84D"][i % 4]}`;
+    c.append(p);
+  }
+  document.body.append(c);
+  setTimeout(() => c.remove(), 1200);
+}
 function celebrate(title, sub) {
   const old = $("#cele");
   if (old) old.remove();
@@ -5703,7 +5762,8 @@ function celebrate(title, sub) {
   c.append(badge, el("b", null, title));
   if (sub) c.append(el("span", null, sub));
   document.body.append(c);
-  haptic(20);
+  haptic("success");
+  confetti();
   clearTimeout(celebrate.t);
   celebrate.t = setTimeout(() => c.remove(), 3600);
 }
@@ -5721,6 +5781,7 @@ function dailyReward() {
       celebrate(`${st.n} günlük seri`, "Bugünü de ekledin");
     }
     renderDaily();
+    if ($("#cele")) { const f = document.querySelector("#daily .dstreak svg"); if (f) { f.classList.remove("pop"); void f.getBoundingClientRect(); f.classList.add("pop"); } }
   } catch (e) { logErr("daily", e); }
 }
 // A message with a "Geri al" button (for an action that was confirmed but is still easy to take back).
@@ -5754,7 +5815,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) commi
 function emptyNotebook(total) {
   const li = el("li", "empty teach");
   if (total) { li.textContent = "Bu filtrede kelime yok."; return li; }
-  li.append(el("b", null, "Defter’in henüz boş"), el("p", null, "Okurken bilmediğin bir kelimeye dokun: anlamı çıkar ve kelime buraya girer. Ertesi gün Tekrar’da sana sorulur."));
+  li.append(emptyArt("nb"), el("b", null, "Defter’in henüz boş"), el("p", null, "Okurken bilmediğin bir kelimeye dokun: anlamı çıkar ve kelime buraya girer. Ertesi gün Tekrar’da sana sorulur."));
   const a = actBtn("Okumaya git", () => goTab("home"), true);
   a.type = "button";
   li.append(a);
@@ -6966,6 +7027,8 @@ function renderVideos() {
   $("#vidEmpty").hidden = state.videos.length > 0;
 }
 $("#vidSearch").addEventListener("input", () => renderVideos());
+$("#vidEmpty").prepend(emptyArt("vid"));
+$("#libEmpty").prepend(emptyArt("lib"));
 $("#vidFilter").addEventListener("click", (e) => { const c = e.target.closest(".chip"); if (!c) return; state.vFilter = c.dataset.f; renderVideos(); });
 $("#vidSort").addEventListener("change", (e) => { state.vSort = e.target.value; renderVideos(); });
 // "Video ekle": to the form, with the cursor in the link field.
@@ -6988,15 +7051,18 @@ function vMarkDone(v, done) {
 function vThumb(v) {
   const box = el("span", "vthumb");
   box.innerHTML = VI.play;
+  box.classList.add("skel");
   const img = el("img");
   img.alt = "Videonun küçük resmi";
   img.loading = "lazy";
   img.decoding = "async";
-  img.onerror = () => img.remove();
+  img.onerror = () => { img.remove(); box.classList.remove("skel"); };
+  img.onload = () => box.classList.remove("skel");
   const url = `https://i.ytimg.com/vi/${v.videoId}/mqdefault.jpg`;
   if (TEST_MODE) img.dataset.src = url;
   else if (navigator.onLine) img.src = url;
   if (img.src || img.dataset.src) box.append(img);
+  if (!img.src) box.classList.remove("skel");
   return box;
 }
 /* A small menu next to its button (the list's ⋯, the player's "Diğer"): fixed on the page, below the button or above
@@ -8642,7 +8708,7 @@ function vLongPress(b, fn) {
     if (e.button > 0) return;
     fired = false; upAt = 0; x0 = e.clientX; y0 = e.clientY;
     clearTimeout(t);
-    t = setTimeout(() => { fired = true; try { if (navigator.vibrate) navigator.vibrate(15); } catch (x) {} fn(b); }, 500);
+    t = setTimeout(() => { fired = true; haptic(15); fn(b); }, 500);
   });
   b.addEventListener("pointermove", (e) => { if (Math.hypot(e.clientX - x0, e.clientY - y0) > 10) cancel(); });
   ["pointerup", "pointercancel", "pointerleave"].forEach((k) => b.addEventListener(k, () => { cancel(); if (fired && !upAt) upAt = Date.now(); }));
@@ -10356,6 +10422,15 @@ function renderReadPanel(panel) {
     if (k === "custom" && !r.custom) { const p = PALETTES[0]; r.custom = { bg: p.bg, ink: p.ink, accent: p.accent }; }
   })));
   if (r.theme === "custom") panel.append(themeEditor(r, panel));
+  const hs = el("button", "chip sw", state.settings.haptics === false ? "Kapalı" : "Açık");
+  hs.type = "button";
+  hs.id = "hapSw";
+  hs.setAttribute("aria-pressed", String(state.settings.haptics !== false));
+  hs.setAttribute("aria-label", "Titreşim");
+  hs.onclick = () => { state.settings.haptics = state.settings.haptics === false; saveSettings(); haptic("tap"); renderReadPanel(panel); };
+  const hr = el("div", "row sws");
+  hr.append(el("span", "lbl", "Titreşim"), hs);
+  panel.append(hr);
 }
 // Ready palettes to start from, three colour pickers that apply as they move, and a contrast check.
 function themeEditor(r, panel) {
