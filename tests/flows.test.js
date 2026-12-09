@@ -319,9 +319,11 @@ suite("Akış: kendi metnini getir", (t) => {
     click("#impOpen");
     const lines = Array.from({ length: 30 }, (_, i) => `Line ${i + 1} of a real text page about the history of the river and the old city.`);
     setFile(Q("#impPdf"), makePdf([lines, lines]), "River Book.pdf", "application/pdf");
-    await waitFor(() => visible("importdoc") || /açılamadı|alınamadı/.test(Q("#impMsg").textContent), "pdf imported", 20000);
-    assert(visible("importdoc"), "import page: " + Q("#impMsg").textContent);
+    await waitFor(() => !Q("#impPrev").hidden || /açılamadı|alınamadı/.test(Q("#impMsg").textContent), "pdf preview", 20000);
+    assert(!Q("#impPrev").hidden, "preview: " + Q("#impMsg").textContent);
     eq(NET.calls.length, 0, "no API calls");
+    click("#impConfirm");
+    await waitFor(() => visible("importdoc"), "import page");
     assert(Q("#importdoc h1").textContent.includes("River Book"), "title from file name");
   });
   t("taranmış PDF: sayfalar resim olarak okunuyor", async () => {
@@ -556,7 +558,7 @@ suite("Akış: hatalar ve kenar durumları", (t) => {
     const n = Object.keys(A("state.nb.words")).length;
     assert(n > 0, "notebook loaded");
     eq(Q("#nbCount").textContent, String(n), "badge shows the notebook");
-    assert(A("state.errlog").some((e) => e.where.startsWith("boot:")), "the error is logged");
+    // The shelf and book page now cope with such a record themselves, so nothing needs to be logged any more.
     noScriptErrors();
     await A("col()").doc("iold").delete();
   });

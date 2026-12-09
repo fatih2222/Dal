@@ -1167,6 +1167,78 @@ body[data-view="home"] .fab,body[data-view="library"] .fab,body[data-view="video
 /* ----- (spacer: keep) ----- */
 
 /* ===== 2.0 · books (C): library / import / adapt styles go right below this line ===== */
+#importv h2,.adaptbox h2{font-size:1rem;margin:1.25rem 0 .5rem}
+.impsrc .filebtn{flex:1 1 11rem}
+.impstages{list-style:none;margin:.5rem 0;padding:0;display:grid;gap:.4rem}
+.impstages li{display:flex;align-items:center;gap:.6rem;color:var(--muted);font-size:.9375rem}
+.impstages li::before{content:"";flex:none;width:.7rem;height:.7rem;border-radius:50%;border:2px solid var(--outline)}
+.impstages li.cur{color:var(--ink);font-weight:600}
+.impstages li.cur::before{border-color:var(--accent);background:var(--accent-soft)}
+.impstages li.done::before{border-color:var(--accent);background:var(--accent)}
+#impPrev .dochead .nbsearch{display:block;width:100%;margin:0 0 .5rem}
+#impPrev .dochead .previnfo{flex:1;min-width:0}
+.prevlevel{margin:.75rem 0;padding:.75rem 1rem;border-radius:12px;background:var(--accent-soft);color:var(--ink);font-size:.9375rem;line-height:1.5}
+.prevchaps{list-style:none;margin:.5rem 0 0;padding:0;border:1px solid var(--line);border-radius:12px;max-height:22rem;overflow:auto}
+.prevchaps li+li{border-top:1px solid var(--line)}
+.prevchaps label{display:flex;align-items:center;gap:.7rem;min-height:2.75rem;padding:.4rem .9rem;cursor:pointer}
+.prevchaps input{flex:none;width:1.25rem;height:1.25rem;accent-color:var(--accent)}
+.prevchaps .pvt{flex:1;min-width:0;overflow-wrap:anywhere}
+.prevchaps .pvw{flex:none;color:var(--muted);font-size:.8125rem;white-space:nowrap}
+.prevchaps li.off .pvt{opacity:.45;text-decoration:line-through}
+/* Shelf */
+#library .books:not([hidden]){display:block;margin-top:1rem}
+.shelftools{display:grid;gap:.6rem;margin-bottom:1rem}
+.shelftop{display:flex;gap:.5rem;margin:0;flex-wrap:nowrap}
+.shelftop .nbsearch{flex:1;min-width:0}
+.shelftop .shelfadd{flex:none;white-space:nowrap}
+.shelffilters{margin:0;gap:.4rem}
+.shelffilters .shelfsort{width:auto;flex:1 1 9rem;min-height:2.75rem}
+.shelfres .resume{margin:0 0 1rem}
+.shelfres .resume .m{color:var(--muted)}
+.shelflist{display:grid;gap:.75rem}
+.brow{position:relative;display:grid;grid-template-columns:1fr auto;align-items:start;gap:.25rem .5rem;padding:.75rem;border:1px solid var(--line);border-radius:16px;background:var(--paper)}
+.brow .book{display:flex;flex-direction:row;gap:.9rem;align-items:flex-start;min-width:0;text-align:left;color:var(--ink)}
+.brow .cover{flex:none;width:4.5rem}
+.brow .binfo{display:flex;flex-direction:column;gap:.2rem;min-width:0;flex:1}
+.brow .bt{font-size:1rem;font-weight:600;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.brow .ba{color:var(--muted);font-size:.875rem}
+.brow .bc{font-size:.8125rem;color:var(--ink);overflow-wrap:anywhere}
+.brow .bm{color:var(--muted);font-size:.8125rem;margin:0}
+.brow .bp{display:block;height:6px;border-radius:999px;background:var(--surf);overflow:hidden;margin:.3rem 0 .1rem}
+.brow .bp i{display:block;height:100%;border-radius:999px;background:var(--accent)}
+.bbadges{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.3rem}
+.lvb{display:inline-block;padding:.1rem .55rem;border-radius:999px;background:var(--surf);color:var(--muted);font-size:.75rem;font-weight:600;line-height:1.5}
+.lvb.on{background:var(--accent-soft);color:var(--accent)}
+.bmore{min-width:2.75rem;min-height:2.75rem;border:0;border-radius:50%;background:none;color:var(--muted);font-size:1.4rem;line-height:1;cursor:pointer}
+.bmore[aria-expanded="true"]{background:var(--accent-soft);color:var(--accent)}
+.bact{grid-column:1/-1;display:grid;gap:.5rem;padding-top:.5rem;border-top:1px solid var(--line)}
+.bact .acts{margin:0}
+.bact .danger,.acts .danger{color:var(--danger)}
+.bact input{margin:0;width:100%}
+.shelfempty{padding:1.25rem;border:1px dashed var(--outline);border-radius:16px;background:var(--paper);color:var(--ink)}
+.shelfempty h2{margin:0 0 .4rem;font-size:1.125rem}
+.shelfempty p{margin:0 0 .6rem;color:var(--muted);line-height:1.5}
+.shelfsteps{margin:0 0 1rem;padding-left:1.25rem;display:grid;gap:.4rem;line-height:1.45}
+.undobar{position:fixed;left:50%;transform:translate(-50%,1rem);bottom:calc(6rem + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:1rem;max-width:min(92vw,28rem);padding:.7rem 1rem;border-radius:12px;background:var(--ink);color:var(--bg);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.undobar.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.undobar .linkbtn{color:inherit;font-weight:700;text-decoration:underline;min-height:2.75rem}
+/* Book page */
+.bauthor{margin:0 0 .3rem}
+.adaptbox{margin-top:1.25rem;padding:1rem;border:1px solid var(--line);border-radius:16px;background:var(--paper)}
+.adaptbox h2{margin-top:0}
+.adaptbox .prevlevel{margin-top:0}
+.adlevels{margin:.5rem 0}
+.adprog{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:.75rem;padding:.6rem .9rem;border-radius:12px;background:var(--accent-soft)}
+.adaptask{margin-top:.75rem}
+.adst{flex:none;font-size:.75rem;font-weight:600;padding:.1rem .5rem;border-radius:999px;background:var(--surf);color:var(--muted);white-space:nowrap}
+.adst.on{background:var(--accent-soft);color:var(--accent)}
+.adst.busy{color:var(--accent)}
+.adst.bad{color:var(--danger)}
+.seclist .mini{flex:none;min-height:2.25rem;padding:.2rem .7rem;border:1px solid var(--line);border-radius:999px;background:none;color:var(--accent);font:inherit;font-size:.8125rem;font-weight:600;cursor:pointer}
+.bookacts{margin-top:1.25rem}
+#importdoc .bact{margin-top:1rem}
+.readtools .adhint{flex-basis:100%;margin:.25rem 0 0}
+.chip.sure{background:var(--danger);color:var(--bg)}
 
 /* ----- (spacer: keep) ----- */
 
@@ -1301,15 +1373,28 @@ body[data-view="home"] .fab,body[data-view="library"] .fab,body[data-view="video
   <section id="placement" hidden></section>
 
   <section id="importv" hidden>
-    <h1>Kendi metnini getir</h1>
-    <p class="lvl">Bir makaleyi, kitaptan bir bölümü ya da notlarını ekle. Bölümlere ayrılır; her bölümü diğer metinler gibi, istersen seviyene uyarlanmış haliyle okursun.</p>
-    <input id="impTitle" class="nbsearch" type="text" placeholder="Başlık (isteğe bağlı)" aria-label="Başlık">
-    <textarea id="impText" class="imptext" placeholder="Metni buraya yapıştır" aria-label="Metin"></textarea>
-    <div class="acts">
-      <button class="main" id="impGo" type="button">Hazırla</button>
-      <span class="filebtn">PDF seç<input type="file" id="impPdf" accept="application/pdf,.pdf" aria-label="PDF seç"></span>
-      <span class="filebtn">Fotoğraf ekle<input type="file" id="impPhoto" accept="image/*" multiple aria-label="Fotoğraf ekle"></span>
+    <h1>Kitap ya da metin ekle</h1>
+    <div id="impStep1">
+      <p class="lvl">Bir kitabı, makaleyi ya da notlarını ekle. Önce önizlersin; sonra bölümlere ayrılır ve her bölümü istersen seviyene uyarlanmış haliyle okursun.</p>
+      <div class="acts impsrc">
+        <span class="filebtn primary">Dosya seç: EPUB, PDF, TXT<input type="file" id="impPdf" accept=".epub,.pdf,.txt,.md,application/epub+zip,application/pdf,text/plain" aria-label="EPUB, PDF ya da TXT dosyası seç"></span>
+        <span class="filebtn">Fotoğraf ekle<input type="file" id="impPhoto" accept="image/*" multiple aria-label="Fotoğraf ekle"></span>
+      </div>
+      <p class="hint">EPUB ve metinli PDF ücretsiz okunur. Taranmış PDF ve fotoğraflar Claude ile okunur; önce tahmini ücreti görürsün.</p>
+      <h2 class="impor">Ya da metni yapıştır</h2>
+      <input id="impTitle" class="nbsearch" type="text" placeholder="Başlık (isteğe bağlı)" aria-label="Başlık">
+      <textarea id="impText" class="imptext" placeholder="Metni buraya yapıştır" aria-label="Metin"></textarea>
+      <div class="acts">
+        <button class="main" id="impGo" type="button">Hazırla</button>
+      </div>
     </div>
+    <div id="impProg" hidden>
+      <h2>Dosya hazırlanıyor</h2>
+      <ol class="impstages" id="impProgSteps"></ol>
+      <p class="hint" id="impProgMsg" role="status"></p>
+      <div class="acts"><button id="impProgCancel" type="button">Vazgeç</button></div>
+    </div>
+    <div id="impPrev" hidden></div>
     <p class="hint" id="impMsg"></p>
     <div class="notice scanask" id="impAsk" hidden></div>
   </section>
@@ -2754,28 +2839,221 @@ function coverEl(imp) {
   else { c.classList.add("plain"); c.append(el("span", null, imp.title)); }
   return c;
 }
+const secsOf = (imp) => (Array.isArray(imp.sections) ? imp.sections : []).map(byId).filter(Boolean);
 function bookProgress(imp) {
-  const secs = imp.sections.map(byId).filter(Boolean);
+  const secs = secsOf(imp);
   if (!secs.length) return 0;
   // Book progress counts finished parts only; scroll position is too unreliable to show as a percentage.
   return secs.filter((d) => d.finished).length / secs.length;
 }
+// Everything the shelf and the book page show about a book's reading state.
+function bookStats(imp) {
+  const secs = secsOf(imp);
+  const done = secs.filter((d) => d.finished).length;
+  const last = secs.reduce((m, d) => Math.max(m, d.openedAt || 0), 0);
+  const next = secs.find((d) => !d.finished) || null;
+  const started = done > 0 || secs.some((d) => d.openedAt || d.readPct);
+  const adapted = secs.filter((d) => d.views && d.views.adapt).length;
+  return { secs, done, last, next, started, adapted, pct: secs.length ? done / secs.length : 0 };
+}
+const origParas = (d) => (d.views && d.views.orig ? d.views.orig.paragraphs : d.paragraphs) || [];
+const bookLvMemo = new Map();
+// Level of the original text; books added before this existed get it from a sample of their original parts (once).
+function bookLevel(imp) {
+  if (imp.level && typeof imp.level.score === "number") return imp.level;
+  if (bookLvMemo.has(imp.id)) return bookLvMemo.get(imp.id);
+  const lv = estimateLevel(sampleParas(secsOf(imp).map((d) => ({ paras: origParas(d) }))));
+  bookLvMemo.set(imp.id, lv);
+  return lv;
+}
+function agoText(t) {
+  if (!t) return "";
+  const a = new Date(), b = new Date(t);
+  a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0);
+  const n = Math.round((a - b) / 864e5);
+  if (n <= 0) return "bugün";
+  if (n === 1) return "dün";
+  if (n < 7) return `${n} gün önce`;
+  if (n < 35) return `${Math.round(n / 7)} hafta önce`;
+  return new Date(t).toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "numeric" });
+}
+const shelfUi = { q: "", sort: "recent", filter: "all" };
+const shelfHidden = new Set();
+const SHELF_SORTS = [["recent", "Son okunan"], ["title", "Başlık (A–Z)"], ["added", "Eklenme tarihi"], ["progress", "İlerleme"]];
+const SHELF_FILTERS = [["all", "Hepsi"], ["reading", "Okuyorum"], ["new", "Yeni"], ["done", "Bitti"]];
+const openBook = (imp) => (secsOf(imp).length === 1 && imp.sections.length === 1 && byId(imp.sections[0]) ? openDoc(byId(imp.sections[0])) : showImport(imp.id));
 function renderShelf() {
   const box = $("#books");
-  box.innerHTML = "";
-  state.imports.forEach((imp) => {
-    const b = el("button", "book");
-    b.type = "button";
-    b.setAttribute("aria-label", imp.title);
-    const pct = bookProgress(imp);
-    const bar = el("div", "bp"); const fill = el("i"); fill.style.width = Math.round(pct * 100) + "%"; bar.append(fill);
-    b.append(coverEl(imp), el("span", "bt", imp.title), bar, el("span", "bm", pct >= 1 ? "bitti" : pct > 0 ? `%${Math.round(pct * 100)} okundu` : imp.sections.some((id) => { const x = byId(id); return x && (x.openedAt || x.readPct); }) ? "başlandı" : "yeni"));
-    b.onclick = () => (imp.sections.length === 1 && byId(imp.sections[0]) ? openDoc(byId(imp.sections[0])) : showImport(imp.id));
-    box.append(b);
+  if (!box.querySelector(".shelflist")) {
+    box.innerHTML = "";
+    const tools = el("div", "shelftools");
+    const top = el("div", "row shelftop");
+    const q = el("input", "nbsearch"); q.type = "search"; q.autocomplete = "off"; q.placeholder = "Kitaplarda ara"; q.setAttribute("aria-label", "Kitaplarda ara");
+    q.oninput = () => { shelfUi.q = q.value.trim().toLocaleLowerCase("tr"); renderShelf(); };
+    const add = el("button", "primary shelfadd", "+ Kitap ekle"); add.type = "button"; add.onclick = impOpenView;
+    top.append(q, add);
+    const fr = el("div", "row shelffilters");
+    SHELF_FILTERS.forEach(([k, l]) => {
+      const c = el("button", "chip", l); c.type = "button"; c.dataset.f = k;
+      c.onclick = () => { shelfUi.filter = k; renderShelf(); };
+      fr.append(c);
+    });
+    const sort = el("select", "nbsearch shelfsort"); sort.setAttribute("aria-label", "Sırala");
+    SHELF_SORTS.forEach(([k, l]) => { const o = el("option", null, l); o.value = k; sort.append(o); });
+    sort.onchange = () => { shelfUi.sort = sort.value; renderShelf(); };
+    fr.append(sort);
+    tools.append(top, fr);
+    box.append(tools, el("div", "shelfres"), el("div", "shelflist"));
+  }
+  const list = box.querySelector(".shelflist"), res = box.querySelector(".shelfres"), tools = box.querySelector(".shelftools");
+  list.innerHTML = ""; res.innerHTML = "";
+  const all = state.imports.filter((x) => !shelfHidden.has(x.id));
+  tools.hidden = !all.length;
+  tools.querySelector(".shelffilters").hidden = all.length < 2;
+  tools.querySelector("input").hidden = all.length < 5;
+  tools.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.f === shelfUi.filter)));
+  tools.querySelector("select").value = shelfUi.sort;
+  if (!all.length) {
+    const e = el("div", "shelfempty");
+    e.append(el("h2", null, "Kitaplığın boş"), el("p", null, "İngilizce bir kitabı ya da uzun bir yazıyı ekle; Dal onu bölümlere ayırır ve her parçayı seviyene uyarlayabilir."));
+    const ol = el("ol", "shelfsteps");
+    ["Bir EPUB, PDF ya da TXT dosyası seç (ya da metni yapıştır, fotoğraf çek).", "Önizlemede başlığı, bölümleri ve orijinalin düzeyini gör.", "Okurken zor gelen parçayı tek dokunuşla uyarla; ücreti önceden görürsün."].forEach((t) => ol.append(el("li", null, t)));
+    const b = el("button", "primary", "Kitap ekle"); b.type = "button"; b.onclick = impOpenView;
+    e.append(ol, b);
+    list.append(e);
+    return;
+  }
+  const rows = all.map((imp) => ({ imp, st: bookStats(imp) })).filter(({ imp, st }) => {
+    if (shelfUi.q && !`${imp.title} ${imp.author || ""}`.toLocaleLowerCase("tr").includes(shelfUi.q)) return false;
+    return shelfUi.filter === "all" || (shelfUi.filter === "done" ? st.pct >= 1 && st.secs.length : shelfUi.filter === "new" ? !st.started : st.started && st.pct < 1);
   });
-  if (!state.imports.length) box.append(el("p", "shelfempty", "Henüz kitap yok. Oku sekmesindeki “Kendi metnin” kartından bir PDF ya da metin ekle; ilk sayfası kapak olarak burada görünür."));
-
+  const by = {
+    recent: (a, b) => (b.st.last || b.imp.createdAt) - (a.st.last || a.imp.createdAt),
+    title: (a, b) => a.imp.title.localeCompare(b.imp.title, "tr"),
+    added: (a, b) => b.imp.createdAt - a.imp.createdAt,
+    progress: (a, b) => b.st.pct - a.st.pct,
+  }[shelfUi.sort] || (() => 0);
+  rows.sort(by);
+  // "Continue reading": the book read most recently that is not finished yet.
+  const cont = all.map((imp) => ({ imp, st: bookStats(imp) })).filter(({ st }) => st.last && st.next).sort((a, b) => b.st.last - a.st.last)[0];
+  if (cont && !shelfUi.q && shelfUi.filter === "all") {
+    const { imp, st } = cont;
+    const b = el("button", "resume shelfcont");
+    b.type = "button";
+    const ch = imp.chapters && imp.chapters.length && imp.chapters[st.next.chapter] ? imp.chapters[st.next.chapter].title : "";
+    b.append(el("div", "k", "Kaldığın yerden devam et"), el("div", "t", imp.title), el("div", "m", `${ch ? ch + " · " : ""}${st.next.title}`));
+    b.onclick = () => openDoc(st.next);
+    res.append(b);
+  }
+  rows.forEach(({ imp, st }) => list.append(bookRow(imp, st)));
+  if (!rows.length) list.append(el("p", "empty", "Bu aramaya ya da süzgece uyan kitap yok."));
 }
+function bookRow(imp, st) {
+  const row = el("div", "brow");
+  const b = el("button", "book");
+  b.type = "button";
+  b.setAttribute("aria-label", imp.title);
+  const info = el("span", "binfo");
+  info.append(el("span", "bt", imp.title));
+  if (imp.author) info.append(el("span", "ba", imp.author));
+  const pct = Math.round(st.pct * 100);
+  const bar = el("span", "bp"); const fill = el("i"); fill.style.width = pct + "%"; bar.append(fill);
+  const state1 = st.pct >= 1 && st.secs.length ? "Bitti" : st.started ? `%${pct} okundu · ${st.done}/${st.secs.length} parça` : `Yeni · ${st.secs.length} parça`;
+  info.append(bar, el("span", "bm", state1));
+  if (st.started && st.next && st.pct < 1) {
+    const ch = imp.chapters && imp.chapters.length && imp.chapters[st.next.chapter] ? imp.chapters[st.next.chapter].title : st.next.title;
+    info.append(el("span", "bc", `Şu an: ${ch}`));
+  }
+  info.append(el("span", "bm", st.last ? `Son okuma: ${agoText(st.last)}` : `Eklendi: ${agoText(imp.createdAt)}`));
+  const badges = el("span", "bbadges");
+  const lv = bookLevel(imp);
+  if (lv) badges.append(el("span", "lvb", `Orijinal ${lv.name}`));
+  if (st.adapted) badges.append(el("span", "lvb on", `${st.adapted} parça uyarlandı`));
+  if (badges.children.length) info.append(badges);
+  b.append(coverEl(imp), info);
+  b.onclick = () => openBook(imp);
+  const more = el("button", "bmore", "⋯");
+  more.type = "button";
+  more.setAttribute("aria-label", `${imp.title} için işlemler`);
+  more.setAttribute("aria-expanded", "false");
+  const panel = el("div", "bact");
+  panel.hidden = true;
+  more.onclick = () => {
+    panel.hidden = !panel.hidden;
+    more.setAttribute("aria-expanded", String(!panel.hidden));
+    if (!panel.hidden) bookActions(imp, panel);
+  };
+  row.append(b, more, panel);
+  return row;
+}
+// ⋯ menu: rename (title and author) and delete (with undo).
+function bookActions(imp, panel) {
+  panel.innerHTML = "";
+  const acts = el("div", "acts");
+  const ren = el("button", null, "Adı ve yazarı düzenle"); ren.type = "button";
+  const del = el("button", "danger", "Sil"); del.type = "button";
+  acts.append(ren, del);
+  panel.append(acts);
+  del.onclick = () => deleteBookUndo(imp);
+  ren.onclick = () => {
+    panel.innerHTML = "";
+    const ti = el("input", "nbsearch"); ti.type = "text"; ti.value = imp.title; ti.setAttribute("aria-label", "Başlık"); ti.maxLength = 140;
+    const au = el("input", "nbsearch"); au.type = "text"; au.value = imp.author || ""; au.placeholder = "Yazar"; au.setAttribute("aria-label", "Yazar"); au.maxLength = 100;
+    const a2 = el("div", "acts");
+    const ok = el("button", "main", "Kaydet"); ok.type = "button";
+    const no = el("button", null, "Vazgeç"); no.type = "button";
+    a2.append(ok, no);
+    panel.append(ti, au, a2);
+    ti.focus();
+    no.onclick = () => bookActions(imp, panel);
+    ok.onclick = () => {
+      const t = ti.value.trim();
+      if (!t) { toast("Başlık boş olamaz."); return; }
+      renameBook(imp, t, au.value.trim());
+    };
+  };
+}
+function renameBook(imp, title, author) {
+  imp.title = title;
+  imp.author = author;
+  secsOf(imp).forEach((d) => { d.topic = title; if (imp.sections.length === 1) d.title = title; saveDoc(d); });
+  saveDoc(imp);
+  renderLibrary();
+  if (curView() === "importdoc" && state.curImport === imp.id) showImport(imp.id);
+}
+// Deleting a book hides it at once and really deletes it after a few seconds, unless "Geri al" is tapped.
+let pendingBookDel = null;
+function commitBookDel() {
+  const p = pendingBookDel;
+  if (!p) return;
+  pendingBookDel = null;
+  clearTimeout(p.timer);
+  const ub = $("#undobar");
+  if (ub) ub.classList.remove("on");
+  shelfHidden.delete(p.imp.id);
+  deleteImport(p.imp);
+}
+function deleteBookUndo(imp) {
+  commitBookDel();
+  shelfHidden.add(imp.id);
+  const p = (pendingBookDel = { imp, timer: setTimeout(commitBookDel, 7000) });
+  renderShelf();
+  let ub = $("#undobar");
+  if (!ub) { ub = el("div", "undobar"); ub.id = "undobar"; ub.setAttribute("role", "status"); document.body.append(ub); }
+  ub.innerHTML = "";
+  const undo = el("button", "linkbtn", "Geri al"); undo.type = "button";
+  undo.onclick = () => {
+    if (pendingBookDel !== p) return;
+    clearTimeout(p.timer);
+    pendingBookDel = null;
+    shelfHidden.delete(imp.id);
+    ub.classList.remove("on");
+    renderShelf();
+  };
+  ub.append(el("span", null, `“${imp.title}” silindi.`), undo);
+  ub.classList.add("on");
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) commitBookDel(); });
 async function deleteDocs(ids) {
   const set = new Set(ids);
   state.library.forEach((d) => {
@@ -3677,13 +3955,7 @@ function openDoc(d) {
     bb.type = "button";
     bb.onclick = () => showImport(d.importId);
     tools.append(bb);
-    [["orig", "Orijinal"], ["adapt", "Seviyeme uyarla"]].forEach(([k, l]) => {
-      const c = el("button", "chip", l);
-      c.type = "button";
-      c.setAttribute("aria-pressed", String((d.mode || "orig") === k));
-      c.onclick = () => switchMode(d, k);
-      tools.append(c);
-    });
+    importTools(d, tools);
   }
   if (d.parentId || d.branches.length) {
     const tb = el("button", "ghost small rt-tree", "Ağaçta göster");
@@ -5884,14 +6156,14 @@ async function photoToBlob(file) {
   return new Promise((r) => c.toBlob(r, "image/jpeg", 0.85));
 }
 const DOC_TRANSCRIBE = (n) => `These are ${n} page image(s) from a document, in order. Transcribe all of the English text exactly as written, in reading order. Put a blank line between paragraphs and "## " before headings. Leave out page numbers, running headers and footers, and the contents of figures and tables. Reply with only the text.`;
-async function transcribe(blobs, onProg) {
+async function transcribe(blobs, onProg, signal) {
   const lim = typeof state.sample.limits === "function" ? await state.sample.limits() : null;
   if (!lim || !lim.images) throw { code: "images_unavailable" };
   const max = Math.max(1, lim.images.maxCount || 1);
   const out = [];
   for (let i = 0; i < blobs.length; i += max) {
     const batch = blobs.slice(i, i + max);
-    const { text } = await state.sample(DOC_TRANSCRIBE(batch.length), { images: batch, modelTier: "vision", cache: false });
+    const { text } = await state.sample(DOC_TRANSCRIBE(batch.length), { images: batch, modelTier: "vision", cache: false, signal });
     out.push(String(text || "").trim());
     if (onProg) onProg(Math.min(i + max, blobs.length), blobs.length);
   }
@@ -5975,14 +6247,14 @@ function textToBlocks(raw) {
 const PART_WORDS = { short: 350, normal: 650, long: 1000 };
 const partWords = () => PART_WORDS[state.settings && state.settings.len] || 650;
 const MAX_IMPORT_WORDS = 250000;
-function chunkBlocks(blocks, maxWords = partWords()) {
+function chunkBlocks(blocks, maxWords = partWords(), cap = MAX_IMPORT_WORDS) {
   const secs = [];
   let total = 0, cut = false;
   blocks.forEach((b) => {
     let cur = { title: b.heading, paras: [], w: 0 };
     b.paras.forEach((p) => {
       const w = wc(p);
-      if (total + w > MAX_IMPORT_WORDS) { cut = true; return; }
+      if (total + w > cap) { cut = true; return; }
       total += w;
       if (cur.w && cur.w + w > maxWords) { secs.push(cur); cur = { title: b.heading, paras: [], w: 0, cont: true }; }
       cur.paras.push(p); cur.w += w;
@@ -6000,6 +6272,201 @@ function chunkBlocks(blocks, maxWords = partWords()) {
   });
   out.cut = cut;
   return out;
+}
+
+/* =========================================================
+   EPUB and TXT files. An EPUB is a zip file: its central directory lists the entries and the browser's own
+   DecompressionStream inflates them, so no library is needed. Reads container.xml → OPF → spine → XHTML chapters.
+   ========================================================= */
+const u16 = (dv, p) => dv.getUint16(p, true), u32 = (dv, p) => dv.getUint32(p, true);
+async function inflateRaw(bytes) {
+  if (typeof DecompressionStream === "undefined") throw { code: "no_inflate" };
+  const s = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  return new Uint8Array(await new Response(s).arrayBuffer());
+}
+// Name → { flags, method, csize, usize, off } for every entry of a zip file (a Uint8Array).
+function zipEntries(buf) {
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  let e = -1;
+  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 22 - 65535); i--) if (u32(dv, i) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw { code: "bad_zip" };
+  const n = u16(dv, e + 10);
+  let p = u32(dv, e + 16);
+  const map = new Map(), dec = new TextDecoder();
+  for (let k = 0; k < n; k++) {
+    if (p + 46 > buf.length || u32(dv, p) !== 0x02014b50) throw { code: "bad_zip" };
+    const nl = u16(dv, p + 28), xl = u16(dv, p + 30), cl = u16(dv, p + 32);
+    map.set(dec.decode(buf.subarray(p + 46, p + 46 + nl)), { flags: u16(dv, p + 8), method: u16(dv, p + 10), csize: u32(dv, p + 20), usize: u32(dv, p + 24), off: u32(dv, p + 42) });
+    p += 46 + nl + xl + cl;
+  }
+  return map;
+}
+async function zipRead(buf, ent) {
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  if (ent.flags & 1) throw { code: "drm" };
+  if (ent.off + 30 > buf.length || u32(dv, ent.off) !== 0x04034b50 || ent.usize > 100 * 1048576) throw { code: "bad_zip" };
+  const start = ent.off + 30 + u16(dv, ent.off + 26) + u16(dv, ent.off + 28);
+  if (start + ent.csize > buf.length) throw { code: "bad_zip" };
+  const raw = buf.subarray(start, start + ent.csize);
+  if (ent.method === 0) return raw;
+  if (ent.method === 8) return inflateRaw(raw);
+  throw { code: "bad_zip" };
+}
+const zipDir = (p) => (p.includes("/") ? p.slice(0, p.lastIndexOf("/") + 1) : "");
+// href (relative to the file `base`, maybe with #fragment or %20) → path inside the zip.
+function zipPath(base, href) {
+  let h = String(href || "").split("#")[0];
+  try { h = decodeURIComponent(h); } catch (e) { /* keep as written */ }
+  const out = [];
+  (h.startsWith("/") ? h.slice(1) : zipDir(base) + h).split("/").forEach((s) => { if (s === "..") out.pop(); else if (s && s !== ".") out.push(s); });
+  return out.join("/");
+}
+const xmlOf = (s) => { const d = new DOMParser().parseFromString(s, "application/xml"); return d.getElementsByTagName("parsererror").length ? new DOMParser().parseFromString(s, "text/html") : d; };
+const tagsOf = (doc, name) => [...doc.getElementsByTagName("*")].filter((e) => e.localName.toLowerCase() === name);
+const attrOf = (e, a) => (e && e.getAttribute(a)) || "";
+const flatText = (e) => fixLig(e.textContent || "").replace(/\s+/g, " ").trim();
+// One XHTML chapter → [{ heading, paras }]. Headings start a new block; lists, quotes and plain divs become paragraphs.
+function xhtmlBlocks(doc) {
+  const body = doc.body || tagsOf(doc, "body")[0] || doc.documentElement;
+  const blocks = [];
+  let cur = { heading: "", paras: [] };
+  const BLK = "p,li,blockquote,h1,h2,h3,h4,h5,h6,div,section,article,ul,ol,pre,figure,table";
+  const walk = (n) => {
+    for (const c of n.children) {
+      const tag = c.localName.toLowerCase();
+      if (/^(script|style|nav|svg|img|image|aside|head|sup)$/.test(tag) || /noteref|footnote|pagebreak/.test(attrOf(c, "epub:type"))) continue;
+      if (/^h[1-6]$/.test(tag)) {
+        const t = flatText(c);
+        if (t) { if (cur.paras.length || cur.heading) blocks.push(cur); cur = { heading: t, paras: [] }; }
+      } else if (c.querySelector(BLK)) walk(c);
+      else { const t = flatText(c); if (t && (wc(t) > 1 || /[.!?]$/.test(t))) cur.paras.push(...splitLong(t)); }
+    }
+  };
+  walk(body);
+  if (cur.paras.length || cur.heading) blocks.push(cur);
+  return blocks.filter((b) => b.paras.length);
+}
+async function coverFromBytes(bytes, type) {
+  try {
+    const bmp = await createImageBitmap(new Blob([bytes], { type }));
+    const k = Math.min(1, 360 / bmp.width);
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+    const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(bmp, 0, 0, c.width, c.height);
+    let q = 0.72, url = c.toDataURL("image/jpeg", q);
+    while (url.length > 90000 && q > 0.35) { q -= 0.12; url = c.toDataURL("image/jpeg", q); }
+    return url.length <= 90000 ? url : null;
+  } catch (e) { return null; }
+}
+// Reads an EPUB file. step(stageIndex, message) reports progress (and may throw to cancel).
+// Returns { title, author, cover, chapters: [{ title, blocks, w }] }. Throws { code: "drm" | "bad_zip" | "no_inflate" | "empty" }.
+async function epubRead(file, step) {
+  step(0, "Dosya açılıyor…");
+  const buf = new Uint8Array(await file.arrayBuffer());
+  const ents = zipEntries(buf), dec = new TextDecoder("utf-8");
+  const read = async (name) => { const e = ents.get(name); return e ? zipRead(buf, e) : null; };
+  const text = async (name) => { const b = await read(name); return b ? dec.decode(b) : null; };
+  const enc = await text("META-INF/encryption.xml");
+  // Font obfuscation is harmless; any other encryption method means the book is copy-protected.
+  if (enc && [...enc.matchAll(/Algorithm\s*=\s*["']([^"']+)["']/g)].some((m) => !/idpf\.org\/2008\/embedding|ns\.adobe\.com\/pdf\/enc#RC/i.test(m[1]))) throw { code: "drm" };
+  const cont = await text("META-INF/container.xml");
+  const rf = cont && tagsOf(xmlOf(cont), "rootfile")[0];
+  const opfPath = attrOf(rf, "full-path");
+  const opfText = opfPath && (await text(opfPath));
+  if (!opfText) throw { code: "bad_zip" };
+  const opf = xmlOf(opfText);
+  const meta = (n) => { const e = tagsOf(opf, n)[0]; return e ? flatText(e) : ""; };
+  const manifest = new Map();
+  tagsOf(opf, "item").forEach((it) => manifest.set(attrOf(it, "id"), { href: zipPath(opfPath, attrOf(it, "href")), type: attrOf(it, "media-type"), props: attrOf(it, "properties") }));
+  const spine = tagsOf(opf, "itemref").filter((x) => attrOf(x, "linear") !== "no").map((x) => manifest.get(attrOf(x, "idref"))).filter((m) => m && /html/.test(m.type));
+  if (!spine.length) throw { code: "empty" };
+  const author = tagsOf(opf, "creator").map(flatText).filter(Boolean).slice(0, 2).join(", ");
+  const items = [...manifest.values()];
+  // Chapter names from the table of contents (EPUB 3 nav, else EPUB 2 NCX).
+  const names = new Map();
+  try {
+    const navItem = items.find((m) => /(^|\s)nav(\s|$)/.test(m.props)), ncxItem = items.find((m) => /ncx/.test(m.type));
+    if (navItem) {
+      const nt = await text(navItem.href), navs = nt ? tagsOf(xmlOf(nt), "nav") : [];
+      const toc = navs.find((n) => /toc/.test(attrOf(n, "epub:type"))) || navs[0];
+      if (toc) [...toc.getElementsByTagName("a")].forEach((a) => { const p = zipPath(navItem.href, attrOf(a, "href")), t = flatText(a); if (t && !names.has(p)) names.set(p, t); });
+    } else if (ncxItem) {
+      const nt = await text(ncxItem.href);
+      if (nt) tagsOf(xmlOf(nt), "navpoint").forEach((np) => { const lab = tagsOf(np, "text")[0], ct = tagsOf(np, "content")[0]; const p = zipPath(ncxItem.href, attrOf(ct, "src")), t = lab ? flatText(lab) : ""; if (t && !names.has(p)) names.set(p, t); });
+    }
+  } catch (e) { logErr("toc", e); }
+  const chapters = [];
+  for (let i = 0; i < spine.length; i++) {
+    step(1, `Bölüm ${i + 1}/${spine.length} okunuyor`);
+    if (i % 4 === 3) await sleep(0);
+    const raw = await text(spine[i].href);
+    if (!raw) continue;
+    let doc = new DOMParser().parseFromString(raw, "application/xhtml+xml");
+    if (doc.getElementsByTagName("parsererror").length) doc = new DOMParser().parseFromString(raw, "text/html");
+    const blocks = xhtmlBlocks(doc);
+    const w = blocks.reduce((a, b) => a + b.paras.reduce((x, p) => x + wc(p), 0), 0);
+    if (!w) continue;
+    const own = names.get(spine[i].href) || "";
+    const title = (own || (blocks[0] && blocks[0].heading) || "").slice(0, 120);
+    if (title && SKIP_CHAPTER.test(title)) continue;
+    const prev = chapters[chapters.length - 1];
+    // A tiny file with no name of its own continues the chapter before it (many books split one chapter in several files).
+    if (prev && !own && w < 120) { prev.blocks.push(...blocks); prev.w += w; continue; }
+    chapters.push({ title: title || `Bölüm ${chapters.length + 1}`, blocks, w });
+  }
+  step(2, "Kapak hazırlanıyor…");
+  let ci = items.find((m) => /(^|\s)cover-image(\s|$)/.test(m.props));
+  if (!ci) { const cm = tagsOf(opf, "meta").find((m) => attrOf(m, "name") === "cover"); if (cm) ci = manifest.get(attrOf(cm, "content")); }
+  if (!ci || !/^image\//.test(ci.type)) ci = items.find((m) => /^image\//.test(m.type) && /cover/i.test(m.href));
+  let cover = null;
+  if (ci && /^image\/(jpeg|png|gif|webp)/.test(ci.type)) { const bytes = await read(ci.href).catch(() => null); if (bytes) cover = await coverFromBytes(bytes, ci.type); }
+  return { title: meta("title"), author, cover, chapters };
+}
+// A .txt file as text. UTF-8 first; a file full of replacement characters is read as Turkish Windows text instead.
+async function txtRead(file) {
+  const buf = await file.arrayBuffer();
+  let t = new TextDecoder("utf-8").decode(buf).replace(/^﻿/, "");
+  const bad = (t.match(/�/g) || []).length;
+  if (bad > 3 && bad / t.length > 0.002) { try { t = new TextDecoder("windows-1254").decode(buf); } catch (e) { /* keep UTF-8 */ } }
+  return t;
+}
+// Rough level of the original: a few spots spread over the book, scored like any other text.
+function sampleParas(secs) {
+  const pick = secs.length <= 6 ? secs : Array.from({ length: 6 }, (_, i) => secs[Math.floor((i * secs.length) / 6)]);
+  const out = [];
+  pick.forEach((s) => { let w = 0; for (const p of s.paras) { if (w >= 250) break; out.push(p); w += wc(p); } });
+  return out;
+}
+function estimateLevel(paras) {
+  try {
+    if (paras.reduce((a, p) => a + wc(p), 0) < 60) return null;
+    const m = measure(paras, round(targetScore()), []);
+    return { score: round(m.score), name: m.score >= 100 ? "liste dışı" : scoreName(m.score) };
+  } catch (e) { return null; }
+}
+// Drafts shown in the preview before anything is saved.
+function textDraft(title, author, source, cover, blocks) {
+  const secs = chunkBlocks(blocks);
+  const words = secs.reduce((a, s) => a + s.w, 0);
+  if (!secs.length || words < 40) throw { code: "empty" };
+  return { kind: "text", title, author: author || "", source, cover, blocks, secs, words, cut: !!secs.cut, level: estimateLevel(sampleParas(secs)) };
+}
+function bookDraft(title, author, source, cover, chapters) {
+  let left = MAX_IMPORT_WORDS, cut = false;
+  const out = [];
+  chapters.forEach((ch) => {
+    if (left <= 0) { cut = true; return; }
+    const secs = ch.secs || chunkBlocks(ch.blocks, partWords(), left);
+    if (secs.cut) cut = true;
+    const w = secs.reduce((a, s) => a + s.w, 0);
+    if (w < 40) return;
+    left -= w;
+    out.push({ title: ch.title, secs, w, blocks: ch.blocks });
+  });
+  if (!out.length) throw { code: "empty" };
+  if (out.length < 2 && out[0].blocks) return textDraft(title, author, source, cover, out[0].blocks);
+  const all = out.flatMap((c) => c.secs);
+  return { kind: "book", title, author: author || "", source, cover, chapters: out, off: new Set(), words: out.reduce((a, c) => a + c.w, 0), cut, level: estimateLevel(sampleParas(all)) };
 }
 
 /* =========================================================
@@ -8814,8 +9281,9 @@ function stopClip() {
   if (fr) fr.remove();
 }
 
-function createImport(title, secs, source, cover, chapterTitles) {
-  const imp = { kind: "import", id: "i" + Date.now().toString(36), title, source, cover: cover || null, createdAt: Date.now(), sections: [], words: secs.reduce((a, s) => a + s.w, 0), cut: !!secs.cut };
+function createImport(title, secs, source, cover, chapterTitles, extra) {
+  extra = extra || {};
+  const imp = { kind: "import", id: "i" + Date.now().toString(36), title, source, cover: cover || null, createdAt: Date.now(), sections: [], words: secs.reduce((a, s) => a + s.w, 0), cut: !!secs.cut, author: extra.author || "", level: extra.level || estimateLevel(sampleParas(secs)) };
   const target = round(targetScore());
   secs.forEach((s, n) => {
     const name = s.name || (secs.length === 1 ? title : s.title ? s.title + (s.cont ? " (devam)" : "") : `${title} (${n + 1}/${secs.length})`);
@@ -8834,6 +9302,7 @@ function createImport(title, secs, source, cover, chapterTitles) {
   state.imports.unshift(imp);
   saveDoc(imp);
   $("#impText").value = ""; $("#impTitle").value = ""; impMsg("");
+  state.impDraft = null; impStage("form");
   // A one-part text needs no book page: open it straight away; back then leads to the library, where it now sits.
   if (imp.sections.length === 1) { showLibrary("books"); renderLibrary(); openDoc(byId(imp.sections[0])); }
   else showImport(imp.id);
@@ -8882,18 +9351,19 @@ function bookChapters(pages, outline, maxWords = partWords()) {
   return chapters.length >= 2 ? chapters : null;
 }
 const bare = (t) => norm(t).replace(/^(chapter|part|bölüm)?\s*([0-9]+|[ivxlc]+)?[.:)]?\s+/, "");
-function importBook(chapters, title, source, cover) {
+function importBook(chapters, title, source, cover, extra) {
   const secs = [];
   chapters.forEach((ch, ci) => ch.secs.forEach((x, k) => {
     const name = ch.secs.length === 1 ? ch.title : x.title && bare(x.title) !== bare(ch.title) ? x.title + (x.cont ? " (devam)" : "") : `${ch.title} (${k + 1}/${ch.secs.length})`;
     secs.push(Object.assign({}, x, { name, chapter: ci }));
   }));
-  createImport(title, secs, source, cover, chapters.map((c) => c.title));
+  secs.cut = !!chapters.cut;
+  createImport(title, secs, source, cover, chapters.map((c) => c.title), extra);
 }
-function importReady(blocks, title, source, cover) {
+function importReady(blocks, title, source, cover, extra) {
   const secs = chunkBlocks(blocks);
   if (!secs.length || secs.reduce((a, s) => a + s.w, 0) < 40) { impMsg("Bu kaynaktan okunabilir bir metin çıkmadı. Başka bir dosya dene ya da metni yapıştır.", true); return; }
-  createImport(title, secs, source, cover);
+  createImport(title, secs, source, cover, null, extra);
 }
 // Small JPEG of the first page, kept inside the import record (well under the row size limit).
 async function pdfCover(pdf) {
@@ -8918,11 +9388,196 @@ function guessTitle(blocks, fallback) {
   return line.length <= 120 ? line.replace(/[.]$/, "") : first.split(/\s+/).slice(0, 10).join(" ") + "…";
 }
 
-$("#impOpen").onclick = () => { show("importv"); impMsg(""); };
+/* ---- Adding a book or text: choose a source → progress (with cancel) → preview → confirm ---- */
+const IMP_MAX_BYTES = 120 * 1048576;
+const IMP_STAGES = { pdf: ["Dosyayı aç", "Sayfaları oku", "Bölümlere ayır"], epub: ["Dosyayı aç", "Bölümleri oku", "Kapağı hazırla"], txt: ["Dosyayı aç", "Metni oku", "Bölümlere ayır"] };
+let impRunId = 0;
+// "form" (choose a source), "prog" (reading the file) or "prev" (preview of what will be added).
+function impStage(s) {
+  $("#impStep1").hidden = s !== "form";
+  $("#impProg").hidden = s !== "prog";
+  $("#impPrev").hidden = s !== "prev";
+}
+function impOpenView() {
+  show("importv");
+  impMsg("");
+  impStage(state.impDraft ? "prev" : state.impRun ? "prog" : "form");
+}
+function impProg(run, stage, msg) {
+  if (state.impRun !== run) return;
+  const ol = $("#impProgSteps");
+  ol.innerHTML = "";
+  run.stages.forEach((n, i) => ol.append(el("li", i < stage ? "done" : i === stage ? "cur" : "", n)));
+  $("#impProgMsg").textContent = msg || "";
+}
+const IMP_ERR = {
+  drm: "Bu EPUB kopya korumalı (DRM); Dal korumalı kitapları açamaz. Korumasız bir kopya dene ya da metni yapıştır.",
+  bad_zip: "Dosya açılamadı: bozuk olabilir ya da gerçekten bir EPUB değil.",
+  no_inflate: "Bu tarayıcı sıkıştırılmış dosyayı açamıyor. Chrome'u güncelle ya da PDF/TXT dene.",
+  empty: "Bu dosyadan okunabilir bir metin çıkmadı (yalnızca resim ya da boş olabilir). Başka bir dosya dene ya da metni yapıştır.",
+};
+function impErrorCopy(err, kind) {
+  const c = err && err.code;
+  if (IMP_ERR[c]) return IMP_ERR[c];
+  if (c) return errorCopy(err, "Dosya");
+  return kind === "pdf" ? "PDF açılamadı. Dosya bozuk ya da şifreli olabilir; metni kopyalayıp yapıştırmayı dene." : kind === "epub" ? IMP_ERR.bad_zip : "Dosya okunamadı. Başka bir dosya dene ya da metni yapıştır.";
+}
+async function importFile(file) {
+  const ext = ((file.name || "").match(/\.([a-z0-9]+)$/i) || [, ""])[1].toLowerCase();
+  const kind = ext === "pdf" || file.type === "application/pdf" ? "pdf" : ext === "epub" || file.type === "application/epub+zip" ? "epub" : /^(txt|md|text)$/.test(ext) || /^text\//.test(file.type) ? "txt" : null;
+  if (!kind) { impMsg("Bu dosya türü desteklenmiyor. PDF, EPUB ya da TXT seç.", true); return; }
+  if (!file.size) { impMsg("Dosya boş.", true); return; }
+  if (file.size > IMP_MAX_BYTES) { impMsg(`Dosya çok büyük (${Math.round(file.size / 1048576)} MB); en fazla ${IMP_MAX_BYTES / 1048576} MB olabilir.`, true); return; }
+  if (state.impRun) state.impRun.ctl.abort();
+  if (scanAsk.pending) scanAsk.pending(null);
+  const run = (state.impRun = { id: ++impRunId, ctl: new AbortController(), stages: IMP_STAGES[kind] });
+  const chk = () => { if (run.ctl.signal.aborted || state.impRun !== run) throw { code: "cancelled" }; };
+  state.impDraft = null;
+  impMsg("");
+  impStage("prog");
+  impProg(run, 0, kind === "pdf" ? "PDF okuyucu yükleniyor…" : "Dosya açılıyor…");
+  try {
+    let draft;
+    if (kind === "pdf") draft = await impPdf(file, run, chk);
+    else if (kind === "epub") draft = await impEpub(file, run, chk);
+    else draft = await impTxt(file, run, chk);
+    chk();
+    if (!draft) { impStage("form"); return; }
+    impPreview(draft);
+  } catch (err) {
+    if (err && err.code === "cancelled") return;
+    logErr(kind, err);
+    if (state.impRun === run) { impStage("form"); impMsg(impErrorCopy(err, kind), true); }
+  } finally { if (state.impRun === run) state.impRun = null; }
+}
+async function impPdf(file, run, chk) {
+  const { pages, pdf, total } = await pdfToPages(file, (i, n) => { chk(); impProg(run, 1, `Sayfa ${i}/${n} okunuyor`); });
+  chk();
+  const chars = pages.reduce((a, p) => a + p.join(" ").length, 0);
+  let meta = null;
+  try { meta = (await pdf.getMetadata()).info || null; } catch (e) { /* no metadata */ }
+  const mt = meta && String(meta.Title || "").trim();
+  const name = $("#impTitle").value.trim() || (mt && mt.length >= 3 && mt.length <= 120 && !/\.(docx?|indd|pdf|tex)$|^microsoft word|^untitled/i.test(mt) ? mt : "") || file.name.replace(/\.pdf$/i, "");
+  const author = meta && String(meta.Author || "").trim().slice(0, 80);
+  if (chars / Math.max(1, pages.length) < 120) {
+    // Scanned: the pages are read by the vision model, which costs money, so the reader decides first (cost shown).
+    impStage("form");
+    if (!state.sample) { impMsg("Bu PDF taranmış görünüyor; okumak için API anahtarı gerekiyor. " + NO_KEY, true); toast(NO_KEY, 5000); return null; }
+    impMsg("");
+    const pick = await scanAsk(total, "pdf");
+    chk();
+    if (!pick) return null;
+    const n = pick.to - pick.from + 1;
+    const blobs = [];
+    for (let i = pick.from; i <= pick.to; i++) { chk(); impMsg(`Taranmış PDF: sayfa ${i - pick.from + 1}/${n} hazırlanıyor`); blobs.push(await pageToBlob(pdf, i)); }
+    chk();
+    const text = await transcribe(blobs, (a, b) => { chk(); impMsg(`Claude sayfaları okuyor: ${a}/${b}`); }, run.ctl.signal);
+    chk();
+    $("#impText").value = text; $("#impTitle").value = name; state.impSource = "scan"; state.impCover = await pdfCover(pdf);
+    impMsg(`Metin çıkarıldı${pick.from > 1 || pick.to < total ? ` (sayfa ${pick.from}–${pick.to})` : ""}. Kontrol edip “Hazırla”ya bas.`);
+    return null;
+  }
+  impProg(run, 2, "Bölümlere ayrılıyor…");
+  const cover = await pdfCover(pdf);
+  chk();
+  const outline = await pdfOutline(pdf);
+  chk();
+  const chapters = outline && bookChapters(pages, outline);
+  if (total > pages.length) logErr("pdf", { message: `only first ${pages.length} of ${total} pages` });
+  return chapters ? bookDraft(name, author, "pdf", cover, chapters) : textDraft(name, author, "pdf", cover, cleanPdf(pages));
+}
+async function impEpub(file, run, chk) {
+  const book = await epubRead(file, (st, msg) => { chk(); impProg(run, st, msg); });
+  chk();
+  const name = $("#impTitle").value.trim() || book.title || file.name.replace(/\.epub$/i, "");
+  return bookDraft(name, book.author, "epub", book.cover, book.chapters);
+}
+async function impTxt(file, run, chk) {
+  impProg(run, 1, "Metin okunuyor…");
+  let t = await txtRead(file);
+  chk();
+  const gt = t.match(/^\s*Title:\s*(.+)$/m), ga = t.match(/^\s*Author:\s*(.+)$/m);
+  // Project Gutenberg files wrap the book in licence text.
+  const s = t.search(/\*\*\* ?START OF[^\n]*\n/), e = t.search(/\*\*\* ?END OF/);
+  if (s >= 0) t = t.slice(t.indexOf("\n", s) + 1, e > s ? e : undefined);
+  impProg(run, 2, "Bölümlere ayrılıyor…");
+  await sleep(0);
+  const blocks = textToBlocks(t);
+  chk();
+  const name = $("#impTitle").value.trim() || (gt && gt[1].trim()) || file.name.replace(/\.[a-z0-9]+$/i, "").replace(/[_]+/g, " ").trim() || guessTitle(blocks);
+  return textDraft(name.slice(0, 120), ga ? ga[1].trim() : "", "txt", null, blocks);
+}
+const readMinutes = (words) => { const m = Math.max(1, Math.round(words / 200)); return m >= 90 ? `${Math.round(m / 6) / 10} saat`.replace(".", ",") : `${m} dk`; };
+// The adaptation costs about half a cent for a 650-word part (Haiku); shown before anything is spent.
+const ADAPT_CENTS = 0.5;
+const adaptCents = (words) => (words / 650) * ADAPT_CENTS;
+function impPreview(dr) {
+  state.impDraft = dr;
+  const box = $("#impPrev");
+  box.innerHTML = "";
+  const head = el("div", "dochead"), info = el("div", "previnfo");
+  const ti = el("input", "nbsearch"); ti.id = "impPrevTitle"; ti.type = "text"; ti.value = dr.title; ti.setAttribute("aria-label", "Başlık"); ti.maxLength = 140;
+  const au = el("input", "nbsearch"); au.id = "impPrevAuthor"; au.type = "text"; au.value = dr.author; au.placeholder = "Yazar (isteğe bağlı)"; au.setAttribute("aria-label", "Yazar"); au.maxLength = 100;
+  info.append(ti, au);
+  head.append(coverEl({ title: dr.title, cover: dr.cover }), info);
+  const parts = dr.kind === "book" ? dr.chapters.reduce((a, c) => a + c.secs.length, 0) : dr.secs.length;
+  const sum = el("p", "lvl", `${SRC_TR[dr.source] || "belge"}: ${dr.kind === "book" ? `${dr.chapters.length} bölüm, ${parts} parça, ` : `${parts} parça, `}yaklaşık ${dr.words.toLocaleString("tr-TR")} kelime (okuması ~${readMinutes(dr.words)}).${dr.cut ? " Çok uzun olduğu için ilk 250.000 kelime alındı." : ""}`);
+  box.append(el("h2", null, "Önizleme"), head, sum);
+  // Level of the original against the reader's own level.
+  const me = round(targetScore()), lv = dr.level;
+  const lp = el("p", "prevlevel");
+  if (lv) {
+    const gap = lv.score - me;
+    lp.append(el("strong", null, `Orijinalin düzeyi: yaklaşık ${lv.name}`), ` (puan ${lv.score}). Senin düzeyin: ${scoreName(me)} (puan ${me}). `,
+      gap > 8 ? `Orijinal sana zor gelebilir; okurken her parçayı tek dokunuşla seviyene uyarlayabilirsin (parça başına yaklaşık ${centsText(adaptCents(650))}).`
+        : gap < -8 ? "Orijinal senin düzeyinden kolay; uyarlamaya gerek kalmaz." : "Orijinal senin düzeyine yakın; çoğu parçayı olduğu gibi okuyabilirsin.");
+  } else lp.textContent = "Düzey tahmini için metin çok kısa.";
+  box.append(lp);
+  if (dr.kind === "book") {
+    box.append(el("p", "hint", "Okumak istemediğin bölümlerin işaretini kaldır (önsöz, kaynakça gibi)."));
+    const ul = el("ul", "prevchaps");
+    const upd = () => { const n = dr.chapters.length - dr.off.size; ok.disabled = n < 1; ok.textContent = n < dr.chapters.length ? `${n} bölümü ekle` : "Kitaplığa ekle"; };
+    dr.chapters.forEach((c, i) => {
+      const li = el("li"), lab = el("label"), cb = el("input");
+      cb.type = "checkbox"; cb.checked = !dr.off.has(i);
+      cb.onchange = () => { if (cb.checked) dr.off.delete(i); else dr.off.add(i); li.classList.toggle("off", !cb.checked); upd(); };
+      lab.append(cb, el("span", "pvt", c.title), el("span", "pvw", `${c.w.toLocaleString("tr-TR")} kelime`));
+      li.append(lab);
+      ul.append(li);
+    });
+    box.append(ul);
+  }
+  const acts = el("div", "acts");
+  const ok = el("button", "main", "Kitaplığa ekle"); ok.id = "impConfirm"; ok.type = "button";
+  const no = el("button", null, "Vazgeç"); no.id = "impPrevCancel"; no.type = "button";
+  acts.append(ok, no);
+  box.append(acts);
+  if (dr.kind === "book") { const n = dr.chapters.length; ok.textContent = "Kitaplığa ekle"; ok.disabled = n < 1; }
+  ok.onclick = () => {
+    if (state.impDraft !== dr) return;
+    const title = ti.value.trim() || dr.title, extra = { author: au.value.trim(), level: dr.level };
+    if (dr.kind === "book") {
+      const chs = dr.chapters.filter((c, i) => !dr.off.has(i));
+      if (!chs.length) { toast("En az bir bölüm seç."); return; }
+      chs.cut = dr.cut;
+      importBook(chs, title, dr.source, dr.cover, extra);
+    } else importReady(dr.blocks, title, dr.source, dr.cover, extra);
+  };
+  no.onclick = () => { state.impDraft = null; impStage("form"); impMsg("Vazgeçildi."); };
+  impStage("prev");
+  window.scrollTo(0, 0);
+}
+$("#impProgCancel").onclick = () => {
+  if (state.impRun) state.impRun.ctl.abort();
+  state.impRun = null;
+  impStage("form");
+  impMsg("Vazgeçildi.");
+};
+$("#impOpen").onclick = impOpenView;
 // The floating "+": a new text on Oku, an import in Kitaplık, a new video on Video.
 $("#fab").onclick = () => {
   const v = document.body.dataset.view;
-  if (v === "library") { show("importv"); impMsg(""); return; }
+  if (v === "library") { impOpenView(); return; }
   const f = v === "video" ? $("#vUrl") : $("#topic");
   if (!f) return;
   f.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -8952,38 +9607,11 @@ $("#impGo").onclick = () => {
   importReady(blocks, $("#impTitle").value.trim() || guessTitle(blocks), state.impSource || "paste", state.impSource === "scan" ? state.impCover : null);
   state.impSource = null; state.impCover = null;
 };
-$("#impPdf").onchange = async (e) => {
+// PDF, EPUB and TXT all come through this one field; the file's kind decides how it is read.
+$("#impPdf").onchange = (e) => {
   const file = e.target.files[0];
   e.target.value = "";
-  if (!file) return;
-  try {
-    impMsg("PDF okuyucu yükleniyor…");
-    const { pages, pdf, total } = await pdfToPages(file, (i, n) => impMsg(`PDF okunuyor: ${i}/${n} sayfa`));
-    const chars = pages.reduce((a, p) => a + p.join(" ").length, 0);
-    const name = $("#impTitle").value.trim() || file.name.replace(/\.pdf$/i, "");
-    if (chars / Math.max(1, pages.length) < 120) {
-      if (!state.sample) { impMsg("Bu PDF taranmış görünüyor; okumak için API anahtarı gerekiyor. " + NO_KEY, true); toast(NO_KEY, 5000); return; }
-      impMsg("");
-      const pick = await scanAsk(total, "pdf");
-      if (!pick) return;
-      const n = pick.to - pick.from + 1;
-      const blobs = [];
-      for (let i = pick.from; i <= pick.to; i++) { impMsg(`Taranmış PDF: sayfa ${i - pick.from + 1}/${n} hazırlanıyor`); blobs.push(await pageToBlob(pdf, i)); }
-      const text = await transcribe(blobs, (a, b) => impMsg(`Claude sayfaları okuyor: ${a}/${b}`));
-      $("#impText").value = text; $("#impTitle").value = name; state.impSource = "scan"; state.impCover = await pdfCover(pdf);
-      impMsg(`Metin çıkarıldı${pick.from > 1 || pick.to < total ? ` (sayfa ${pick.from}–${pick.to})` : ""}. Kontrol edip “Hazırla”ya bas.`);
-      return;
-    }
-    const cover = await pdfCover(pdf);
-    const outline = await pdfOutline(pdf);
-    const chapters = outline && bookChapters(pages, outline);
-    if (chapters) importBook(chapters, name, "pdf", cover);
-    else importReady(cleanPdf(pages), name, "pdf", cover);
-    if (total > pages.length) logErr("pdf", { message: `only first ${pages.length} of ${total} pages` });
-  } catch (err) {
-    logErr("pdf", err);
-    impMsg(err && err.code ? errorCopy(err, "PDF") : "PDF açılamadı. Dosya bozuk ya da şifreli olabilir; metni kopyalayıp yapıştırmayı dene.", true);
-  }
+  if (file) importFile(file);
 };
 $("#impPhoto").onchange = async (e) => {
   const files = [...e.target.files].slice(0, 20);
@@ -9023,30 +9651,46 @@ function auditPart(d) {
   if (/^\d{1,3}\.\s+[A-Z‘“]/.test(d.title || "") && wc(d.title) >= 5) out.add("olası altyazı ya da başlık");
   return [...out];
 }
+// Per-part adaptation state, kept in memory: a request in flight (id → AbortController) and failures ("kendi" message).
+const adaptRuns = new Map();
+const adaptState = new Map();
+let adaptBatch = null;
+const ADAPT_LEVELS = ["A2", "B1", "B2", "C1"];
+// Where the book's adaptation aims: its own chosen level, else the reader's level.
+function adaptTargetFor(d) {
+  const imp = d && d.importId && state.imports.find((x) => x.id === d.importId);
+  const i = imp && imp.adaptLevel ? LV.indexOf(imp.adaptLevel) : -1;
+  return i >= 0 ? round((BOUND[i] + BOUND[i + 1]) / 2) : round(targetScore());
+}
+const adaptWords = (d) => wc(origParas(d).join(" "));
+function refreshImport(imp) { if (curView() === "importdoc" && state.curImport === imp.id) showImport(imp.id); }
 function showImport(id) {
   const imp = state.imports.find((x) => x.id === id);
   if (!imp) return showLibrary("books");
   state.curImport = id;
   const box = $("#importdoc");
   box.innerHTML = "";
-  const secs = imp.sections.map(byId).filter(Boolean);
-  const done = secs.filter((d) => d.finished).length;
+  const secs = secsOf(imp);
+  const st = bookStats(imp);
+  const done = st.done;
   const single = secs.length === 1;
   const head = el("div", "dochead"), info = el("div");
   const parts = single ? (done ? ", okundu" : "") : `, ${imp.chapters && imp.chapters.length ? `${imp.chapters.length} bölüm, ${secs.length} parça` : `${secs.length} bölüm`}`;
   const doneNote = single ? "" : `, ${done} ${imp.chapters && imp.chapters.length ? "parça" : "bölüm"} bitti`;
-  info.append(el("h1", null, imp.title),
-    el("p", "lvl", `${SRC_TR[imp.source] || "belge"}, yaklaşık ${imp.words.toLocaleString("tr-TR")} kelime${parts}${doneNote}.${imp.cut ? " Belge çok uzun olduğu için ilk 250.000 kelimesi alındı." : ""}`));
+  info.append(el("h1", null, imp.title));
+  if (imp.author) info.append(el("p", "hint bauthor", imp.author));
+  info.append(el("p", "lvl", `${SRC_TR[imp.source] || "belge"}, yaklaşık ${(imp.words || 0).toLocaleString("tr-TR")} kelime${parts}${doneNote}.${imp.cut ? " Belge çok uzun olduğu için ilk 250.000 kelimesi alındı." : ""}`));
   head.append(coverEl(imp), info);
   box.append(head);
-  const next = secs.find((d) => !d.finished);
+  const next = st.next;
   if (next) {
     const b = el("button", "resume");
     b.type = "button";
-    b.append(el("div", "k", "Devam et"), el("div", "t", next.title));
+    b.append(el("div", "k", st.started ? "Devam et" : "Başla"), el("div", "t", next.title));
     b.onclick = () => openDoc(next);
     box.append(b);
   }
+  box.append(adaptBox(imp, st));
   // Automatic check of the extracted text: flags parts that look broken so they can be reported and fixed.
   const audits = new Map(secs.map((d) => [d.id, auditPart(d)]));
   const flagged = secs.filter((d) => audits.get(d.id).length);
@@ -9066,6 +9710,15 @@ function showImport(id) {
     const issues = audits.get(d.id) || [];
     if (issues.length) { const w = el("span", "auditflag", "kontrol et"); w.title = issues.join(", "); li.append(b, w); } else li.append(b);
     li.append(el("span", "st st-" + (d.finished ? "done" : d.readPct || d.openedAt ? "open" : "new"), stt));
+    // Adaptation state of this part: original / adapted (which level) / adapting / failed with a retry.
+    const as = adaptState.get(d.id), hasAdapt = d.views && d.views.adapt;
+    if (as === "running" || adaptRuns.has(d.id)) li.append(el("span", "adst busy", "Uyarlanıyor…"));
+    else if (as && as.failed) {
+      const w = el("span", "adst bad", "Uyarlanamadı"); w.title = as.failed;
+      const r = el("button", "mini", "Tekrar dene"); r.type = "button"; r.onclick = () => adaptAsk(imp, [d]);
+      li.append(w, r);
+    } else if (hasAdapt) li.append(el("span", "adst on", `Uyarlandı ${scoreName(d.views.adapt.target)}${d.mode === "adapt" ? " · açık" : ""}`));
+    else if (!d.finished) { const r = el("button", "mini", "Uyarla"); r.type = "button"; r.onclick = () => adaptAsk(imp, [d]); li.append(r); }
     return li;
   };
   if (imp.chapters && imp.chapters.length) {
@@ -9091,6 +9744,25 @@ function showImport(id) {
     ol.append(partRow(d));
   });
   box.append(ol);
+  const acts = el("div", "acts bookacts");
+  const ren = el("button", null, "Adı ve yazarı düzenle"); ren.type = "button";
+  ren.onclick = () => {
+    const f = el("div", "bact");
+    box.insertBefore(f, acts);
+    ren.hidden = true;
+    const ti = el("input", "nbsearch"); ti.type = "text"; ti.value = imp.title; ti.setAttribute("aria-label", "Başlık"); ti.maxLength = 140;
+    const au = el("input", "nbsearch"); au.type = "text"; au.value = imp.author || ""; au.placeholder = "Yazar"; au.setAttribute("aria-label", "Yazar"); au.maxLength = 100;
+    const a2 = el("div", "acts");
+    const ok = el("button", "main", "Kaydet"); ok.type = "button";
+    const no = el("button", null, "Vazgeç"); no.type = "button";
+    a2.append(ok, no);
+    f.append(ti, au, a2);
+    ti.focus();
+    no.onclick = () => showImport(imp.id);
+    ok.onclick = () => { if (!ti.value.trim()) { toast("Başlık boş olamaz."); return; } renameBook(imp, ti.value.trim(), au.value.trim()); };
+  };
+  acts.append(ren);
+  box.append(acts);
   const delLabel = single ? "Metni sil" : "Kitabı sil";
   const del = el("button", "bookdel", delLabel);
   del.type = "button";
@@ -9107,9 +9779,99 @@ function showImport(id) {
   box.append(del);
   show("importdoc");
 }
+// "Seviye ve uyarlama" box on the book page: original vs the reader's level, target, how many parts are adapted,
+// and adapting the next parts ahead of time (only after the cost has been shown and accepted).
+function adaptBox(imp, st) {
+  const bx = el("section", "adaptbox");
+  bx.append(el("h2", null, "Seviye ve uyarlama"));
+  const lv = bookLevel(imp), me = round(targetScore());
+  bx.append(el("p", "prevlevel", lv ? `Orijinalin düzeyi: yaklaşık ${lv.name} (puan ${lv.score}). Senin düzeyin: ${scoreName(me)} (puan ${me}).` : `Senin düzeyin: ${scoreName(me)} (puan ${me}).`));
+  const row = el("div", "row adlevels");
+  row.append(el("span", "lbl", "Uyarlama hedefi"));
+  [["", `Seviyem (${scoreName(me)})`], ...ADAPT_LEVELS.map((l) => [l, l])].forEach(([k, l]) => {
+    const c = el("button", "chip", l); c.type = "button";
+    c.setAttribute("aria-pressed", String((imp.adaptLevel || "") === k));
+    c.onclick = () => { imp.adaptLevel = k; saveDoc(imp); showImport(imp.id); };
+    row.append(c);
+  });
+  bx.append(row);
+  const n = st.secs.length;
+  bx.append(el("p", "hint", `${st.adapted}/${n} parça uyarlandı. Uyarlama yalnızca sen istediğinde yapılır; sonuç kaydedilir, yeniden ücret alınmaz. Uyarlanmış parçayı okurken tek dokunuşla orijinale dönebilirsin; okuma yerin korunur.`));
+  const todo = st.secs.filter((d) => !d.finished && !(d.views && d.views.adapt) && !adaptRuns.has(d.id));
+  const ahead = todo.slice(0, 3);
+  if (adaptBatch && adaptBatch.imp === imp) {
+    const p = el("div", "adprog");
+    p.append(el("span", null, `Uyarlanıyor: ${Math.min(adaptBatch.i, adaptBatch.n)}/${adaptBatch.n}`));
+    const stop = el("button", null, "Durdur"); stop.type = "button"; stop.onclick = () => adaptBatch && adaptBatch.ctl.abort();
+    p.append(stop);
+    bx.append(p);
+  } else if (ahead.length) {
+    const b = el("button", "main", ahead.length === 1 ? "Sonraki parçayı önceden uyarla" : `Sonraki ${ahead.length} parçayı önceden uyarla`);
+    b.type = "button";
+    b.onclick = () => adaptAsk(imp, ahead);
+    const a = el("div", "acts"); a.append(b);
+    bx.append(a);
+  }
+  const ask = el("div", "notice adaptask"); ask.id = "adaptAsk"; ask.hidden = true;
+  bx.append(ask);
+  return bx;
+}
+// Shows the estimated cost and waits for the reader's yes before any request is sent.
+function adaptAsk(imp, parts) {
+  const box = $("#adaptAsk");
+  if (!box) return;
+  if (!state.sample) { box.hidden = false; box.textContent = NO_KEY; return; }
+  const cents = parts.reduce((a, d) => a + adaptCents(adaptWords(d)), 0);
+  box.hidden = false;
+  box.innerHTML = "";
+  const t = adaptTargetFor(parts[0]);
+  box.append(el("p", null, `${parts.length} parça ${scoreName(t)} düzeyine uyarlanacak. Tahmini maliyet: ${centsText(cents)}${cents >= 1 ? " (bazen daha fazla olabilir)" : ""}.`));
+  const acts = el("div", "acts");
+  const go = el("button", "main", "Uyarla"), no = el("button", null, "Vazgeç");
+  go.type = no.type = "button";
+  go.onclick = () => { box.hidden = true; runAdapt(imp, parts); };
+  no.onclick = () => { box.hidden = true; box.innerHTML = ""; };
+  acts.append(go, no);
+  box.append(acts);
+  box.scrollIntoView({ block: "nearest" });
+}
+// Adapts the given parts one after the other in the background, with progress on the book page.
+async function runAdapt(imp, parts) {
+  if (adaptBatch || !state.sample) return;
+  const ctl = new AbortController();
+  const b = (adaptBatch = { imp, n: parts.length, i: 0, ctl });
+  refreshImport(imp);
+  try {
+    for (const d of parts) {
+      if (ctl.signal.aborted || !byId(d.id)) break;
+      b.i++;
+      if (adaptRuns.has(d.id) || (d.views && d.views.adapt)) continue;
+      adaptRuns.set(d.id, ctl);
+      adaptState.set(d.id, "running");
+      refreshImport(imp);
+      try {
+        stashView(d);
+        const v = await adaptCore(d, adaptTargetFor(d), ctl.signal);
+        if (!byId(d.id)) break;
+        d.views.adapt = v;
+        adaptState.delete(d.id);
+        saveDoc(d);
+      } catch (e) {
+        if (e && e.code === "cancelled") { adaptState.delete(d.id); break; }
+        adaptState.set(d.id, { failed: errorCopy(e, "Uyarlama") });
+        // A key or connection problem would fail every remaining part too: stop instead of retrying (and paying).
+        if (e && ["bad_key", "no_key", "forbidden", "rate_limited", "offline", "network", "overloaded"].includes(e.code)) break;
+      } finally { adaptRuns.delete(d.id); }
+    }
+  } finally {
+    adaptBatch = null;
+    refreshImport(imp);
+  }
+}
 async function deleteImport(imp) {
   const ids = [];
-  imp.sections.forEach((id) => { if (byId(id)) ids.push(...subtreeIds(id)); });
+  secsOf(imp).forEach((d) => { const c = adaptRuns.get(d.id); if (c) c.abort(); ids.push(...subtreeIds(d.id)); });
+  if (adaptBatch && adaptBatch.imp === imp) adaptBatch.ctl.abort();
   state.imports = state.imports.filter((x) => x.id !== imp.id);
   deletedIds.add(imp.id);
   await deleteDocs(ids);
@@ -9124,31 +9886,91 @@ function stashView(d) {
   VIEWF.forEach((k) => { v[k] = d[k]; });
   d.views[d.mode || "orig"] = v;
 }
+// Where the reader is in the text right now (0–1), so the other version opens at the same place.
+function readPos(d) {
+  const tx = state.doc === d && !$("#reader").hidden ? $("#article .text") : null;
+  if (!tx) return d.pos || 0;
+  const r = tx.getBoundingClientRect();
+  return r.height ? Math.round(Math.min(1, Math.max(0, -r.top / r.height)) * 1000) / 1000 : d.pos || 0;
+}
 async function switchMode(d, mode) {
   if ((d.mode || "orig") === mode) return;
-  if (!state.sample && mode === "adapt" && !(d.views && d.views.adapt)) { state.importErr = NO_KEY; return openDoc(d); }
+  if (adaptRuns.has(d.id)) { toast("Bu parça şu an uyarlanıyor."); return; }
+  const pos = readPos(d);
+  if (mode === "adapt" && !state.sample && !(d.views && d.views.adapt)) { state.importErr = NO_KEY; return openDoc(d); }
   stashView(d);
   if (!d.views[mode]) {
-    const v = await adaptSection(d);
-    const away = $("#loading").hidden;
-    if (!v) return away ? undefined : openDoc(d);
+    const ctl = new AbortController();
+    adaptRuns.set(d.id, ctl);
+    adaptState.set(d.id, "running");
+    // Still waiting on this very loading screen? If the reader left, nothing is allowed to change the screen.
+    const here = () => state.ctl === ctl && !$("#loading").hidden;
+    let v = null, err = null;
+    try { v = await adaptSection(d, ctl); } catch (e) { if (!(e && e.code === "cancelled")) err = errorCopy(e, "Uyarlama"); } finally { adaptRuns.delete(d.id); }
+    if (!byId(d.id)) return;
+    if (!v) {
+      if (err) adaptState.set(d.id, { failed: err }); else adaptState.delete(d.id);
+      if (!here()) { if (err) toast(err, 4500); return; }
+      if (err) state.importErr = err;
+      return openDoc(d);
+    }
+    adaptState.delete(d.id);
     d.views.adapt = v;
-    if (away) return saveDoc(d);
+    if (!here()) { saveDoc(d); toast(`“${d.title}” uyarlandı; açınca “Seviyeme uyarla”ya dokunabilirsin.`, 4000); return; }
   }
   Object.assign(d, d.views[mode]);
   d.mode = mode;
+  d.pos = pos;
   saveDoc(d);
   openDoc(d);
 }
-async function adaptSection(d) {
-  const target = round(targetScore());
-  show("loading");
-  $("#loadWhat").textContent = `“${d.title}” ${target} seviyesine uyarlanıyor.`;
-  $("#loadProg").textContent = "Bu bir dakika kadar sürebilir.";
-  const ctl = (state.ctl = new AbortController());
+// Adapts a text again (the adapted copy was made for another level). The old copy is kept if this fails.
+async function readapt(d) {
+  if ((d.mode || "orig") !== "adapt" || adaptRuns.has(d.id)) return;
+  stashView(d);
+  const old = d.views.adapt;
+  Object.assign(d, d.views.orig);
+  d.mode = "orig";
+  delete d.views.adapt;
+  await switchMode(d, "adapt");
+  if (!d.views.adapt) { d.views.adapt = old; saveDoc(d); }
+}
+// Reader tools for a part of an imported document: original / adapted switch and the cost hint.
+function importTools(d, tools) {
+  [["orig", "Orijinal"], ["adapt", "Seviyeme uyarla"]].forEach(([k, l]) => {
+    const c = el("button", "chip", l);
+    c.type = "button";
+    c.setAttribute("aria-pressed", String((d.mode || "orig") === k));
+    c.onclick = () => switchMode(d, k);
+    tools.append(c);
+  });
+  const mode = d.mode || "orig", tg = adaptTargetFor(d);
+  if (mode === "adapt" && Math.abs((d.target || 0) - tg) > 6) {
+    const c = el("button", "chip", `Yeniden uyarla (${scoreName(tg)})`);
+    c.type = "button";
+    let t;
+    c.onclick = () => {
+      if (!c.classList.contains("sure")) {
+        c.classList.add("sure");
+        c.textContent = `Emin misin? ~${centsText(adaptCents(adaptWords(d)))}`;
+        t = setTimeout(() => { c.classList.remove("sure"); c.textContent = `Yeniden uyarla (${scoreName(tg)})`; }, 3500);
+        return;
+      }
+      clearTimeout(t);
+      readapt(d);
+    };
+    tools.append(c);
+  }
+  const hint = el("p", "hint adhint");
+  if (mode === "adapt") hint.textContent = `Uyarlanmış metin (hedef ${scoreName(d.target)}). “Orijinal”e dokununca okuma yerin korunur.`;
+  else if (d.views && d.views.adapt) hint.textContent = "Bu parçanın uyarlanmış hali kayıtlı; ücretsiz açılır.";
+  else hint.textContent = `Uyarlama hedefi: ${scoreName(tg)}. Dokunursan yaklaşık ${centsText(adaptCents(adaptWords(d)))} harcanır; sonuç kaydedilir. Hedefi kitabın sayfasından değiştirebilirsin.`;
+  tools.append(hint);
+}
+// The request itself, without any screen: returns the adapted view or throws.
+async function adaptCore(d, target, signal) {
   const v = vocabRule(target);
-  try {
-    const out = await state.sample.json(`You are adapting a section of an original text for a Turkish learner of English, so that they can read it at their level.
+  const out = await state.sample.json(`You are adapting a section of an original text for a Turkish learner of English, so that they can read it at their level.
 
 Rewrite it in English for this reader. Keep all of the content: every claim, argument, example, name, date and number, in the same order and with the same paragraph structure. Do not add information and do not summarise; only the language changes.
 
@@ -9163,20 +9985,27 @@ Original text:
 ${d.views.orig.paragraphs.join("\n\n")}
 
 Reply with only this JSON:
-{"paragraphs": ["...", "..."], "terms": ["..."], "phrasal": [{"text": "...", "lemma": "..."}]}`, { modelTier: "default", cache: false, signal: ctl.signal });
-    let paragraphs = cleanParas(out && out.paragraphs);
-    if (!paragraphs.length) throw { code: "invalid_json" };
-    const terms = (Array.isArray(out.terms) ? out.terms : []).filter((t) => typeof t === "string" && t.trim());
-    const units = cleanUnits(out.units);
-    const m1 = measure(paragraphs, target, terms);
-    let adaptRev = null;
-    if (Math.abs(m1.score - target) > 4) ({ paragraphs, revised: adaptRev } = await reviseToTarget(d.title, paragraphs, target, terms, m1, ctl.signal, "Uyarlama"));
-    return { paragraphs, units, terms, target, phrasal: cleanPhrasal(out.phrasal), taps: [], translations: {}, simplified: {}, sentTr: {}, structure: {}, sentHelps: [], unitsReady: true, finished: false, finishedAt: null, result: null, pos: 0, readPct: 0, adaptDiag: { draft: round(m1.score * 10) / 10, revised: adaptRev } };
-  } catch (e) {
-    if (!(e && e.code === "cancelled")) state.importErr = errorCopy(e, "Uyarlama");
-    return null;
-  }
+{"paragraphs": ["...", "..."], "terms": ["..."], "phrasal": [{"text": "...", "lemma": "..."}]}`, { modelTier: "default", cache: false, signal });
+  let paragraphs = cleanParas(out && out.paragraphs);
+  if (!paragraphs.length) throw { code: "invalid_json" };
+  const terms = (Array.isArray(out.terms) ? out.terms : []).filter((t) => typeof t === "string" && t.trim());
+  const units = cleanUnits(out.units);
+  const m1 = measure(paragraphs, target, terms);
+  let adaptRev = null;
+  if (Math.abs(m1.score - target) > 4) ({ paragraphs, revised: adaptRev } = await reviseToTarget(d.title, paragraphs, target, terms, m1, signal, "Uyarlama"));
+  return { paragraphs, units, terms, target, phrasal: cleanPhrasal(out.phrasal), taps: [], translations: {}, simplified: {}, sentTr: {}, structure: {}, sentHelps: [], unitsReady: true, finished: false, finishedAt: null, result: null, pos: 0, readPct: 0, adaptDiag: { draft: round(m1.score * 10) / 10, revised: adaptRev } };
 }
+// With its own loading screen (the reader taps "Seviyeme uyarla"). Returns the view or throws.
+async function adaptSection(d, ctl) {
+  ctl = ctl || new AbortController();
+  const target = adaptTargetFor(d);
+  show("loading");
+  state.ctl = ctl;
+  $("#loadWhat").textContent = `“${d.title}” ${scoreName(target)} düzeyine uyarlanıyor.`;
+  $("#loadProg").textContent = `Bu bir dakika kadar sürebilir. Tahmini maliyet: yaklaşık ${centsText(adaptCents(adaptWords(d)))}.`;
+  return adaptCore(d, target, ctl.signal);
+}
+
 // Cards for an original section are prepared in the background the first time it is opened.
 const prepping = new Set();
 // Sections whose preparation failed in this session: their line shows a provisional score instead of
@@ -9228,7 +10057,7 @@ function lvlLine(d) {
   if (!d.unitsReady && prepFailed.has(d.id)) return `Orijinal metin, puanı yaklaşık ${sc}. Konu terimleri ayrılamadı${state.sample ? "; metni yeniden açınca tekrar denenir" : " (API anahtarı gerekiyor)"}.`;
   if (!d.unitsReady && prepping.has(d.id)) return "Orijinal metin, puan hesaplanıyor…";
   if (!d.unitsReady) return `Orijinal metin, puanı yaklaşık ${sc}. Konu terimleri ilk dokunduğun kelimede ayrılır.`;
-  return `Orijinal metin, puanı ${sc}`;
+  return `Orijinal metin, puanı ${sc}. Senin düzeyin: ${scoreName(round(targetScore()))}.`;
 }
 
 /* =========================================================
