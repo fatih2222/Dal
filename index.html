@@ -6658,7 +6658,7 @@ function vTrCheck() {
   if (last != null) facts.push(`yaklaşık ${fmtTime(last)}`);
   if (p.chapters.length > 1) facts.push(`${p.chapters.length} bölüm`);
   const warns = [];
-  if (n < 5) warns.push("Çok kısa: transkriptin tamamını kopyaladığından emin ol.");
+  if (n < 10) warns.push("Çok kısa: transkriptin tamamını kopyaladığından emin ol.");
   if (!p.timed) warns.push("Zaman bilgisi yok: metin okunur ama videoyla birlikte ilerlemez.");
   if (!vLooksEnglish(p.chapters)) warns.push("Metin İngilizce görünmüyor. YouTube transkripti otomatik çevirmiş olabilir: transkript panelinde dili İngilizce seç.");
   const dur = ed && ed.dur > 0 && ed.videoId === ytId($("#vUrl").value) ? ed.dur : 0;
