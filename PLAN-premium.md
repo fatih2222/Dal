@@ -1,6 +1,7 @@
-# Dal — Apple tarzı premium tur: iş bölümü (henüz uygulanmadı)
+# Dal — Apple tarzı premium tur: iş bölümü (UYGULANDI 2026-12-21)
 
-Hazırlandı: 2026-12-17. Durum: **beklemede**. Kullanıcı "başla" deyince uygulanır.
+Hazırlandı: 2026-12-17. Durum: **uygulandı 2026-12-21** — Aşama 1 stash'teki yarım tasarımdan devam etti, Aşama 2 sırayla
+Antigravity Hydrogen işçileriyle yapıldı (paralel dal yok). Ayrıntı: CLAUDE.md "Apple tarzı premium tur".
 Not: Tasarım ajanının yarım bıraktığı CSS değişiklikleri `git stash` içinde saklı
 (`stash@{0}: yarim apple tasarim`). İstenirse oradan devam edilir, istenmezse atılır.
 

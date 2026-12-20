@@ -190,3 +190,21 @@ yarı-yarı sınamada Spearman 0,67→0,70, üçlü %94→%98 veriyor; puanın a
   `emptyArt()` boş ekran çizimleri, `confetti()` günlük hedefte.
 - İlerleme ekranı `#progress` (`showProgress`, `progressStats`, `bestStreak`, `heatEl` 12 hafta, `trendEl` seviye çizgisi `settings.history`'den, `barsEl` 8 hafta);
   girişler: Oku'da "İlerlemeni gör ›", Tekrar'da "İlerleme ›". Testler 368 (polish/progress.test.js).
+
+## Apple tarzı premium tur (2026-12-21, önceki tasarımların yerine) — `PLAN-premium.md` uygulandı
+- Tasarım: Apple mavisi (#007AFF dolgu / #0071E3 yazı; koyu #0A84FF), zemin #F2F2F7 (koyu #000), beyaz kartlar, ince ayırıcılar, sistem yazı tipi
+  (arayüz) + New York → Literata (okuma). Kurallar `<style>` başında. Duolingo katmanı (2 px çerçeve, dudak) kaldırıldı. Yeşil yok; başarı/bilinen = kehribar.
+- Oku: tarih + "Bugün" büyük başlığı, `section.today#daily` kartı (hedef halkası `#dRing`/`#dBar` stroke-dasharray, seri) ve içinde TEK ana
+  eylem `renderTodayAction()` (`#resumeBox`): tekrar hedefi bitmemişse "N kelimeyi tekrar et" → yarım metin/video kartı → tekrar → "Yeni metin hazırla".
+  Sıralar `#homeRails`'te. Yüzen "+" (`#fab`) gizli; üst çubukta "+" (`quickAdd()`, `AB_ICON.plus`) Oku/Kitaplık/Video'da.
+- Tekrar: hafta şeridi (`.wkstrip`/`.wkday`, `calday` DEĞİL — testler ay ızgarasındaki `.calday`'i arar), ay takvimi `details.calmore` ("Tam takvim") içinde.
+- Sesli okuma (B): Web Speech, ücretsiz (`ttsAvailable`, `speak`, `ttsStop`, `toggleReadAloud`, `renderTtsSettings`; `settings.ttsVoice/ttsRate`).
+  İngilizce ses yoksa hiçbir dinle düğmesi çizilmez. Okuyucuda üst çubuktan; okunan cümle `.s.speaking`.
+- Boşluk doldurma (C): Tekrar kartı, cümle kayıtlıysa ve kelimeyi içeriyorsa boşluklu sorar (`formRegex`); `settings.cloze !== false` (varsayılan açık,
+  Ayarlar → Okuma "Tekrarda boşluk doldurma"). Aralıklar değişmedi. Klasik kartı sınayan eski testler cloze'u kapatıyor.
+- Yedek hatırlatması (D): Defter'de kelime varsa, en eskisi ≥7 gün ve 14 gündür yedek yoksa; "Şimdi değil" 14 gün erteler.
+- Anlama soruları (E): `genPrompt` aynı istekte 3 çoktan seçmeli soru ister (ek istek yok); `cleanQuestions`, `d.questions`, cevaplar `d.quiz`
+  (`renderQuizSec`, Bitirdim'den sonra). Eski metinlerde bölüm yok. Birleştirmede yeni `quiz.at` kazanır.
+- Antigravity işçi düzeni Dal'da kuruldu: `scripts\agy.cmd <model> <plan|auto>`, `scripts/agy-worker-settings.json`, `AGENTS.md`,
+  sözdizimi kontrolü `node scripts/check.mjs` (tek `<style>` kuralını da denetler). Bu turda 4 Hydrogen işi ≈ Gemini haftalığının %2'si.
+- Testler 381 (speech/cloze/quiz.test.js eklendi).
