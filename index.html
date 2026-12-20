@@ -437,6 +437,14 @@ details.endsec summary::-webkit-details-marker{display:none}
 details.endsec summary::after{content:"Ayrıntılar";margin-left:auto;color:var(--accent);font-size:var(--t-sub);font-weight:500}
 details.endsec[open] summary{margin-bottom:.6rem}
 details.endsec[open] summary::after{content:"Gizle"}
+.quiz .qz+.qz{margin-top:1rem;padding-top:1rem;border-top:var(--hair) solid var(--line)}
+.qq{margin:0 0 .5rem;font-weight:600}
+.qopts{display:grid;gap:.5rem}
+.qopt{min-height:2.75rem;padding:.5rem .875rem;border:0;border-radius:var(--r-field);background:var(--fill);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.qopt:disabled{cursor:default;opacity:1}
+.qopt.right{background:color-mix(in srgb,var(--gold) 22%,var(--grp));box-shadow:inset 0 0 0 1.5px var(--gold)}
+.qopt.wrong{background:color-mix(in srgb,var(--red) 12%,var(--grp));box-shadow:inset 0 0 0 1.5px var(--red)}
+.qscore{margin:1rem 0 0;font-weight:600}
 .ptitle{font-weight:600}
 .prof h2{font-size:var(--t-body);margin:0 0 .6rem}
 .prof p{margin:.4rem 0}
@@ -3544,10 +3552,11 @@ Branches: list 3 to 6 people, concepts, events, institutions, places or works th
 
 "summary": two sentences in English summarising the text.
 "sources": the 1 to 4 English Wikipedia article titles this text is based on, exact titles.
+"questions": exactly 3 short multiple-choice questions in English that check the reader understood the main points of the text you wrote (not trivia, not numbers or dates alone). Use only words at or below the text's level. Each has "q" (the question), "options" (exactly 3 short answers, only one correct, the other two plausible but clearly wrong from the text) and "answer" (the 0-based index of the correct option). Vary the position of the correct answer.
 ${PHRASAL_RULE}
 
 Reply with only this JSON:
-{"insufficient": false, "note": "", "title": "...", "summary": "...", "paragraphs": ["...", "..."], "terms": ["..."], "sources": ["..."], "branches": [{"title": "...", "mention": "...", "type": "person", "why": "..."}], "phrasal": [{"text": "...", "lemma": "..."}]}`;
+{"insufficient": false, "note": "", "title": "...", "summary": "...", "paragraphs": ["...", "..."], "terms": ["..."], "sources": ["..."], "branches": [{"title": "...", "mention": "...", "type": "person", "why": "..."}], "phrasal": [{"text": "...", "lemma": "..."}], "questions": [{"q": "...", "options": ["...", "...", "..."], "answer": 0}]}`;
 }
 function revisePrompt(title, paragraphs, target, m, terms) {
   const l = Math.max(2, bandOf(target)), L = LV[l - 1];
@@ -3735,6 +3744,22 @@ function cleanPhrasal(arr) {
     .filter((p) => !seen.has(p.lemma) && seen.add(p.lemma))
     .slice(0, 15);
 }
+function cleanQuestions(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  for (const item of raw) {
+    if (!item || typeof item.q !== "string" || !Array.isArray(item.options) || item.options.length !== 3) continue;
+    const q = item.q.trim();
+    if (!q || q.length > 300) continue;
+    if (!item.options.every((o) => typeof o === "string")) continue;
+    const options = item.options.map((o) => o.trim());
+    if (options.some((o) => !o || o.length > 160) || new Set(options).size !== 3) continue;
+    if (!Number.isInteger(item.answer) || item.answer < 0 || item.answer > 2) continue;
+    out.push({ q, options, answer: item.answer });
+    if (out.length === 3) break;
+  }
+  return out;
+}
 function cleanUnits(arr) {
   return (Array.isArray(arr) ? arr : [])
     .filter((u) => u && typeof u.text === "string" && u.text.trim())
@@ -3862,6 +3887,8 @@ async function generate(topic, ctx) {
       paragraphs, terms, units, branches,
       sources: [...src.titles, ...(Array.isArray(out.sources) ? out.sources : []).filter((s) => typeof s === "string" && !src.titles.includes(s))].slice(0, 4),
       phrasal: cleanPhrasal(out.phrasal),
+      questions: cleanQuestions(out.questions),
+      quiz: null,
       taps: [], sentHelps: [], translations: {}, simplified: {}, sentTr: {}, structure: {},
       finished: false, createdAt: Date.now(), splitV: SPLIT_V,
       diag: buildDiag(target, draft, revised, paragraphs, terms, units, branches, tGen, ctx),
@@ -4052,6 +4079,56 @@ function nextReading(d) {
   if (bi >= 0) return { kind: "Sonraki dal", title: d.branches[bi].title, go: (host) => openBranch(d, bi, false, host) };
   return null;
 }
+function renderQuizSec(sec, d) {
+  sec.innerHTML = "";
+  sec.append(el("h2", null, "Anlama soruları"));
+  const qs = d.questions || [];
+  const picks = (d.quiz && Array.isArray(d.quiz.picks) ? d.quiz.picks : []).slice(0, qs.length);
+  let right = 0, answered = 0;
+  qs.forEach((q, i) => {
+    const pick = picks[i];
+    const hasPick = pick === 0 || pick === 1 || pick === 2;
+    if (hasPick) { answered++; if (pick === q.answer) right++; }
+    const qz = el("div", "qz");
+    qz.append(el("p", "qq", `${i + 1}. ${q.q}`));
+    const opts = el("div", "qopts");
+    opts.setAttribute("role", "group");
+    opts.setAttribute("aria-label", "Seçenekler");
+    q.options.forEach((opt, oi) => {
+      const b = el("button", "qopt", opt);
+      b.type = "button";
+      if (hasPick) {
+        b.disabled = true;
+        if (oi === q.answer) {
+          b.classList.add("right");
+          b.setAttribute("aria-label", "Doğru cevap");
+        } else if (oi === pick) {
+          b.classList.add("wrong");
+          b.setAttribute("aria-label", "Senin cevabın, yanlış");
+        }
+      } else if (state.readOnly) {
+        b.disabled = true;
+      } else {
+        b.onclick = () => {
+          if (state.readOnly) return;
+          if (!d.quiz || !Array.isArray(d.quiz.picks)) d.quiz = { picks: qs.map(() => null), at: null };
+          if (d.quiz.picks[i] !== null && d.quiz.picks[i] !== undefined) return;
+          d.quiz.picks[i] = oi;
+          if (d.quiz.picks.every((p) => p !== null && p !== undefined) && !d.quiz.at) d.quiz.at = Date.now();
+          saveDoc(d);
+          renderQuizSec(sec, d);
+        };
+      }
+      opts.append(b);
+    });
+    qz.append(opts);
+    sec.append(qz);
+  });
+  if (answered === qs.length && qs.length) {
+    const extra = right === 3 ? " Harika." : right <= 1 ? " İstersen metne bir daha göz at." : "";
+    sec.append(el("p", "qscore", `${qs.length} sorudan ${right} doğru.${extra}`));
+  }
+}
 function renderEnd() {
   const d = state.doc, box = $("#endBox"), m = state.m;
   if (!d || !box || d.kind === "video") return;
@@ -4121,6 +4198,11 @@ function renderEnd() {
       fin.querySelector("h2").after(b);
     }
     box.prepend(fin);
+    if ((d.questions || []).length) {
+      const qSec = el("section", "endsec quiz");
+      renderQuizSec(qSec, d);
+      fin.after(qSec);
+    }
   } else box.append(fin);
 
   // Next section of an imported document
@@ -11105,6 +11187,11 @@ function mergeSameDoc(L, R) {
     const p = Math.max(L.pos || 0, R.pos || 0);
     if (out.kind === "video" && p) out.pos = p;
     if (out.kind === "video" && (L.finished || R.finished)) out.finished = true;
+    if (out.kind === "text") {
+      const lAt = (L.quiz && L.quiz.at) || 0, rAt = (R.quiz && R.quiz.at) || 0;
+      if (lAt !== rAt) out.quiz = mgClone(rAt > lAt ? R.quiz : L.quiz);
+      else if (!out.quiz && (L.quiz || R.quiz)) out.quiz = mgClone(L.quiz || R.quiz);
+    }
   }
   return out;
 }
