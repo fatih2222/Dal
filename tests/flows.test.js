@@ -219,6 +219,7 @@ suite("Akış: defter ve tekrar", (t) => {
     assert(Q("#review .caldetail").textContent.includes(w.lemma), "today's looked-up word listed");
   });
   t("Tekrar: takvimden başla, hatırladım, plan ileri kayıyor", async () => {
+    A("state.settings").cloze = false;
     const words = A("state.nb.words"), w = Object.values(words)[0];
     w.recall.due = A("today")();
     A("showReviewHome()");
@@ -236,6 +237,7 @@ suite("Akış: defter ve tekrar", (t) => {
     const day = Q(`#review .calday[data-day="${A("today")()}"]`);
     day.click();
     assert(Q("#review .caldetail").textContent.includes("✓ hatırladın"), "today's answers listed");
+    delete A("state.settings").cloze;
     noScriptErrors();
   });
   t("Kelimeler sekmesi: üç grup, seçilen kelime ilk grupta", async () => {
@@ -686,6 +688,7 @@ suite("Akış: video", (t) => {
     noScriptErrors();
   });
   t("Tekrar kartında 'O anı dinle' videoyu o cümleden oynatıp durduruyor", async () => {
+    A("state.settings").cloze = false;
     const w = A("state.nb.words")["machines"];
     w.recall.due = A("today")();
     A("startReview()");
@@ -703,6 +706,7 @@ suite("Akış: video", (t) => {
     QA("#review button").find((x) => x.textContent.includes("Anlamını göster")).click();
     QA("#review button").find((x) => x.textContent === "Bilemedim").click();
     await waitFor(() => p.destroyed, "clip player removed");
+    delete A("state.settings").cloze;
     noScriptErrors();
   });
   t("Defter'de 'O anı dinle' ve 'Videoya git'", async () => {
@@ -2951,6 +2955,7 @@ suite("Akış: veri güvenliği, yedek, Defter ve Tekrar (2026-12)", (t) => {
     A("saveNb()");
   });
   t("Tekrar: 25 biriken kelimeden 20'lik oturum; Bilemedim sonda yeniden; silinen kelime sayaçtan düşüyor; Bitir ve Devam et", async () => {
+    A("state.settings").cloze = false;
     const nb = A("state.nb.words"), today = A("today")(), add = A("addDays");
     Object.values(nb).forEach((w) => { w.recall.due = add(today, 30); });
     for (let i = 0; i < 25; i++) nb["zzr" + i] = { key: "zzr" + i, lemma: "zzr" + i, tr: "anlam " + i, docs: [], seenIn: [], seen: 0, enc: 0, status: "new", lastAt: i, recall: { n: 1, streak: 1, okDates: [], due: add(today, -2) } };
@@ -2993,6 +2998,7 @@ suite("Akış: veri güvenliği, yedek, Defter ve Tekrar (2026-12)", (t) => {
     eq(Q("#review .rvprog").textContent, "1 / 20");
     btn("#review", "Bitir").click();
     for (let i = 0; i < 25; i++) delete nb["zzr" + i];
+    delete A("state.settings").cloze;
     A("saveNb()");
     noScriptErrors();
   });

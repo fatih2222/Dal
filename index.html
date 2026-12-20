@@ -539,6 +539,10 @@ details.endsec[open] summary::after{content:"Gizle"}
 .rvprog{color:var(--muted);font-size:var(--t-foot);font-variant-numeric:tabular-nums}
 .rvword{font-family:var(--serif);font-size:2.25rem;font-weight:600;line-height:1.15;margin:.4rem 0 .7rem}
 .rvsent{font-family:var(--serif);font-size:1.125rem;line-height:1.7;margin:.4rem 0}
+.rvq{margin:.5rem 0 .25rem;color:var(--muted);font-size:var(--t-sub);font-weight:600}
+.rvsent.cloze .blank{display:inline-block;min-width:4ch;padding:0 .2em;border-bottom:2px solid var(--accent-fill);color:transparent;line-height:1.2;letter-spacing:.05em}
+.rvhint{margin:.5rem 0 0}
+.rvans .rvword{font-size:1.75rem;margin:.25rem 0 .5rem}
 .rvans{margin-top:.9rem;padding-top:.9rem;border-top:.5px solid var(--line)}
 /* The answer keeps its place while hidden, so revealing it does not shift the page. */
 .rvstage{position:relative}
@@ -5500,11 +5504,14 @@ function endReview() {
   dailyReward();
   renderReview();
 }
+function formRegex(forms) {
+  const fs = [...new Set(forms.filter(Boolean))].sort((a, b) => b.length - a.length).map((f) => f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  return fs.length ? new RegExp("\\b(" + fs.join("|") + ")\\b", "gi") : null;
+}
 function markSentence(sentence, forms) {
   const p = el("p", "rvsent");
-  const fs = [...new Set(forms.filter(Boolean))].sort((a, b) => b.length - a.length).map((f) => f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-  if (!fs.length) { p.textContent = sentence; return p; }
-  const re = new RegExp("\\b(" + fs.join("|") + ")\\b", "gi");
+  const re = formRegex(forms);
+  if (!re) { p.textContent = sentence; return p; }
   let last = 0;
   for (const m of sentence.matchAll(re)) {
     if (m.index > last) p.append(sentence.slice(last, m.index));
@@ -5527,33 +5534,73 @@ function renderReview() {
   const again = rv.i >= rv.first;
   const card = el("div", "rvcard");
   card.append(el("div", "rvprog", `${rv.i + 1} / ${rv.queue.length}` + (again ? " · yeniden" : "")));
-  if (ttsAvailable()) {
-    const hd = el("div", "rvhead");
-    hd.append(el("div", "rvword", w.lemma), ttsBtn("Dinle", () => speak(w.lemma)));
-    card.append(hd);
-  } else card.append(el("div", "rvword", w.lemma));
-  if (w.sentence) {
+  const forms = [w.lemma, ...(w.forms || [])];
+  const re = state.settings.cloze !== false && w.sentence ? formRegex(forms) : null;
+  const matches = re ? [...w.sentence.matchAll(re)] : [];
+  if (matches.length) {
+    card.append(el("p", "rvq", "Boşluğa hangi kelime gelir?"));
+    const sentEl = el("p", "rvsent cloze"), blanks = [];
+    let last = 0;
+    for (const m of matches) {
+      if (m.index > last) sentEl.append(w.sentence.slice(last, m.index));
+      const sp = el("span", "blank", "_".repeat(Math.max(4, Math.min(12, m[0].length))));
+      sp.setAttribute("aria-label", "boşluk");
+      blanks.push({ el: sp, text: m[0] });
+      sentEl.append(sp);
+      last = m.index + m[0].length;
+    }
+    if (last < w.sentence.length) sentEl.append(w.sentence.slice(last));
+    card.append(sentEl);
+    if (w.tr) card.append(el("p", "hint rvhint", `Anlamı: ${w.tr}`));
+    if (w.video && w.video.t != null) card.append(clipBox(w.video));
+    const stage = el("div", "rvstage");
+    const ans = el("div", "rvans");
+    ans.setAttribute("aria-hidden", "true");
+    ans.append(el("div", "rvword", w.lemma));
+    if (w.def) ans.append(el("p", "def", w.def));
+    const a2 = el("div", "acts rvgrade");
+    const okBtn = actBtn("Bildim", () => answerReview(w, 2), true);
+    a2.append(actBtn("Bilemedim", () => answerReview(w, 0)), actBtn("Zor", () => answerReview(w, 1)), okBtn);
+    ans.append(a2);
+    const reveal = el("div", "acts rvreveal");
+    reveal.append(actBtn("Kelimeyi göster", () => {
+      blanks.forEach(({ el: sp, text }) => sp.replaceWith(el("mark", "trm", text)));
+      reveal.remove();
+      ans.classList.add("on");
+      ans.removeAttribute("aria-hidden");
+      okBtn.focus();
+    }, true));
+    stage.append(ans, reveal);
+    card.append(stage);
+  } else {
     if (ttsAvailable()) {
-      const sr = el("div", "rvsentrow");
-      sr.append(markSentence(w.sentence, [w.lemma, ...(w.forms || [])]), ttsBtn("Cümleyi dinle", () => speak(w.sentence)));
-      card.append(sr);
-    } else card.append(markSentence(w.sentence, [w.lemma, ...(w.forms || [])]));
+      const hd = el("div", "rvhead");
+      hd.append(el("div", "rvword", w.lemma), ttsBtn("Dinle", () => speak(w.lemma)));
+      card.append(hd);
+    } else card.append(el("div", "rvword", w.lemma));
+    if (w.sentence) {
+      if (ttsAvailable()) {
+        const sr = el("div", "rvsentrow");
+        sr.append(markSentence(w.sentence, forms), ttsBtn("Cümleyi dinle", () => speak(w.sentence)));
+        card.append(sr);
+      } else card.append(markSentence(w.sentence, forms));
+    }
+    if (w.video && w.video.t != null) card.append(clipBox(w.video));
+    card.append(el("p", "hint", "Anlamını hatırlamaya çalış, sonra göster."));
+    // The answer is laid out from the start but hidden under the button, so showing it does not move the page.
+    const stage = el("div", "rvstage");
+    const ans = el("div", "rvans");
+    ans.setAttribute("aria-hidden", "true");
+    ans.append(el("p", "rvtr", w.tr || "…"));
+    if (w.def) ans.append(el("p", "def", w.def));
+    const a2 = el("div", "acts rvgrade");
+    a2.append(actBtn("Bilemedim", () => answerReview(w, 0)), actBtn("Zor", () => answerReview(w, 1)), actBtn("Bildim", () => answerReview(w, 2), true));
+    ans.append(a2);
+    const reveal = el("div", "acts rvreveal");
+    reveal.append(actBtn("Anlamını göster", () => { reveal.remove(); ans.classList.add("on"); ans.removeAttribute("aria-hidden"); }, true));
+    stage.append(ans, reveal);
+    card.append(stage);
   }
-  if (w.video && w.video.t != null) card.append(clipBox(w.video));
-  card.append(el("p", "hint", "Anlamını hatırlamaya çalış, sonra göster."));
-  // The answer is laid out from the start but hidden under the button, so showing it does not move the page.
-  const stage = el("div", "rvstage");
-  const ans = el("div", "rvans");
-  ans.setAttribute("aria-hidden", "true");
-  ans.append(el("p", "rvtr", w.tr || "…"));
-  if (w.def) ans.append(el("p", "def", w.def));
-  const a2 = el("div", "acts rvgrade");
-  a2.append(actBtn("Bilemedim", () => answerReview(w, 0)), actBtn("Zor", () => answerReview(w, 1)), actBtn("Bildim", () => answerReview(w, 2), true));
-  ans.append(a2);
-  const reveal = el("div", "acts rvreveal");
-  reveal.append(actBtn("Anlamını göster", () => { reveal.remove(); ans.classList.add("on"); ans.removeAttribute("aria-hidden"); }, true));
-  stage.append(ans, reveal);
-  card.append(stage);
   const end = el("button", "linkbtn rvend", "Bitir");
   end.type = "button";
   end.onclick = () => endReview();
@@ -10795,6 +10842,15 @@ function renderReadPanel(panel) {
   const hr = el("div", "row sws");
   hr.append(el("span", "lbl", "Titreşim"), hs);
   panel.append(hr);
+  const cs = el("button", "chip sw", state.settings.cloze === false ? "Kapalı" : "Açık");
+  cs.type = "button";
+  cs.id = "clozeSw";
+  cs.setAttribute("aria-pressed", String(state.settings.cloze !== false));
+  cs.setAttribute("aria-label", "Tekrarda boşluk doldurma");
+  cs.onclick = () => { state.settings.cloze = state.settings.cloze === false; saveSettings(); renderReadPanel(panel); if (state.rv) renderReview(); };
+  const cr = el("div", "row sws");
+  cr.append(el("span", "lbl", "Tekrarda boşluk doldurma"), cs);
+  panel.append(cr);
 }
 // Ready palettes to start from, three colour pickers that apply as they move, and a contrast check.
 function themeEditor(r, panel) {
