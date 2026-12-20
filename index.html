@@ -11213,23 +11213,24 @@ function renderBackupBox() {
   } else pe.textContent = "Tarayıcı verileri koruyor: bilinmiyor (bu tarayıcı söylemiyor).";
   $("#bkShare").hidden = !shareFileOf("dal-yedek.json", "{}");
 }
-// Home: a quiet card when there is data at least a week old and no backup for 30 days. "Şimdi değil" hides it for 30 days.
+// Home: a quiet card when the Defter has words, the oldest is at least a week old, and there has been no backup for
+// 14 days. "Şimdi değil" hides it for 14 days. Settings → Yedek shows the last backup date (renderBackupBox).
 function renderBkRemind() {
   const box = $("#bkRemind");
   if (!box) return;
   box.innerHTML = "";
   box.hidden = true;
   if (!state.db || state.loadFailed || state.readOnly) return;
-  const now = Date.now(), MONTH = 30 * DAY;
+  const now = Date.now(), GAP = 14 * DAY;
   const last = +lsGet(BK_LS) || 0, snooze = +lsGet(BK_SNOOZE) || 0;
-  if (now - last < MONTH || now - snooze < MONTH) return;
+  if (now - last < GAP || now - snooze < GAP) return;
+  const words = Object.values(state.nb.words);
+  if (!words.length) return;
   let first = Infinity;
-  state.library.forEach((d) => { if (d.createdAt < first) first = d.createdAt; });
-  (state.videos || []).forEach((v) => { if (v.createdAt < first) first = v.createdAt; });
-  Object.values(state.nb.words).forEach((w) => { if (w.firstAt < first) first = w.firstAt; });
+  words.forEach((w) => { if (w.firstAt < first) first = w.firstAt; });
   if (!(now - first >= 7 * DAY)) return;
   box.hidden = false;
-  box.append(el("p", null, last ? "Son yedeğinin üzerinden bir ay geçti." : "Metinlerin ve Defter’in yalnızca bu telefonda duruyor."),
+  box.append(el("p", null, last ? "Son yedeğinin üzerinden iki hafta geçti." : "Defter’in ve metinlerin yalnızca bu telefonda duruyor."),
     el("p", "hint", "Yedek alırsan telefon değişse ya da tarayıcı verileri silse de kaybolmazlar."));
   const acts = el("div", "acts");
   acts.append(actBtn("Yedekle", () => backupNow(false).catch((e) => { logErr("backup", e); toast("Yedek alınamadı."); }), true),

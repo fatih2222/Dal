@@ -3100,7 +3100,7 @@ suite("Akış: veri güvenliği, yedek, Defter ve Tekrar (2026-12)", (t) => {
     eq(A("state.loadFailed"), undefined, "opens normally");
     noScriptErrors();
   });
-  t("ana ekran yedek hatırlatması: bir hafta eski veri + 30 gündür yedek yok; 'Şimdi değil' 30 gün gizliyor", async () => {
+  t("ana ekran yedek hatırlatması: Defter'de bir haftalık kelime + 14 gündür yedek yok; 'Şimdi değil' 14 gün gizliyor", async () => {
     W.localStorage.removeItem("dal-last-backup-test"); W.localStorage.removeItem("dal-backup-snooze-test");
     const w = Object.values(A("state.nb.words"))[0];
     const keep = w.firstAt;
