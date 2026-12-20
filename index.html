@@ -1284,6 +1284,17 @@ section.today{background:var(--grp);border-radius:var(--r-card);padding:1.125rem
 .chart .tdot{fill:var(--paper);stroke:var(--accent);stroke-width:2}
 .chart .bar{fill:var(--accent);opacity:.5}
 .chart .bar.cur{opacity:1}
+
+/* Read-aloud (Web Speech) */
+.ttsbtn{flex:none;width:2.75rem;height:2.75rem;display:grid;place-items:center;border:0;border-radius:50%;background:var(--accent-soft);color:var(--accent);cursor:pointer}
+.ttsbtn svg{width:1.25rem;height:1.25rem}
+.ttsbtn:active{opacity:.6}
+.face .top .ttsbtn{margin-left:auto}
+.rvhead{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.rvsentrow{display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem}
+.rvsentrow .rvsent{flex:1;min-width:0}
+#article .s.speaking{background:var(--mark-soft);border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.ttssel{width:100%;min-height:2.75rem;padding:0 .75rem;border:0;border-radius:var(--r-field);background:var(--fill);color:var(--ink);font:inherit;font-size:var(--t-sub)}
 </style>
 </head>
 <body>
@@ -1533,6 +1544,10 @@ section.today{background:var(--grp);border-radius:var(--r-card);padding:1.125rem
       <h3>Görünüm</h3>
       <p class="hint">Yazı boyu, satır aralığı ve renk teması. Değişiklik hemen uygulanır.</p>
       <div id="setRead"></div>
+    </section>
+    <section class="setsec" id="ttsBox">
+      <h3>Sesli okuma</h3>
+      <p class="hint">Kelimeleri ve metinleri telefonun İngilizce sesiyle dinle. Ücretsiz, internetsiz çalışır.</p>
     </section>
     <section class="setsec">
       <h3>Video altyazısı</h3>
@@ -1932,7 +1947,7 @@ function unitLevelLabel(u) {
    ========================================================= */
 const state = {
   sample: null, db: null, uid: null,
-  settings: { kind: "settings", mode: "auto", manual: "B1+", start: "B1+", history: [] },
+  settings: { kind: "settings", mode: "auto", manual: "B1+", start: "B1+", history: [], ttsRate: 1, ttsVoice: "" },
   library: [], doc: null, m: null, treeRoot: null,
   tokens: [], sentEls: [], sentences: [], sentTok: [], tokenUnits: [],
   active: null, ctl: null, pick: null,
@@ -3186,6 +3201,8 @@ const AB_ICON = {
   tree: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="19" r="2"/><path d="M6 7v10M6 12h10"/></svg>',
   edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  speak: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+  stop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
 };
 function abButton(label, html, fn) {
   const b = el("button", "abtn");
@@ -3212,6 +3229,7 @@ function setAppbar(view) {
   } else if (view === "reader" && state.doc) {
     const d = state.doc;
     title.textContent = d.title;
+    if (ttsAvailable()) acts.append(abButton(state.tts ? "Okumayı durdur" : "Sesli oku", state.tts ? AB_ICON.stop : AB_ICON.speak, toggleReadAloud));
     acts.append(abButton("Okuma ayarları", "Aa", () => { const b = $("#article .rt-aa"); if (b) b.click(); }));
     if (d.parentId || (d.branches || []).length) acts.append(abButton("Ağaçta göster", AB_ICON.tree, () => showTree(rootOf(d))));
   } else if (view === "importdoc") {
@@ -3261,6 +3279,7 @@ function showLibrary(sec) { if (sec) setLibSec(sec); show("library"); }
 function show(view) {
   if (view === "trees") { setLibSec("texts"); view = "library"; }
   vPopClose();
+  if (state.tts) ttsStop();
   if (view !== "videoplay") stopVideo();
   stopClip();
   const how = navRecord(view);
@@ -3302,6 +3321,7 @@ function openSettings() {
   const st = $("#settings");
   st.hidden = false;
   renderReadPanel($("#setRead"));
+  renderTtsSettings();
   renderCapPanel($("#setCap"), { demo: true });
   renderLevels();
   bootStep("goal", () => renderGoalRow());
@@ -4500,6 +4520,7 @@ function keepWordVisible() {
   if (r.bottom > top - 16) window.scrollBy({ top: r.bottom - top + 48, behavior: "smooth" });
 }
 function openCard() {
+  if (state.tts) ttsStop();
   $("#flip").classList.remove("flipped");
   setPeek(!(state.active && state.active.sentence));
   const sh = $("#sheet");
@@ -4590,6 +4611,136 @@ function actBtn(label, fn, main) {
   b.onclick = (e) => { e.stopPropagation(); fn(b); };
   return b;
 }
+/* =========================================================
+   Read-aloud (Web Speech, offline)
+   ========================================================= */
+let ttsBoundFor = null;
+const ttsOK = () => "speechSynthesis" in window && !!window.speechSynthesis && typeof SpeechSynthesisUtterance === "function";
+function ttsBindVoices() {
+  if (!ttsOK() || ttsBoundFor === speechSynthesis) return;
+  ttsBoundFor = speechSynthesis;
+  const onVoices = () => {
+    renderTtsSettings();
+    if (document.body.dataset.view === "reader") setAppbar("reader");
+  };
+  if (typeof speechSynthesis.addEventListener === "function") speechSynthesis.addEventListener("voiceschanged", onVoices, { once: true });
+  else speechSynthesis.onvoiceschanged = onVoices;
+}
+function ttsVoices() {
+  if (!ttsOK()) return [];
+  ttsBindVoices();
+  return (speechSynthesis.getVoices() || []).filter((v) => /^en([-_]|$)/i.test(v.lang));
+}
+function ttsVoice() {
+  const vs = ttsVoices();
+  if (!vs.length) return null;
+  const saved = state.settings && state.settings.ttsVoice;
+  return (saved && vs.find((v) => v.voiceURI === saved))
+    || vs.find((v) => /^en[-_]US$/i.test(v.lang))
+    || vs.find((v) => /^en[-_]GB$/i.test(v.lang))
+    || vs[0];
+}
+const ttsAvailable = () => ttsOK() && ttsVoices().length > 0;
+function speak(text, opts = {}) {
+  if (!ttsOK()) return null;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(String(text || ""));
+  const v = ttsVoice();
+  if (v) { u.voice = v; u.lang = v.lang; }
+  else u.lang = "en-US";
+  const r = Number(state.settings && state.settings.ttsRate);
+  u.rate = Number.isFinite(r) ? Math.min(1.4, Math.max(0.6, r)) : 1;
+  if (opts.onend) u.onend = opts.onend;
+  if (opts.onboundary) u.onboundary = opts.onboundary;
+  speechSynthesis.speak(u);
+  return u;
+}
+function ttsStop() {
+  if (ttsOK()) speechSynthesis.cancel();
+  if (state.tts) {
+    const prev = state.sentEls[state.tts.i];
+    if (prev) prev.classList.remove("speaking");
+    state.tts = null;
+    if (document.body.dataset.view === "reader") setAppbar("reader");
+  }
+}
+function ttsBtn(label, fn) {
+  const b = el("button", "ttsbtn");
+  b.type = "button";
+  b.setAttribute("aria-label", label);
+  b.innerHTML = AB_ICON.speak;
+  b.onclick = (e) => { e.stopPropagation(); fn(); };
+  return b;
+}
+function toggleReadAloud() {
+  if (state.tts) return ttsStop();
+  if (!ttsAvailable() || !state.sentences.length) return;
+  const abH = $("#appbar") ? $("#appbar").offsetHeight : 0;
+  let start = state.sentEls.findIndex((s) => s && s.getBoundingClientRect().bottom > abH);
+  if (start < 0) start = 0;
+  const run = { i: start };
+  state.tts = run;
+  setAppbar("reader");
+  const step = (i) => {
+    if (state.tts !== run) return;
+    const prev = state.sentEls[run.i];
+    if (prev) prev.classList.remove("speaking");
+    if (i >= state.sentences.length || document.body.dataset.view !== "reader") return ttsStop();
+    run.i = i;
+    const sEl = state.sentEls[i];
+    if (sEl) {
+      sEl.classList.add("speaking");
+      const r = sEl.getBoundingClientRect();
+      if (r.top < abH || r.bottom > window.innerHeight) {
+        sEl.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      }
+    }
+    speak(state.sentences[i], { onend: () => { if (state.tts === run) step(i + 1); } });
+  };
+  step(start);
+}
+function renderTtsSettings() {
+  const box = $("#ttsBox");
+  if (!box) return;
+  box.innerHTML = "<h3>Sesli okuma</h3>";
+  box.append(el("p", "hint", "Kelimeleri ve metinleri telefonun İngilizce sesiyle dinle. Ücretsiz, internetsiz çalışır."));
+  if (!ttsAvailable()) {
+    box.append(el("p", "hint", "Bu tarayıcıda İngilizce ses bulunamadı; dinle düğmeleri gizli."));
+    return;
+  }
+  const voices = ttsVoices();
+  const cur = ttsVoice();
+  const vrow = el("div", "row");
+  const lbl = el("label", "lbl", "Ses");
+  lbl.htmlFor = "ttsVoice";
+  const sel = el("select", "ttssel");
+  sel.id = "ttsVoice";
+  voices.forEach((v) => {
+    const o = el("option", null, `${v.name} (${v.lang})`);
+    o.value = v.voiceURI;
+    if (cur && v.voiceURI === cur.voiceURI) o.selected = true;
+    sel.append(o);
+  });
+  sel.onchange = () => { state.settings.ttsVoice = sel.value; saveSettings(); };
+  vrow.append(lbl, sel);
+  const rrow = el("div", "row");
+  const seg = el("div", "seg");
+  const rate = Number(state.settings && state.settings.ttsRate) || 1;
+  [["0,8×", 0.8], ["1×", 1], ["1,2×", 1.2]].forEach(([label, val]) => {
+    const b = el("button", "chip", label);
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(Math.abs(rate - val) < 0.01));
+    b.onclick = () => { state.settings.ttsRate = val; saveSettings(); renderTtsSettings(); };
+    seg.append(b);
+  });
+  rrow.append(el("span", "lbl", "Hız"), seg);
+  const sample = el("button", "linkbtn", "Örnek dinle");
+  sample.type = "button";
+  sample.onclick = () => speak("This is how your texts will sound.");
+  box.append(vrow, rrow, sample);
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") ttsStop(); });
+
 function renderCard() {
   const a = state.active, d = state.doc;
   const f = $("#front"), b = $("#back");
@@ -4617,7 +4768,9 @@ function renderCard() {
   const free = !!(state.m && state.m.counted[a.i] === false);
   const tags = [KIND_TR[u.type], isTerm ? "konu terimi" : free ? "isim, hesaba katılmaz" : unitLevelLabel(u)].filter(Boolean);
   if (tags.length) head.append(el("div", "kind", tags.join(", ")));
-  top.append(head, closeBtn());
+  top.append(head);
+  if (ttsAvailable()) top.append(ttsBtn("Dinle", () => speak(u.lemma)));
+  top.append(closeBtn());
   f.append(top, el("p", "def", u.def), sentenceClone(a.s));
   if (u.fromNb) {
     const nbl = el("p", "hint nbreuse", "Defter’indeki anlamı. ");
@@ -4811,7 +4964,9 @@ function renderSentenceCard(a, d, f, b) {
   const top = el("div", "top");
   const head = el("div");
   head.append(el("div", "kind", "Cümle"));
-  top.append(head, closeBtn());
+  top.append(head);
+  if (ttsAvailable()) top.append(ttsBtn("Dinle", () => speak(state.sentences[a.s])));
+  top.append(closeBtn());
   const sb = el("div");
   sb.id = "simpleBox";
   if (d.simplified[a.s]) sb.append(simpleLine(d.simplified[a.s]));
@@ -5371,8 +5526,19 @@ function renderReview() {
   const w = state.nb.words[rv.queue[rv.i]];
   const again = rv.i >= rv.first;
   const card = el("div", "rvcard");
-  card.append(el("div", "rvprog", `${rv.i + 1} / ${rv.queue.length}` + (again ? " · yeniden" : "")), el("div", "rvword", w.lemma));
-  if (w.sentence) card.append(markSentence(w.sentence, [w.lemma, ...(w.forms || [])]));
+  card.append(el("div", "rvprog", `${rv.i + 1} / ${rv.queue.length}` + (again ? " · yeniden" : "")));
+  if (ttsAvailable()) {
+    const hd = el("div", "rvhead");
+    hd.append(el("div", "rvword", w.lemma), ttsBtn("Dinle", () => speak(w.lemma)));
+    card.append(hd);
+  } else card.append(el("div", "rvword", w.lemma));
+  if (w.sentence) {
+    if (ttsAvailable()) {
+      const sr = el("div", "rvsentrow");
+      sr.append(markSentence(w.sentence, [w.lemma, ...(w.forms || [])]), ttsBtn("Cümleyi dinle", () => speak(w.sentence)));
+      card.append(sr);
+    } else card.append(markSentence(w.sentence, [w.lemma, ...(w.forms || [])]));
+  }
   if (w.video && w.video.t != null) card.append(clipBox(w.video));
   card.append(el("p", "hint", "Anlamını hatırlamaya çalış, sonra göster."));
   // The answer is laid out from the start but hidden under the button, so showing it does not move the page.
