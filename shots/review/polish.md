@@ -50,8 +50,8 @@ Testler: **389 / 389** (tam paket). İki video zamanlama testi gizli panelde bir
 
 ## Gemini ikinci bakış (`gemini-d2.md`; yalnız hareket partisi d, e partisi kota bittiği için çalışmadı)
 Hâlâ söylediği, bu turda yapılmayanlar (sonraki tur adayı):
-- Tekrar oturumunda üstte "‹ Geri / ✕" yok; ⚙ oturumda da görünüyor.
-- "Günlük hedef tamam" kutlaması Tekrar özetinin üstüne biniyor (karartma/kapatma yok).
+- ~~Tekrar oturumunda üstte çıkış yok~~ → yapıldı: oturum sürerken üst çubukta ✕ "Oturumu bitir" (⚙ yerine).
+- ~~Kutlama özetin üstüne biniyor~~ → yapıldı: üst çubuğun altında küçük şerit, dokununca kapanır, ~2,9 sn.
 - Tekrar rozeti "Bilemedim"de de azalıyor.
 - Oku'da tekrar bekliyorsa yarım metin ekranda görünmüyor (tek ana eylem kuralı gereği; tasarım kararı).
 - Kelime kartı açılışı kayıtta tek karede görünüyor (CSS'te 250 ms geçiş var; telefonda bakılmalı).
