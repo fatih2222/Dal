@@ -33,7 +33,10 @@ function render(r) {
   document.getElementById("out").append(li);
 }
 async function runAll() {
+  // ?only=<text>: run only the suites whose name contains it (quick checks while working).
+  const only = new URLSearchParams(location.search).get("only");
   for (const s of suites) {
+    if (only && !s.name.toLowerCase().includes(only.toLowerCase())) continue;
     const tests = [];
     const t = (name, fn) => tests.push({ name, fn });
     await s.fn(t);
@@ -122,6 +125,12 @@ function promptKind(p) {
   return "other";
 }
 async function fakeAnthropic(w, opts) {
+  // The free key check (GET /v1/models): NET.keyStatus sets its answer, 200 by default.
+  if (!opts || !opts.body) {
+    NET.keyChecks = (NET.keyChecks || 0) + 1;
+    const st = NET.keyStatus || 200;
+    return st === 200 ? jsonResponse(w, { data: [] }) : jsonResponse(w, { type: "error", error: { type: "authentication_error", message: "invalid x-api-key" } }, st);
+  }
   const body = JSON.parse(opts.body);
   const content = body.messages[0].content;
   const prompt = content.filter((c) => c.type === "text").map((c) => c.text).join("\n");

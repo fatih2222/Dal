@@ -1,9 +1,9 @@
 // Service worker: keeps the app's files on the phone so Dal opens without internet.
 // When you change index.html, raise VERSION so phones pick up the new files.
-// v6: the PDF library is now fetched with CORS; the old opaque copies are dropped with the old cache.
-const VERSION = "dal-v6";
+// v7 (Dal 1.0): new icon set; old caches are dropped on activate.
+const VERSION = "dal-v7";
 // "./" is not listed: the page is always looked up as "./index.html".
-const SHELL = ["./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
+const SHELL = ["./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-192.png", "./icons/maskable-512.png", "./icons/dal.svg", "./icons/favicon-32.png", "./icons/apple-touch-icon.png"];
 // Fonts and the PDF library come from these hosts; they are saved after first use.
 const NAV_WAIT = 4000;
 const RUNTIME_HOSTS =["fonts.googleapis.com", "fonts.gstatic.com", "cdnjs.cloudflare.com"];

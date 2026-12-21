@@ -7,8 +7,9 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F2F2F7">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" type="image/svg+xml" href="icons/dal.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>/* Apply the saved theme before the first paint, so the page doesn't flash the system theme while settings load. */var t="light";try{t=localStorage.getItem("dal-theme")||"light";if(t==="dark"&&localStorage.getItem("dal-soft")!=="1")t="light";}catch(e){}if(t!=="auto")document.documentElement.setAttribute("data-dal",t);if(t==="custom"){try{var v=JSON.parse(localStorage.getItem("dal-theme-vars")||"{}"),r=document.documentElement;for(var k in v){if(k==="color-scheme")r.style.colorScheme=v[k];else r.style.setProperty(k,v[k]);}var m=document.querySelector('meta[name="theme-color"]');if(m&&v["--bg"])m.content=v["--bg"];}catch(e){}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -211,6 +212,7 @@ article h1,#tree h1,#importdoc h1{font-family:var(--serif);font-weight:600;font-
 .seclist li+li::after,.chap+.chap::after{content:"";position:absolute;top:0;left:0;right:0;border-top:.5px solid var(--line);pointer-events:none}
 .notice{margin-top:1rem;padding:.875rem 1rem;border-radius:var(--r-group);background:color-mix(in srgb,var(--red) 9%,var(--grp));color:var(--ink);font-size:var(--t-sub)}
 #noSample.notice{background:var(--accent-soft)}
+.notice>p:first-child{margin-top:0}
 .notice .linkbtn{padding:0 .125rem;display:inline-flex;min-height:2.75rem;vertical-align:middle}
 .robanner{margin:.5rem 0 1rem}
 .robanner p{margin:0}
@@ -635,6 +637,10 @@ details.calmore .cal{margin-top:.25rem}
 .setsec .row .lbl{width:100%;font-size:var(--t-sub);color:var(--ink);margin:0}
 .setsec .hint{margin:.5rem 0}
 .setsec .acts{margin:.5rem 0 .75rem}
+.about{display:flex;align-items:center;gap:.875rem;padding:.75rem 0 .25rem}
+.about img{width:3.5rem;height:3.5rem;border-radius:.875rem;flex:none}
+.about b{display:block;font-size:var(--t-body);font-weight:600}
+.about span{font-size:var(--t-sub);color:var(--muted)}
 .bkcheck{margin:.7rem 0 .2rem;padding:.85rem 1rem;border-radius:var(--r-field);background:var(--fill)}
 .bkcheck p{margin:0 0 .4rem}
 .bkcheck .bksum{font-weight:600}
@@ -656,7 +662,7 @@ body.modal-open{overflow:hidden}
 .cwarn{margin-top:.8rem}
 
 /* Toast: a translucent capsule above the tab bar */
-.toast{position:fixed;left:50%;bottom:calc(5.75rem + env(safe-area-inset-bottom,0px));transform:translate(-50%,1rem);max-width:calc(100% - 2rem);background:color-mix(in srgb,var(--ink) 82%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);color:var(--bg);padding:.75rem 1.25rem;border-radius:999px;font-size:var(--t-sub);font-weight:500;box-shadow:var(--sh-float);opacity:0;pointer-events:none;transition:opacity .25s var(--ease),transform .35s var(--spring);z-index:40;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(5.75rem + env(safe-area-inset-bottom,0px));transform:translate(-50%,1rem);width:max-content;max-width:calc(100% - 2rem);text-align:center;line-height:1.35;background:color-mix(in srgb,var(--ink) 82%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);color:var(--bg);padding:.75rem 1.25rem;border-radius:1.375rem;font-size:var(--t-sub);font-weight:500;box-shadow:var(--sh-float);opacity:0;pointer-events:none;transition:opacity .25s var(--ease),transform .35s var(--spring);z-index:40}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 /* ---------- Video ----------
@@ -1590,8 +1596,14 @@ section.today{background:var(--grp);border-radius:var(--r-card);padding:1.125rem
       <p class="hint">Metinleri yapay zekâ (Anthropic Claude) yazar; bunun için kendi API anahtarın gerekir. Metin başına yaklaşık yarım sent harcanır. Anahtarı console.anthropic.com adresinden alırsın.</p>
       <p class="hint" id="keyState"></p>
       <div class="row"><input id="keyIn" class="keyin" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" aria-label="Anthropic API anahtarı"></div>
-      <div class="row"><button class="chip" id="keySave" type="button">Kaydet</button><button class="chip" id="keyDel" type="button">Sil</button><button class="chip" id="setTour" type="button">Başlangıç turunu göster</button></div>
-      <p class="hint">Anahtar yalnızca bu cihazdaki tarayıcıda saklanır; başka hiçbir yere gönderilmez, sadece Anthropic’e yapılan isteklerde kullanılır. Anthropic Console’da bu anahtar için harcama limiti koyman iyi olur.</p>
+      <div class="row"><button class="chip" id="keySave" type="button">Kaydet</button><button class="chip" id="keyDel" type="button">Sil</button></div>
+      <p class="hint">Anahtar yalnızca bu cihazdaki tarayıcıda saklanır; başka hiçbir yere gönderilmez, sadece Anthropic’e yapılan isteklerde kullanılır. Kaydedince ücretsiz bir denemeyle çalışıp çalışmadığına bakılır. Anthropic Console’da bu anahtar için harcama limiti koyman iyi olur.</p>
+    </section>
+    <section class="setsec" id="aboutBox">
+      <h3>Hakkında</h3>
+      <div class="about"><img src="icons/dal.svg" alt="" width="56" height="56"><div><b>Dal</b><span id="appVer"></span></div></div>
+      <p class="hint">Seviyene göre İngilizce okuma. Verilerin yalnızca bu telefonda durur; ara sıra yedek al.</p>
+      <div class="acts"><button id="setTour" type="button">Başlangıç turunu göster</button></div>
     </section>
   </div>
 </div>
@@ -2078,7 +2090,8 @@ function makeSample() {
       let msg = "";
       try { const j = await res.json(); msg = (j && j.error && j.error.message) || ""; } catch (e) {}
       const s = res.status;
-      const code = s === 401 ? "bad_key" : s === 403 ? "forbidden" : s === 429 ? "rate_limited" : s === 529 ? "overloaded" : s === 400 ? "bad_request" : "http_" + s;
+      const code = s === 401 ? "bad_key" : s === 403 ? "forbidden" : s === 429 ? "rate_limited" : s === 529 ? "overloaded"
+        : /credit balance/i.test(msg) ? "no_credit" : s === 400 ? "bad_request" : s === 404 ? "not_found" : s >= 500 ? "server" : "http_" + s;
       throw { code, message: msg, retry: s === 429 || s === 529 || s >= 500 };
     }
     // Server-sent events: collect the text blocks; thinking blocks are ignored.
@@ -2180,6 +2193,8 @@ async function wikiTitle(title, signal) {
   return p && !p.missing && !p.invalid && !(p.pageprops && "disambiguation" in p.pageprops) ? p.title : null;
 }
 // A small, cheap call: which English articles cover the topic, and which words mark the asked-about aspect.
+// Errors no retry or fallback can fix: the reader must see them, not a "nothing found" that hides them.
+const ACCOUNT_ERRORS = ["no_key", "bad_key", "no_credit", "forbidden"];
 async function topicHints(topic, signal) {
   if (!state.sample) return null;
   try {
@@ -2192,7 +2207,7 @@ Reply with only this JSON: {"titles": ["..."], "query": "...", "keywords": ["...
     const strs = (a) => (Array.isArray(a) ? a : []).filter((x) => typeof x === "string" && x.trim()).map((x) => x.trim());
     return { titles: strs(out && out.titles).filter((t) => !t.includes("|")).slice(0, 3), query: typeof (out && out.query) === "string" ? out.query.trim() : "", keywords: strs(out && out.keywords).slice(0, 12) };
   } catch (e) {
-    if (e && e.code === "cancelled") throw e;
+    if (e && (e.code === "cancelled" || ACCOUNT_ERRORS.includes(e.code))) throw e;
     logErr("hints", e);
     return null;
   }
@@ -2229,7 +2244,7 @@ Reply with only this JSON: {"pick": [numbers, best first, at most 2]}`, { modelT
     const nums = (out && Array.isArray(out.pick) ? out.pick : []).map((x) => parseInt(x, 10) - 1).filter((i) => cands[i]);
     return [...new Set(nums)].slice(0, 2).map((i) => cands[i].title);
   } catch (e) {
-    if (e && e.code === "cancelled") throw e;
+    if (e && (e.code === "cancelled" || ACCOUNT_ERRORS.includes(e.code))) throw e;
     logErr("choose", e);
     return null;
   }
@@ -2481,6 +2496,9 @@ function ligDoc(d) {
 // in the reader's level history are on the same scale. 2: frequency fallback, Turkish cognates, phrase words.
 // 3: listed words inside institution names count; person names are recognised.
 const SCORE_V = 5;
+// Shown in Settings → Hakkında. Raise with each release (and sw.js VERSION when files change).
+const APP_VERSION = "1.0";
+const APP_DATE = "Aralık 2026";
 // chunked (at startup): a few texts at a time, so a long history does not freeze the first screen.
 function rescoreHistory(chunked) {
   const s = state.settings;
@@ -3354,6 +3372,7 @@ $("#setBack").onclick = () => closeSettings();
 $("#noSampleOpen").onclick = () => { openSettings(); setTimeout(() => { const k = $("#keyIn"); if (k) { try { k.scrollIntoView({ block: "center" }); k.focus({ preventScroll: true }); } catch (e) {} } }, 340); };
 $("#noSampleTour").onclick = () => openOnboarding();
 $("#setTour").onclick = () => { closeSettings(); openOnboarding(); };
+$("#appVer").textContent = `Sürüm ${APP_VERSION} · ${APP_DATE}`;
 $("#setPt").onclick = () => { closeSettings(); $("#ptOpen").click(); };
 
 function showTree(rootId) {
@@ -3728,6 +3747,9 @@ function errorCopy(e, what) {
   if (c === "offline") return "İnternet bağlantısı yok. Bağlanınca tekrar dene.";
   if (c === "network" || c === "wiki_network") return "Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.";
   if (c === "overloaded") return "Claude şu an çok yoğun. Biraz sonra tekrar dene.";
+  if (c === "server") return "Claude’un sunucusunda geçici bir sorun var. Birkaç dakika sonra tekrar dene.";
+  if (c === "no_credit") return "Anthropic hesabında kredi kalmamış. console.anthropic.com → Billing’den bakiye ekleyince yeniden çalışır.";
+  if (c === "not_found") return "Kullanılan Claude modeli bulunamadı. Uygulamanın yeni sürümü gerekebilir.";
   if (c === "refusal") return what + " için istek reddedildi. Konuyu farklı yazmayı dene.";
   if (c === "rate_limited") return "Çok sık istek gönderildi. Biraz bekleyip tekrar dene.";
   if (c === "invalid_json") return what + " beklenen biçimde gelmedi. Tekrar dene.";
@@ -3776,7 +3798,7 @@ function cleanUnits(arr) {
 // retry (optional): a "Tekrar dene" button under the message.
 function showHomeNotice(msg, retry) {
   let n = $("#homeNotice");
-  if (!n) { n = el("div", "notice"); n.id = "homeNotice"; n.setAttribute("role", "alert"); $("#topics").after(n); }
+  if (!n) { n = el("div", "notice"); n.id = "homeNotice"; n.setAttribute("role", "alert"); $("#home .asksub").after(n); }
   n.textContent = msg;
   if (retry) {
     const acts = el("div", "acts"), b = el("button", "main", "Tekrar dene");
@@ -3792,7 +3814,7 @@ $("#askForm").onsubmit = (ev) => { ev.preventDefault(); const t = $("#topic").va
 function askTopic(topic, force) {
   $("#homeDup")?.remove();
   const h = $("#homeNotice"); if (h) h.remove();
-  if (!state.sample) { toast(NO_KEY, 5000); showHomeNotice(NO_KEY); return; }
+  if (!state.sample) { toast("Önce API anahtarını gir.", 4000); $("#noSampleOpen").click(); return; }
   const f = fold(topic).trim();
   const dup = !force && state.library.find((x) => !x.importId && (fold(x.topic || "").trim() === f || fold(x.title || "").trim() === f));
   if (!dup) return generate(topic, null);
@@ -10615,7 +10637,7 @@ async function runAdapt(imp, parts) {
         if (e && e.code === "cancelled") { adaptState.delete(d.id); break; }
         adaptState.set(d.id, { failed: errorCopy(e, "Uyarlama") });
         // A key or connection problem would fail every remaining part too: stop instead of retrying (and paying).
-        if (e && ["bad_key", "no_key", "forbidden", "rate_limited", "offline", "network", "overloaded"].includes(e.code)) break;
+        if (e && ["bad_key", "no_key", "no_credit", "forbidden", "rate_limited", "offline", "network", "overloaded"].includes(e.code)) break;
       } finally { adaptRuns.delete(d.id); }
     }
   } finally {
@@ -10978,6 +11000,19 @@ function themeEditor(r, panel) {
 /* =========================================================
    API key (home screen)
    ========================================================= */
+// Checks a key without spending anything: reading the model list is free. "ok" | "bad" | "forbidden" | "unknown".
+async function verifyKey(key) {
+  try {
+    const r = await fetch("https://api.anthropic.com/v1/models?limit=1", { headers: { "x-api-key": key, "anthropic-version": "2026-10-21", "anthropic-dangerous-direct-browser-access": "true" } });
+    return r.ok ? "ok" : r.status === 401 ? "bad" : r.status === 403 ? "forbidden" : "unknown";
+  } catch (e) { return "unknown"; }
+}
+const KEY_CHECK = {
+  ok: "Anahtar kaydedildi ve çalışıyor.",
+  bad: "Anthropic bu anahtarı kabul etmedi. Kopyalarken eksik kalmış olabilir: console.anthropic.com’dan yeniden kopyalayıp yapıştır.",
+  forbidden: "Anahtar kaydedildi ama bu işlemler için izni yok. Console’da anahtarın iznini kontrol et.",
+  unknown: "Anahtar kaydedildi. Şu an denenemedi (internet yok olabilir); ilk metinde belli olur.",
+};
 function setupKeyBox() {
   const sync = () => {
     const has = !!getKey();
@@ -10994,6 +11029,12 @@ function setupKeyBox() {
     $("#keyIn").value = "";
     sync();
     haptic();
+    $("#keyState").textContent = "Kaydedildi. Anahtar deneniyor…";
+    verifyKey(v).then((r) => {
+      if (getKey() !== v) return;
+      $("#keyState").textContent = KEY_CHECK[r] || KEY_CHECK.unknown;
+      if (r === "bad") haptic("warn");
+    });
   };
   $("#keyDel").onclick = () => { try { localStorage.removeItem(KEY_LS); } catch (e) {} sync(); };
   sync();
