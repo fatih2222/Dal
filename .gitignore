@@ -1,3 +1,8 @@
 .claude/
 bench/data/
 .agy/
+
+# Review capture output (large; regenerate with node scripts/review-capture.mjs)
+shots/review/video/
+shots/review/*.log
+shots/review/*.png
