@@ -61,6 +61,7 @@
   --hair:.5px;
   --sh-card:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.05);
   --sh-float:0 2px 6px rgba(0,0,0,.08),0 12px 32px rgba(0,0,0,.14);
+  --scrim:color-mix(in srgb,#000 8%,transparent);
   --ab:2.75rem;
 }
 @media (-webkit-max-device-pixel-ratio:1.4),(max-resolution:1.4dppx){:root{--hair:1px}}
@@ -71,6 +72,7 @@
     --ok:#FFB340; --gold:#FF9F0A; --mark:#7A5C12; --mark-soft:#3D3214; --danger:#FF6961; --red:#FF453A;
     --p-sky:#10294A; --pi-sky:#8CC4FF; --p-peach:#3D2614; --pi-peach:#FFC79A; --p-butter:#3A3014; --pi-butter:#FFDF8A; --p-lilac:#251F47; --pi-lilac:#C9BEFF; --p-rose:#40161E; --pi-rose:#FFB0BC;
     --sh-card:none; --sh-float:0 0 0 .5px rgba(255,255,255,.08),0 12px 32px rgba(0,0,0,.6);
+    --scrim:color-mix(in srgb,#000 30%,transparent);
     color-scheme:dark;
   }
 }
@@ -80,6 +82,7 @@
   --ok:#FFB340; --gold:#FF9F0A; --mark:#7A5C12; --mark-soft:#3D3214; --danger:#FF6961; --red:#FF453A;
   --p-sky:#10294A; --pi-sky:#8CC4FF; --p-peach:#3D2614; --pi-peach:#FFC79A; --p-butter:#3A3014; --pi-butter:#FFDF8A; --p-lilac:#251F47; --pi-lilac:#C9BEFF; --p-rose:#40161E; --pi-rose:#FFB0BC;
   --sh-card:none; --sh-float:0 0 0 .5px rgba(255,255,255,.08),0 12px 32px rgba(0,0,0,.6);
+  --scrim:color-mix(in srgb,#000 30%,transparent);
   color-scheme:dark;
 }
 :root[data-dal="dusk"]{
@@ -88,6 +91,7 @@
   --accent:#F0B46A; --accent-fill:#F0B46A; --accent-ink:#2B1D0E; --accent-soft:#4C3D3A; --mark:#8A5E2A; --mark-soft:#5B4431; --danger:#FFA3A3; --red:#FF8A80; --seg-on:#5A4C5E; --ok:#F5C04A;
   --p-sky:#3A3550; --pi-sky:#D6D0F2; --p-peach:#4C3D3A; --pi-peach:#F6D2B8; --p-butter:#4C4030; --pi-butter:#F5DE8C; --p-lilac:#433A55; --pi-lilac:#DCD2F7; --p-rose:#4C3445; --pi-rose:#F5C6D2;
   --sh-card:none; --sh-float:0 12px 32px rgba(0,0,0,.45);
+  --scrim:color-mix(in srgb,#000 30%,transparent);
   color-scheme:dark;
 }
 :root[data-dal="sepia"]{
@@ -105,6 +109,9 @@ body{--scr:var(--bg);--grp:var(--paper);--bar:color-mix(in srgb,var(--scr) 85%,t
 /* Reading screens sit on the reading surface; groups there are a faint tint of the ink. */
 body[data-view="reader"],body[data-view="videoplay"]{--scr:var(--read);--grp:color-mix(in srgb,var(--ink) 5%,var(--read))}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:17;background:var(--scr)}
+body::after{content:"";position:fixed;inset:0;z-index:19;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .2s var(--ease-out)}
+body.sheet-open::after{opacity:1}
+html.theme-fade body,html.theme-fade .setpanel,html.theme-fade .setsec,html.theme-fade .sethead,html.theme-fade .appbar,html.theme-fade .tabs,html.theme-fade .face,html.theme-fade .lvcard,html.theme-fade .rvcard,html.theme-fade section.today,html.theme-fade .railrow,html.theme-fade .glist{transition:background-color .2s var(--ease-out),color .2s var(--ease-out),border-color .2s var(--ease-out)}
 input,textarea,.nbedit{-webkit-user-select:text;user-select:text}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -112,6 +119,7 @@ button{font:inherit;color:inherit}
 .wrap{max-width:42rem;margin:0 auto;padding:0 max(1rem,env(safe-area-inset-left,0px)) 0 max(1rem,env(safe-area-inset-right,0px));overflow-wrap:anywhere}
 /* main also has .wrap: room for the app bar and the tab bar. */
 main.wrap{padding-top:var(--ab);padding-bottom:calc(5.25rem + env(safe-area-inset-bottom,0px))}
+body[data-view="reader"] main.wrap,body[data-view="videoplay"] main.wrap{padding-bottom:calc(1rem + env(safe-area-inset-bottom,0px))}
 .hint{color:var(--muted);font-size:var(--t-foot);margin:.5rem 0 0;line-height:1.4}
 .empty{color:var(--muted);padding:.5rem .25rem;font-size:var(--t-sub)}
 .err{color:var(--danger)}
@@ -145,8 +153,8 @@ article h1,#tree h1,#importdoc h1{font-family:var(--serif);font-weight:600;font-
 .bookdel{margin-top:2rem;color:var(--danger)}
 .bookdel.sure{background:var(--red);color:#fff}
 /* Close: a small gray disc inside a 44px target. */
-.x{flex:none;width:2.75rem;height:2.75rem;margin:-.25rem -.5rem 0 0;display:grid;place-items:center;border:0;border-radius:50%;background:radial-gradient(circle,var(--fill) 0 15px,transparent 15.5px);font-size:1.25rem;font-weight:600;line-height:1;cursor:pointer;color:var(--muted)}
-.x:active{opacity:.5}
+.x{flex:none;width:2.75rem;height:2.75rem;margin:-.25rem -.5rem 0 0;display:grid;place-items:center;border:0;border-radius:50%;background:radial-gradient(circle,var(--fill) 0 15px,transparent 15.5px);font-size:1.25rem;font-weight:600;line-height:1;cursor:pointer;color:var(--muted);transition:transform .1s var(--ease-out),opacity .1s;-webkit-tap-highlight-color:transparent}
+.x:active{transform:scale(.92);opacity:.6}
 
 /* ---------- Chips (multi-choice), segmented controls, switches ---------- */
 .row{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
@@ -157,7 +165,8 @@ article h1,#tree h1,#importdoc h1{font-family:var(--serif);font-weight:600;font-
 .rvtabs,.seg{display:flex;flex-wrap:nowrap;gap:2px;padding:2px;border-radius:9px;background:var(--fill)}
 .rvtabs{margin:.25rem 0 1rem}
 .seg{flex:1 1 100%}
-.rvtabs .chip,.seg .chip{flex:1 1 0;min-width:0;min-height:2.75rem;padding:.25rem .5rem;border-radius:7px;background:transparent;color:var(--ink);font-weight:500;text-align:center;transition:background-color .25s var(--ease-out),box-shadow .25s var(--ease-out)}
+.rvtabs .chip,.seg .chip{flex:1 1 0;min-width:0;min-height:2.75rem;padding:.25rem .5rem;border-radius:7px;background:transparent;color:var(--ink);font-weight:500;text-align:center;transition:background-color .25s var(--ease-out),box-shadow .25s var(--ease-out),transform .1s var(--ease-out),opacity .1s;-webkit-tap-highlight-color:transparent}
+.rvtabs .chip:active,.seg .chip:active{transform:scale(.97);opacity:.8}
 .rvtabs .chip[aria-pressed="true"],.seg .chip[aria-pressed="true"]{background:var(--seg-on);color:var(--ink);font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 1px 1px rgba(0,0,0,.04)}
 /* Switch: a whole row; the label on the left, the toggle on the right. */
 .sws{flex-direction:column;align-items:stretch;gap:0}
@@ -168,7 +177,7 @@ article h1,#tree h1,#importdoc h1{font-family:var(--serif);font-weight:600;font-
 .chip.sw[aria-pressed="true"]::after{background:var(--accent-fill)}
 .chip.sw[aria-pressed="true"]::before{transform:translateX(20px)}
 .chip.sw+.chip.sw{border-top:.5px solid var(--line)}
-.chip.sw:active{transform:none}
+.chip.sw:active{transform:none;background:var(--fill)}
 .tapchips{display:flex;flex-wrap:wrap;gap:.5rem}
 .tapchip{min-height:2.75rem;border:1px solid transparent;background:var(--fill);color:var(--ink);border-radius:var(--r-field);padding:.3rem .85rem;cursor:pointer;font-family:var(--serif);font-size:1rem;transition:transform .2s var(--ease-out),background-color .2s}
 .tapchip.known{background:color-mix(in srgb,var(--gold) 18%,var(--grp));border-color:color-mix(in srgb,var(--gold) 70%,transparent);color:var(--ink)}
@@ -226,9 +235,9 @@ article h1,#tree h1,#importdoc h1{font-family:var(--serif);font-weight:600;font-
 .appbar .in{position:relative;max-width:42rem;margin:0 auto;height:var(--ab);display:flex;align-items:center;padding:0 max(.25rem,env(safe-area-inset-right,0px)) 0 max(.25rem,env(safe-area-inset-left,0px))}
 .appbar.scrolled{box-shadow:0 .5px 0 var(--line)}
 .appbar.away{transform:translateY(calc(-100% - 2px))}
-.abtn{flex:none;min-width:2.75rem;height:2.75rem;display:inline-flex;align-items:center;justify-content:center;gap:0;padding:0 .5rem;border:0;background:none;border-radius:10px;color:var(--accent);cursor:pointer;font-size:var(--t-body);font-weight:600;transition:opacity .15s}
+.abtn{flex:none;min-width:2.75rem;height:2.75rem;display:inline-flex;align-items:center;justify-content:center;gap:0;padding:0 .5rem;border:0;background:none;border-radius:10px;color:var(--accent);cursor:pointer;font-size:var(--t-body);font-weight:600;transition:opacity .1s,transform .1s var(--ease-out);-webkit-tap-highlight-color:transparent}
 .abtn svg{width:22px;height:22px}
-.abtn:active{opacity:.4}
+.abtn:active{opacity:.5;transform:scale(.96)}
 #abBack{position:relative;z-index:1;padding:0 .5rem 0 .125rem;font-weight:400}
 #abBack svg{width:26px;height:26px;margin-right:-.125rem}
 .abtitle{position:absolute;left:5.5rem;right:5.5rem;top:0;min-width:0;line-height:var(--ab);text-align:center;font-weight:600;font-size:var(--t-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(4px);transition:opacity .2s var(--ease),transform .25s var(--ease);pointer-events:none}
@@ -242,8 +251,9 @@ body:not([data-view="reader"]) #readprog{display:none}
 
 /* ---------- Tab bar: translucent, line icons that fill when active ---------- */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;justify-content:space-around;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 -.5px 0 var(--line);padding:.25rem max(.25rem,env(safe-area-inset-right,0px)) calc(.125rem + env(safe-area-inset-bottom,0px)) max(.25rem,env(safe-area-inset-left,0px));transition:transform .35s var(--spring)}
-.tabs.away,body.sheet-open .tabs,body.picking .tabs,body[data-view="loading"] .tabs{transform:translateY(115%)}
-.tabs button{flex:1;min-width:0;max-width:6rem;min-height:3rem;background:none;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:.125rem 0;color:var(--muted);font-size:var(--t-cap2);font-weight:500;letter-spacing:.01em;cursor:pointer;position:relative}
+.tabs.away,body.sheet-open .tabs,body.picking .tabs,body.modal-open .tabs,body[data-view="loading"] .tabs,body[data-view="reader"] .tabs,body[data-view="videoplay"] .tabs{transform:translateY(115%)}
+.tabs button{flex:1;min-width:0;max-width:6rem;min-height:3rem;background:none;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:.125rem 0;color:var(--muted);font-size:var(--t-cap2);font-weight:500;letter-spacing:.01em;cursor:pointer;position:relative;transition:opacity .1s;-webkit-tap-highlight-color:transparent}
+.tabs button:active{opacity:.6}
 .tabs button>span:not(.badge){white-space:nowrap}
 .tabs button svg{width:26px;height:26px;transition:transform .2s var(--ease-out)}
 .tabs button:active svg{transform:scale(.88)}
@@ -271,13 +281,13 @@ body:not([data-view="reader"]) #readprog{display:none}
 }
 
 /* ---------- Screen motion ---------- */
-@keyframes inPush{from{opacity:0;transform:translateX(32px)}to{opacity:1;transform:none}}
-@keyframes inPop{from{opacity:0;transform:translateX(-32px)}to{opacity:1;transform:none}}
-@keyframes inFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.in-push{animation:inPush .38s var(--spring)}
-.in-pop{animation:inPop .38s var(--spring)}
-.in-fade{animation:inFade .22s var(--ease)}
-.primary:active,.chip:not(.sw):active,.branch:active,.acts button:active,.book:active,.tapchip:active,.filebtn:active,.ghost:active,.vpaste:active,.bookdel:active{transform:scale(.97);opacity:.8}
+@keyframes inPush{from{opacity:.6;transform:translateX(16px)}to{opacity:1;transform:none}}
+@keyframes inPop{from{opacity:.6;transform:translateX(-16px)}to{opacity:1;transform:none}}
+@keyframes inFade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+.in-push{animation:inPush .2s var(--ease-out)}
+.in-pop{animation:inPop .2s var(--ease-out)}
+.in-fade{animation:inFade .16s var(--ease-out)}
+.primary:active,.chip:not(.sw):active,.branch:active,.acts button:active,.book:active,.tapchip:active,.filebtn:active,.ghost:active,.vpaste:active,.bookdel:active{transform:scale(.97);opacity:.8;transition-duration:.1s}
 /* Rows highlight instead of shrinking. */
 .lib li:has(>.open:active),.nbitem:has(>.nbhead:active),.seclist li:has(>.tt:active){background:var(--fill)}
 
@@ -489,20 +499,21 @@ details.endsec[open] summary::after{content:"Gizle"}
 .dupask p{margin:0}
 
 /* ---------- Word card: a bottom sheet over the text (hidden and inert while closed) ---------- */
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:0;transform:translateY(105%);visibility:hidden;transition:transform .45s var(--spring),visibility 0s linear .45s}
-.sheet.open{transform:none;visibility:visible;transition:transform .45s var(--spring),visibility 0s}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:0;transform:translateY(105%);visibility:hidden;transition:transform .25s var(--ease-out),visibility 0s linear .25s}
+.sheet.open{transform:none;visibility:visible;transition:transform .25s var(--ease-out),visibility 0s}
 .flip{max-width:40rem;margin:0 auto}
 /* One face at a time; the turn happens edge-on, so a change of height never shows. */
 .inner{display:block}
-.face{background:var(--card);color:var(--ink);border:0;border-radius:var(--r-sheet) var(--r-sheet) 0 0;padding:1rem 1.25rem calc(1rem + env(safe-area-inset-bottom,0px));box-shadow:0 0 0 var(--hair) color-mix(in srgb,var(--line) 60%,transparent),0 -10px 40px rgba(0,0,0,.16);max-height:58vh;overflow:auto;overscroll-behavior:contain;cursor:pointer}
+.face{background:var(--card);color:var(--ink);border:0;border-top:1px solid var(--line);border-radius:var(--r-sheet) var(--r-sheet) 0 0;padding:1rem 1.25rem calc(1rem + env(safe-area-inset-bottom,0px));box-shadow:0 0 0 var(--hair) color-mix(in srgb,var(--line) 60%,transparent),0 -10px 40px rgba(0,0,0,.16);max-height:58vh;overflow:auto;overscroll-behavior:contain;cursor:pointer;transform-origin:center center}
+.face.is-loading{min-height:13.5rem}
 .back{display:none}
 .flipped .front{display:none}
 .flipped .back{display:block}
-@keyframes turnOut{to{transform:perspective(1200px) rotateY(90deg)}}
-@keyframes turnIn{from{transform:perspective(1200px) rotateY(-90deg)}to{transform:perspective(1200px) rotateY(0)}}
-.flip.turn-out .face{animation:turnOut .13s var(--ease-in) forwards}
-.flip.turn-in .face{animation:turnIn .17s var(--ease-out)}
-.face .top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
+@keyframes turnOut{to{transform:scaleX(.02)}}
+@keyframes turnIn{from{transform:scaleX(.02)}to{transform:scaleX(1)}}
+.flip.turn-out .face{animation:turnOut .12s var(--ease-in) forwards}
+.flip.turn-in .face{animation:turnIn .15s var(--ease-out)}
+.face .top{display:flex;justify-content:space-between;align-items:flex-start;gap:.35rem}
 .face h3{font-family:var(--serif);font-size:var(--t-title2);font-weight:600;margin:0;line-height:1.2}
 .face h3 .trf{display:block;margin:.125rem 0 0;font-family:var(--sans);font-size:var(--t-title3);font-weight:600;color:var(--accent);line-height:1.25}
 .face h3 .trf[hidden]{display:none}
@@ -555,23 +566,29 @@ details.endsec[open] summary::after{content:"Gizle"}
 #notebook{padding:0 0 2rem}
 #review{padding:0 0 4rem}
 .rvcard{padding:1.25rem;margin-top:1rem;border-radius:var(--r-card);box-shadow:var(--sh-card)}
+@keyframes rvNext{from{opacity:.35;transform:translateX(8px)}to{opacity:1;transform:none}}
+.rvcard.rvnext{animation:rvNext .18s var(--ease-out)}
 .rvprog{color:var(--muted);font-size:var(--t-foot);font-variant-numeric:tabular-nums}
+.rvpbar{height:4px;border-radius:2px;background:var(--fill-2);overflow:hidden;margin:.35rem 0 .25rem}
+.rvpbar i{display:block;height:100%;border-radius:2px;background:var(--accent);transition:width .2s var(--ease-out)}
 .rvword{font-family:var(--serif);font-size:2.25rem;font-weight:600;line-height:1.15;margin:.4rem 0 .7rem}
 .rvsent{font-family:var(--serif);font-size:1.125rem;line-height:1.7;margin:.4rem 0}
-.rvq{margin:.5rem 0 .25rem;color:var(--muted);font-size:var(--t-sub);font-weight:600}
+.rvq{margin:.5rem 0 .25rem;color:var(--muted);font-size:var(--t-foot);font-weight:500}
 .rvsent.cloze .blank{display:inline-block;min-width:4ch;padding:0 .2em;border-bottom:2px solid var(--accent-fill);color:transparent;line-height:1.2;letter-spacing:.05em}
-.rvhint{margin:.5rem 0 0}
+.rvhint{margin:.5rem 0 0;color:var(--ink);font-size:var(--t-body);font-weight:500}
 .rvans .rvword{font-size:1.75rem;margin:.25rem 0 .5rem}
 .rvans{margin-top:.9rem;padding-top:.9rem;border-top:.5px solid var(--line)}
 /* The answer keeps its place while hidden, so revealing it does not shift the page. */
 .rvstage{position:relative}
-.rvstage .rvans:not(.on){visibility:hidden}
+.rvstage .rvans{opacity:1;transform:none;transition:opacity .18s var(--ease-out),transform .18s var(--ease-out),visibility 0s}
+.rvstage .rvans:not(.on){visibility:hidden;opacity:0;transform:translateY(6px);transition:opacity .18s var(--ease-out),transform .18s var(--ease-out),visibility 0s linear .18s}
 .rvreveal{position:absolute;inset:0;align-items:flex-start;padding-top:1.1rem;margin:0}
 .rvreveal button{flex:1 1 auto;min-height:3.125rem;border-radius:var(--r-card)}
 .rvgrade button{flex:1 1 0;min-height:3.125rem;padding-left:.5rem;padding-right:.5rem;border-radius:var(--r-card)}
-/* Answer buttons: Bilemedim (red tint), Zor (gray), Bildim (filled). */
+/* Answer buttons: Bilemedim (red tint), Zor (neutral gray), Bildim (filled). */
 .rvgrade button:first-child:not(.main){background:color-mix(in srgb,var(--danger) 13%,transparent);color:var(--danger)}
-.rvend{display:flex;margin:.6rem auto 0;padding:.6rem 1.2rem}
+.rvgrade button:nth-child(2):not(.main){background:var(--fill);color:var(--ink)}
+.rvend{display:flex;margin:1.75rem auto 0;padding:.6rem 1.2rem;color:var(--muted);font-size:var(--t-sub)}
 .rvans .rvtr{font-family:var(--serif);font-size:1.375rem;font-weight:600;margin:0 0 .3rem}
 .rvcard .acts{gap:.5rem}
 .rvcard .acts button{flex:1 1 auto}
@@ -605,7 +622,8 @@ details.endsec[open] summary::after{content:"Gizle"}
 .calday.out{visibility:hidden}
 .callegend{font-size:var(--t-cap);color:var(--muted);margin:.6rem .5rem 0;line-height:1.4}
 .wkstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:1rem;background:var(--grp);border-radius:var(--r-group);padding:.5rem}
-.wkday{min-height:3.75rem;border:0;border-radius:10px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--ink);font:inherit;cursor:pointer;padding:.25rem 0}
+.wkday{min-height:3.75rem;border:0;border-radius:10px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--ink);font:inherit;cursor:pointer;padding:.25rem 0;transition:transform .1s var(--ease-out),background-color .15s;-webkit-tap-highlight-color:transparent}
+.wkday:active{transform:scale(.97);background:var(--fill)}
 .wkday .wd{font-size:var(--t-cap2);color:var(--muted);font-weight:600}
 .wkday .n{font-size:var(--t-title3);font-weight:600;font-variant-numeric:tabular-nums}
 .wkday .dot{width:5px;height:5px;border-radius:50%;background:transparent}
@@ -632,12 +650,12 @@ details.calmore .cal{margin-top:.25rem}
 
 /* ---------- Settings sheet: grouped rows on the grouped background ---------- */
 .setsheet{position:fixed;inset:0;z-index:30}
-.setback{position:absolute;inset:0;background:rgba(0,0,0,.4);opacity:0;transition:opacity .35s var(--ease)}
+.setback{position:absolute;inset:0;background:rgba(0,0,0,.4);opacity:0;transition:opacity .25s var(--ease-out)}
 .setsheet.open .setback{opacity:1}
-.setpanel{--grp:var(--paper);position:absolute;left:0;right:0;bottom:0;max-width:42rem;margin:0 auto;max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;background:var(--bg);border-radius:var(--r-sheet) var(--r-sheet) 0 0;padding:0 1rem calc(1.5rem + env(safe-area-inset-bottom,0px));transform:translateY(100%);transition:transform .5s var(--spring);box-shadow:var(--sh-float)}
+.setpanel{--grp:var(--paper);position:absolute;left:0;right:0;bottom:0;max-width:42rem;margin:0 auto;max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;background:var(--bg);border-radius:var(--r-sheet) var(--r-sheet) 0 0;padding:0 1rem calc(1.5rem + env(safe-area-inset-bottom,0px));transform:translateY(100%);transition:transform .25s var(--ease-out);box-shadow:var(--sh-float)}
 .setsheet.open .setpanel{transform:none}
 .grabbar{margin:.375rem auto 0}
-.sethead{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;margin:0 -1rem;padding:.25rem .5rem .25rem 1rem;background:color-mix(in srgb,var(--bg) 85%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+.sethead{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;margin:0 -1rem;padding:.25rem .5rem .25rem 1rem;background:var(--bg);border-bottom:var(--hair) solid var(--line)}
 .sethead h2{flex:1;margin:0 0 0 2.75rem;text-align:center;font-size:var(--t-body);font-weight:600}
 .sethead .x{margin:0}
 .setsec{position:relative;margin:2.25rem 0 0;padding:.25rem 1rem;background:var(--grp);border-radius:var(--r-group);border:0}
@@ -978,9 +996,9 @@ body.vfs-on{overflow:hidden}
 #pickCost{flex:1 1 100%;margin:0;font-size:.75rem}
 
 @media (prefers-reduced-motion: reduce){
-  .sheet,.sheet.open,.w,.setpanel,.setback,.appbar,.abtitle,.tabs,.tabs button svg,.chap summary::after,.chip,.chip.sw::before,.toast,#readprog{transition:none}
-  .in-push,.in-pop,.in-fade,.flip.turn-out .face,.flip.turn-in .face,.vpop{animation:none}
-  .primary:active,.chip:active,.tile:active,.resume:active,.branch:active,.acts button:active,.book:active,.tapchip:active,.filebtn:active,.ghost:active,.vpaste:active{transform:none}
+  .sheet,.sheet.open,.w,.setpanel,.setback,.appbar,.abtitle,.tabs,.tabs button,.tabs button svg,.chap summary::after,.chip,.chip.sw::before,.toast,#readprog,.rvstage .rvans,.rvpbar i,body::after{transition:none}
+  .in-push,.in-pop,.in-fade,.flip.turn-out .face,.flip.turn-in .face,.vpop,.rvcard.rvnext{animation:none}
+  .primary:active,.chip:active,.tile:active,.resume:active,.branch:active,.acts button:active,.book:active,.tapchip:active,.filebtn:active,.ghost:active,.vpaste:active,.wkday:active,.lrow:active,.x:active,.abtn:active{transform:none}
   .bar i{animation:none;width:100%;opacity:.5}
 }
 
@@ -1064,9 +1082,9 @@ section.today{background:var(--grp);border-radius:var(--r-card);padding:1.125rem
 .tile small{color:var(--muted);font-size:var(--t-foot);line-height:1.35}
 .tile::after,.lrow::after{content:"";flex:none;width:.5rem;height:.5rem;margin-right:.25rem;border-top:2px solid var(--outline);border-right:2px solid var(--outline);transform:rotate(45deg)}
 /* A single row link (İlerleme on Tekrar). */
-.lrow{display:flex;align-items:center;gap:.75rem;width:100%;min-height:2.75rem;margin:1.5rem 0 0;padding:.625rem 1rem;border:0;border-radius:var(--r-group);background:var(--grp);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.lrow{display:flex;align-items:center;gap:.75rem;width:100%;min-height:2.75rem;margin:1.5rem 0 0;padding:.625rem 1rem;border:0;border-radius:var(--r-group);background:var(--grp);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:background-color .1s,transform .1s var(--ease-out);-webkit-tap-highlight-color:transparent}
 .lrow span{flex:1}
-.lrow:active{background:color-mix(in srgb,var(--ink) 8%,var(--grp))}
+.lrow:active{transform:scale(.98);background:var(--fill)}
 
 /* ---------- Library and video lists: cards on the grouped background ---------- */
 #libList{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.75rem;background:none;border-radius:0;overflow:visible}
@@ -1315,10 +1333,10 @@ section.today{background:var(--grp);border-radius:var(--r-card);padding:1.125rem
 .chart .bar.cur{opacity:1}
 
 /* Read-aloud (Web Speech) */
-.ttsbtn{flex:none;width:2.75rem;height:2.75rem;display:grid;place-items:center;border:0;border-radius:50%;background:var(--accent-soft);color:var(--accent);cursor:pointer}
+.ttsbtn{flex:none;width:2.75rem;height:2.75rem;display:grid;place-items:center;border:0;border-radius:50%;background:var(--accent-soft);color:var(--accent);cursor:pointer;transition:transform .1s var(--ease-out),opacity .1s;-webkit-tap-highlight-color:transparent}
 .ttsbtn svg{width:1.25rem;height:1.25rem}
-.ttsbtn:active{opacity:.6}
-.face .top .ttsbtn{margin-left:auto}
+.ttsbtn:active{transform:scale(.92);opacity:.6}
+.face .top .ttsbtn{margin:-.25rem 0 0 auto;background:radial-gradient(circle,var(--accent-soft) 0 15px,transparent 15.5px)}
 .rvhead{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
 .rvsentrow{display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem}
 .rvsentrow .rvsent{flex:1;min-width:0}
@@ -3339,7 +3357,7 @@ function show(view) {
   if ($("#settings").classList.contains("open")) closeSettings();
   if (view === "library") syncLibSec();
   if (view === "home" || view === "library") { renderLibrary(); renderLevels(); }
-  if (how !== "same") window.scrollTo(0, 0);
+  if (how !== "same") { window.scrollTo(0, 0); $("#appbar").classList.remove("scrolled"); }
   setAppbar(view);
   const sec = $("#" + view);
   sec.classList.remove("in-push", "in-pop", "in-fade");
@@ -3375,8 +3393,12 @@ function openSettings() {
 function closeSettings() {
   const st = $("#settings");
   st.classList.remove("open");
-  document.body.classList.remove("modal-open");
-  setTimeout(() => { if (!st.classList.contains("open")) st.hidden = true; }, 300);
+  setTimeout(() => {
+    if (!st.classList.contains("open")) {
+      st.hidden = true;
+      document.body.classList.remove("modal-open");
+    }
+  }, 250);
 }
 $("#setClose").onclick = () => closeSettings();
 $("#setBack").onclick = () => closeSettings();
@@ -4692,21 +4714,44 @@ function peekify(face, keep) {
   g.setAttribute("aria-label", "Kartı büyüt ya da küçült");
   g.onclick = (e) => { e.stopPropagation(); setPeek(!$("#flip").classList.contains("peek")); };
   face.prepend(g);
-  if (more.children.length) {
+  const hasMore = [...more.children].some((c) => c.children.length || c.textContent.trim());
+  if (hasMore) {
     const ex = el("button", "expand", "Daha fazla");
     ex.type = "button";
     ex.onclick = (e) => { e.stopPropagation(); setPeek(false); };
     face.append(ex, more);
   }
 }
+function animateFaceHeight(face, fn) {
+  if (!face) return fn();
+  if (face._hTimer) { clearTimeout(face._hTimer); face._hTimer = 0; }
+  face.style.height = "";
+  face.style.transition = "";
+  face.style.overflow = "";
+  const open = $("#sheet").classList.contains("open") && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const oldH = open ? face.offsetHeight : 0;
+  fn();
+  if (!open || oldH <= 0) return;
+  const newH = face.offsetHeight;
+  if (Math.abs(newH - oldH) <= 2) return;
+  face.style.height = oldH + "px";
+  face.style.overflow = "hidden";
+  void face.offsetHeight;
+  face.style.transition = "height .2s var(--ease-out)";
+  face.style.height = newH + "px";
+  face._hTimer = setTimeout(() => { face.style.height = ""; face.style.transition = ""; face.style.overflow = ""; face._hTimer = 0; }, 210);
+}
 function renderCardError(msg, retry) {
   const f = $("#front");
-  f.innerHTML = "";
-  const top = el("div", "top");
-  top.append(el("h3", null, state.active ? state.active.loading || "" : ""), closeBtn());
-  f.append(top, el("p", "err", msg));
-  if (retry) { const a = el("div", "acts"); a.append(actBtn("Tekrar dene", () => retry(), true)); f.append(a); }
-  $("#back").innerHTML = "";
+  animateFaceHeight(f, () => {
+    f.classList.remove("is-loading");
+    f.innerHTML = "";
+    const top = el("div", "top");
+    top.append(el("h3", null, state.active ? state.active.loading || "" : ""), closeBtn());
+    f.append(top, el("p", "err", msg));
+    if (retry) { const a = el("div", "acts"); a.append(actBtn("Tekrar dene", () => retry(), true)); f.append(a); }
+    $("#back").innerHTML = "";
+  });
 }
 // Placeholder lines (shimmer) for content that is on its way; replaced when the card is drawn again.
 function skeletonEl(n = 3) {
@@ -4863,77 +4908,82 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 function renderCard() {
   const a = state.active, d = state.doc;
   const f = $("#front"), b = $("#back");
-  f.innerHTML = ""; b.innerHTML = "";
-  if (a.sentence) return renderSentenceCard(a, d, f, b);
-  if (a.k == null) {
+  const vis = $("#flip").classList.contains("flipped") ? b : f;
+  animateFaceHeight(vis, () => {
+    f.innerHTML = ""; b.innerHTML = "";
+    f.classList.toggle("is-loading", !a.sentence && a.k == null);
+    if (a.sentence) { renderSentenceCard(a, d, f, b); return; }
+    if (a.k == null) {
+      const top = el("div", "top");
+      top.append(el("h3", null, a.loading), closeBtn());
+      f.append(top, el("p", "wait", "Anlamı getiriliyor…"), skeletonEl(3), sentenceClone(a.s));
+      peekify(f, 2);
+      return;
+    }
+    const u = d.units[a.k];
+    const isTerm = d.terms.some((t) => norm(t) === norm(u.lemma));
+
+    // Front: simple English
     const top = el("div", "top");
-    top.append(el("h3", null, a.loading), closeBtn());
-    f.append(top, el("p", "wait", "Anlamı getiriliyor…"), skeletonEl(3), sentenceClone(a.s));
+    const head = el("div");
+    const h3 = el("h3", null, u.lemma);
+    // The Turkish meaning sits next to the word; the English definition stays below it.
+    const trf = el("span", "trf", u.tr || "");
+    trf.hidden = !u.tr;
+    h3.append(trf);
+    head.append(h3);
+    const free = !!(state.m && state.m.counted[a.i] === false);
+    const tags = [KIND_TR[u.type], isTerm ? "konu terimi" : free ? "isim, hesaba katılmaz" : unitLevelLabel(u)].filter(Boolean);
+    if (tags.length) head.append(el("div", "kind", tags.join(", ")));
+    top.append(head);
+    if (ttsAvailable()) top.append(ttsBtn("Dinle", () => speak(u.lemma)));
+    top.append(closeBtn());
+    f.append(top, el("p", "def", u.def), sentenceClone(a.s));
+    if (u.fromNb) {
+      const nbl = el("p", "hint nbreuse", "Defter’indeki anlamı. ");
+      const again = el("button", "linkbtn", "Bu bağlamda yeniden sor");
+      again.type = "button";
+      again.onclick = (e) => { e.stopPropagation(); lookup([a.i], true, { fresh: true, replaceK: a.k }); };
+      nbl.append(again);
+      f.append(nbl);
+    }
+    const simpleBox = el("div");
+    if (d.simplified[a.s]) simpleBox.append(simpleLine(d.simplified[a.s]));
+    f.append(simpleBox);
+    const fa = el("div", "acts");
+    fa.append(actBtn("Türkçesi", () => flip(), true));
+    if (!d.simplified[a.s]) fa.append(actBtn("Cümleyi sadeleştir", (btn) => simplify(a.s, simpleBox, btn)));
+    const tap = d.taps.find((t) => t.key === "u:" + norm(u.lemma));
+    if (tap) {
+      const gb = actBtn("Tahmin etmiştim", () => { setTapState(tap, tap.guess ? "unknown" : "guess"); sync(); });
+      const kb = actBtn("Bunu biliyordum", () => { setTapState(tap, tap.known ? "unknown" : "known"); sync(); });
+      const sync = () => {
+        gb.classList.toggle("on", !!tap.guess); gb.setAttribute("aria-pressed", String(!!tap.guess));
+        kb.classList.toggle("on", !!tap.known); kb.setAttribute("aria-pressed", String(!!tap.known));
+      };
+      sync();
+      fa.append(gb, kb);
+    }
+    f.append(fa);
+
+    // Back: Turkish
+    const topB = el("div", "top");
+    const headB = el("div");
+    headB.append(el("div", "kind", u.lemma), el("h3", null, u.tr || "…"));
+    topB.append(headB, closeBtn());
+    const trKey = a.s + "|" + u.lemma;
+    const trBox = el("p", "sent trs");
+    trBox.id = "trBox";
+    if (d.translations[trKey]) fillTr(trBox, d.translations[trKey]);
+    else if (d.sentTr && d.sentTr[a.s]) trBox.textContent = d.sentTr[a.s];
+    else { trBox.textContent = "Cümlenin çevirisi geliyor…"; trBox.className = "wait"; }
+    const ba = el("div", "acts");
+    ba.append(actBtn("İngilizcesi", () => flip(), true));
+    b.append(topB, el("div", "kind", "Cümlede"), trBox, ba);
     peekify(f, 2);
-    return;
-  }
-  const u = d.units[a.k];
-  const isTerm = d.terms.some((t) => norm(t) === norm(u.lemma));
-
-  // Front: simple English
-  const top = el("div", "top");
-  const head = el("div");
-  const h3 = el("h3", null, u.lemma);
-  // The Turkish meaning sits next to the word; the English definition stays below it.
-  const trf = el("span", "trf", u.tr || "");
-  trf.hidden = !u.tr;
-  h3.append(trf);
-  head.append(h3);
-  const free = !!(state.m && state.m.counted[a.i] === false);
-  const tags = [KIND_TR[u.type], isTerm ? "konu terimi" : free ? "isim, hesaba katılmaz" : unitLevelLabel(u)].filter(Boolean);
-  if (tags.length) head.append(el("div", "kind", tags.join(", ")));
-  top.append(head);
-  if (ttsAvailable()) top.append(ttsBtn("Dinle", () => speak(u.lemma)));
-  top.append(closeBtn());
-  f.append(top, el("p", "def", u.def), sentenceClone(a.s));
-  if (u.fromNb) {
-    const nbl = el("p", "hint nbreuse", "Defter’indeki anlamı. ");
-    const again = el("button", "linkbtn", "Bu bağlamda yeniden sor");
-    again.type = "button";
-    again.onclick = (e) => { e.stopPropagation(); lookup([a.i], true, { fresh: true, replaceK: a.k }); };
-    nbl.append(again);
-    f.append(nbl);
-  }
-  const simpleBox = el("div");
-  if (d.simplified[a.s]) simpleBox.append(simpleLine(d.simplified[a.s]));
-  f.append(simpleBox);
-  const fa = el("div", "acts");
-  fa.append(actBtn("Türkçesi", () => flip(), true));
-  if (!d.simplified[a.s]) fa.append(actBtn("Cümleyi sadeleştir", (btn) => simplify(a.s, simpleBox, btn)));
-  const tap = d.taps.find((t) => t.key === "u:" + norm(u.lemma));
-  if (tap) {
-    const gb = actBtn("Tahmin etmiştim", () => { setTapState(tap, tap.guess ? "unknown" : "guess"); sync(); });
-    const kb = actBtn("Bunu biliyordum", () => { setTapState(tap, tap.known ? "unknown" : "known"); sync(); });
-    const sync = () => {
-      gb.classList.toggle("on", !!tap.guess); gb.setAttribute("aria-pressed", String(!!tap.guess));
-      kb.classList.toggle("on", !!tap.known); kb.setAttribute("aria-pressed", String(!!tap.known));
-    };
-    sync();
-    fa.append(gb, kb);
-  }
-  f.append(fa);
-
-  // Back: Turkish
-  const topB = el("div", "top");
-  const headB = el("div");
-  headB.append(el("div", "kind", u.lemma), el("h3", null, u.tr || "…"));
-  topB.append(headB, closeBtn());
-  const trKey = a.s + "|" + u.lemma;
-  const trBox = el("p", "sent trs");
-  trBox.id = "trBox";
-  if (d.translations[trKey]) fillTr(trBox, d.translations[trKey]);
-  else if (d.sentTr && d.sentTr[a.s]) trBox.textContent = d.sentTr[a.s];
-  else { trBox.textContent = "Cümlenin çevirisi geliyor…"; trBox.className = "wait"; }
-  const ba = el("div", "acts");
-  ba.append(actBtn("İngilizcesi", () => flip(), true));
-  b.append(topB, el("div", "kind", "Cümlede"), trBox, ba);
-  peekify(f, 2);
-  peekify(b, 1);
+    peekify(b, 1);
+  });
+  if ((a.k != null || a.sentence) && $("#sheet").classList.contains("open")) nextFrame(keepWordVisible);
 }
 function simpleLine(t) {
   const p = el("p", "simple");
@@ -4977,14 +5027,37 @@ function flip() {
   };
   haptic(6);
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return swap();
+  const curFace = fl.classList.contains("flipped") ? $("#back") : $("#front");
+  const newFace = fl.classList.contains("flipped") ? $("#front") : $("#back");
+  const oldH = curFace.offsetHeight;
+  if (newFace._hTimer) { clearTimeout(newFace._hTimer); newFace._hTimer = 0; }
+  newFace.style.height = "";
+  newFace.style.transition = "";
+  newFace.style.overflow = "";
   fl.dataset.turning = "1";
   fl.classList.add("turn-out");
   setTimeout(() => {
+    if (oldH > 0) newFace.style.minHeight = oldH + "px";
     swap();
     fl.classList.remove("turn-out");
     fl.classList.add("turn-in");
-    setTimeout(() => { fl.classList.remove("turn-in"); delete fl.dataset.turning; }, 180);
-  }, 130);
+    setTimeout(() => {
+      fl.classList.remove("turn-in");
+      delete fl.dataset.turning;
+      if (oldH > 0) {
+        newFace.style.minHeight = "";
+        const natH = newFace.offsetHeight;
+        if (Math.abs(natH - oldH) > 2) {
+          newFace.style.height = oldH + "px";
+          newFace.style.overflow = "hidden";
+          void newFace.offsetHeight;
+          newFace.style.transition = "height .2s var(--ease-out)";
+          newFace.style.height = natH + "px";
+          newFace._hTimer = setTimeout(() => { newFace.style.height = ""; newFace.style.transition = ""; newFace.style.overflow = ""; newFace._hTimer = 0; }, 210);
+        }
+      }
+    }, 150);
+  }, 120);
 }
 
 function fillTr(box, str) {
@@ -5648,7 +5721,13 @@ function renderReview() {
   const w = state.nb.words[rv.queue[rv.i]];
   const again = rv.i >= rv.first;
   const card = el("div", "rvcard");
+  if (state.rvAnim) { state.rvAnim = false; card.classList.add("rvnext"); }
   card.append(el("div", "rvprog", `${rv.i + 1} / ${rv.queue.length}` + (again ? " · yeniden" : "")));
+  const pbar = el("div", "rvpbar");
+  const pfill = el("i");
+  pfill.style.width = Math.round((rv.i / Math.max(1, rv.queue.length)) * 100) + "%";
+  pbar.append(pfill);
+  card.append(pbar);
   const forms = [w.lemma, ...(w.forms || [])];
   const re = state.settings.cloze !== false && w.sentence ? formRegex(forms) : null;
   const matches = re ? [...w.sentence.matchAll(re)] : [];
@@ -5666,12 +5745,13 @@ function renderReview() {
     }
     if (last < w.sentence.length) sentEl.append(w.sentence.slice(last));
     card.append(sentEl);
-    if (w.tr) card.append(el("p", "hint rvhint", `Anlamı: ${w.tr}`));
+    if (w.tr) card.append(el("p", "rvhint", `Anlamı: ${w.tr}`));
     if (w.video && w.video.t != null) card.append(clipBox(w.video));
     const stage = el("div", "rvstage");
     const ans = el("div", "rvans");
     ans.setAttribute("aria-hidden", "true");
     ans.append(el("div", "rvword", w.lemma));
+    if (w.tr) ans.append(el("p", "rvtr", w.tr));
     if (w.def) ans.append(el("p", "def", w.def));
     const a2 = el("div", "acts rvgrade");
     const okBtn = actBtn("Bildim", () => answerReview(w, 2), true);
@@ -6005,6 +6085,7 @@ function answerReview(w, grade) {
   }
   rv.i++;
   if (grade === 2) haptic("ok"); else if (grade === 0) haptic("warn");
+  state.rvAnim = true;
   renderReview();
 }
 
@@ -10911,8 +10992,14 @@ function readPrefs() {
   }
   return s.read;
 }
-function applyRead() {
+let themeFadeT = 0;
+function applyRead(fade) {
   const r = readPrefs(), root = document.documentElement;
+  if (fade && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    root.classList.add("theme-fade");
+    clearTimeout(themeFadeT);
+    themeFadeT = setTimeout(() => root.classList.remove("theme-fade"), 250);
+  }
   root.style.setProperty("--rs", r.size);
   root.style.setProperty("--rlh", r.lh);
   // Own attribute: the Claude viewer sets data-theme from its own light/dark mode, which must not override the chosen theme.
@@ -10937,11 +11024,11 @@ function renderReadPanel(panel) {
     d.append(el("span", "lbl", label), ...items);
     panel.append(d);
   };
-  const chip = (label, pressed, fn) => {
+  const chip = (label, pressed, fn, fade) => {
     const b = el("button", "chip", label);
     b.type = "button";
     b.setAttribute("aria-pressed", String(pressed));
-    b.onclick = () => { fn(); applyRead(); saveSettings(); renderReadPanel(panel); };
+    b.onclick = () => { fn(); applyRead(fade); saveSettings(); renderReadPanel(panel); };
     return b;
   };
   const si = Math.max(0, SIZES.indexOf(r.size));
@@ -10950,7 +11037,7 @@ function renderReadPanel(panel) {
   row("Tema", [["auto", "Otomatik"], ["light", "Açık"], ["dark", "Koyu"], ["sepia", "Sepya"], ["dusk", "Akşam"], ["custom", "Özel"]].map(([k, l]) => chip(l, r.theme === k, () => {
     r.theme = k;
     if (k === "custom" && !r.custom) { const p = PALETTES[0]; r.custom = { bg: p.bg, ink: p.ink, accent: p.accent }; }
-  })));
+  }, true)));
   if (r.theme === "custom") panel.append(themeEditor(r, panel));
   const hs = el("button", "chip sw", state.settings.haptics === false ? "Kapalı" : "Açık");
   hs.type = "button";
@@ -10983,7 +11070,7 @@ function themeEditor(r, panel) {
     b.style.background = `linear-gradient(135deg, ${p.bg} 0 55%, ${p.accent} 55% 100%)`;
     b.style.borderColor = p.ink;
     b.setAttribute("aria-pressed", String(r.custom.bg === p.bg && r.custom.ink === p.ink && r.custom.accent === p.accent));
-    b.onclick = () => { r.custom = { bg: p.bg, ink: p.ink, accent: p.accent }; applyRead(); saveSettings(); haptic(); renderReadPanel(panel); };
+    b.onclick = () => { r.custom = { bg: p.bg, ink: p.ink, accent: p.accent }; applyRead(true); saveSettings(); haptic(); renderReadPanel(panel); };
     sw.append(b);
   });
   const w = el("p", "hint cwarn");
