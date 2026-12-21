@@ -7,9 +7,9 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F2F2F7">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/svg+xml" href="icons/dal.svg?v=8">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=8">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=8">
+<link rel="icon" type="image/svg+xml" href="icons/dal.svg?v=10">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=10">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=10">
 <script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>/* Apply the saved theme before the first paint, so the page doesn't flash the system theme while settings load. */var t="light";try{t=localStorage.getItem("dal-theme")||"light";if(t==="dark"&&localStorage.getItem("dal-soft")!=="1")t="light";}catch(e){}if(t!=="auto")document.documentElement.setAttribute("data-dal",t);if(t==="custom"){try{var v=JSON.parse(localStorage.getItem("dal-theme-vars")||"{}"),r=document.documentElement;for(var k in v){if(k==="color-scheme")r.style.colorScheme=v[k];else r.style.setProperty(k,v[k]);}var m=document.querySelector('meta[name="theme-color"]');if(m&&v["--bg"])m.content=v["--bg"];}catch(e){}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,7 +39,7 @@
 :root{
   --bg:#F2F2F7; --bg2:#F2F2F7; --paper:#FFFFFF; --card:#FFFFFF; --read:#FFFFFF;
   --ink:#1C1C1E; --muted:#6C6C70; --line:#C6C6C8; --rule:#E5E5EA;
-  --accent:#0071E3; --accent-fill:#007AFF; --accent-ink:#FFFFFF; --accent-soft:#E5F1FF; --seg-on:#FFFFFF;
+  --accent:#9A4E63; --accent-fill:#A2566A; --accent-ink:#FFFFFF; --accent-soft:#F6E6EB; --seg-on:#FFFFFF;
   --ok:#B25000; --gold:#FF9F0A; --gold-ink:#2B1700;
   --mark:#FFE07A; --mark-soft:#FFF3C4; --danger:#D70015; --red:#FF3B30;
   --p-sky:#E3F0FF; --pi-sky:#0058B8; --p-peach:#FFEBDC; --pi-peach:#9C4400; --p-butter:#FFF4D1; --pi-butter:#7A5200;
@@ -68,7 +68,7 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]):not([data-theme="sepia"]):not([data-dal]){
     --bg:#000000; --bg2:#000000; --paper:#1C1C1E; --card:#1C1C1E; --read:#000000; --ink:#F5F5F7; --muted:#9E9EA6; --line:#38383A; --rule:#2C2C2E;
-    --accent:#0A84FF; --accent-fill:#0A84FF; --accent-ink:#FFFFFF; --accent-soft:#0F2A4A; --seg-on:#636366;
+    --accent:#E59BB0; --accent-fill:#D9829A; --accent-ink:#2A0F17; --accent-soft:#3D2129; --seg-on:#636366;
     --ok:#FFB340; --gold:#FF9F0A; --mark:#7A5C12; --mark-soft:color-mix(in srgb,#FFB340 28%,transparent); --read-ink:color-mix(in srgb,#fff 86%,var(--paper)); --danger:#FF6961; --red:#FF453A;
     --p-sky:#10294A; --pi-sky:#8CC4FF; --p-peach:#3D2614; --pi-peach:#FFC79A; --p-butter:#3A3014; --pi-butter:#FFDF8A; --p-lilac:#251F47; --pi-lilac:#C9BEFF; --p-rose:#40161E; --pi-rose:#FFB0BC;
     --sh-card:none; --sh-float:0 0 0 .5px rgba(255,255,255,.08),0 12px 32px rgba(0,0,0,.6);
@@ -78,7 +78,7 @@
 }
 :root[data-theme="dark"]:not([data-dal]),:root[data-dal="dark"]{
   --bg:#000000; --bg2:#000000; --paper:#1C1C1E; --card:#1C1C1E; --read:#000000; --ink:#F5F5F7; --muted:#9E9EA6; --line:#38383A; --rule:#2C2C2E;
-  --accent:#0A84FF; --accent-fill:#0A84FF; --accent-ink:#FFFFFF; --accent-soft:#0F2A4A; --seg-on:#636366;
+  --accent:#E59BB0; --accent-fill:#D9829A; --accent-ink:#2A0F17; --accent-soft:#3D2129; --seg-on:#636366;
   --ok:#FFB340; --gold:#FF9F0A; --mark:#7A5C12; --mark-soft:color-mix(in srgb,#FFB340 28%,transparent); --read-ink:color-mix(in srgb,#fff 86%,var(--paper)); --danger:#FF6961; --red:#FF453A;
   --p-sky:#10294A; --pi-sky:#8CC4FF; --p-peach:#3D2614; --pi-peach:#FFC79A; --p-butter:#3A3014; --pi-butter:#FFDF8A; --p-lilac:#251F47; --pi-lilac:#C9BEFF; --p-rose:#40161E; --pi-rose:#FFB0BC;
   --sh-card:none; --sh-float:0 0 0 .5px rgba(255,255,255,.08),0 12px 32px rgba(0,0,0,.6);
@@ -6498,7 +6498,7 @@ function confetti() {
   for (let i = 0; i < 22; i++) {
     const p = el("i");
     const a = (i / 22) * Math.PI * 2 + Math.random() * 0.4, r = 90 + Math.random() * 110;
-    p.style.cssText = `--x:${Math.round(Math.cos(a) * r)}px;--y:${Math.round(Math.sin(a) * r - 60)}px;--rot:${Math.round(Math.random() * 540 - 270)}deg;--c:${["#007AFF", "#5AC8FA", "#FF9F0A", "#FFD60A"][i % 4]}`;
+    p.style.cssText = `--x:${Math.round(Math.cos(a) * r)}px;--y:${Math.round(Math.sin(a) * r - 60)}px;--rot:${Math.round(Math.random() * 540 - 270)}deg;--c:${["#A2566A", "#E59BB0", "#FF9F0A", "#FFD60A"][i % 4]}`;
     c.append(p);
   }
   document.body.append(c);

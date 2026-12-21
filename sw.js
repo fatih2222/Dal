@@ -1,9 +1,9 @@
 // Service worker: keeps the app's files on the phone so Dal opens without internet.
 // When you change index.html, raise VERSION so phones pick up the new files.
-// v9: icon URLs carry ?v=8 so phones and Chrome fetch the redrawn logo instead of a saved copy.
+// v9: icon URLs carry ?v=10 so phones and Chrome fetch the redrawn logo instead of a saved copy.
 const VERSION = "dal-v10";
 // "./" is not listed: the page is always looked up as "./index.html".
-const SHELL = ["./index.html", "./manifest.webmanifest", "./icons/icon-192.png?v=8", "./icons/icon-512.png?v=8", "./icons/maskable-192.png?v=8", "./icons/maskable-512.png?v=8", "./icons/dal.svg?v=8", "./icons/favicon-32.png?v=8", "./icons/apple-touch-icon.png?v=8"];
+const SHELL = ["./index.html", "./manifest.webmanifest", "./icons/icon-192.png?v=10", "./icons/icon-512.png?v=10", "./icons/maskable-192.png?v=10", "./icons/maskable-512.png?v=10", "./icons/dal.svg?v=10", "./icons/favicon-32.png?v=10", "./icons/apple-touch-icon.png?v=10"];
 // Fonts and the PDF library come from these hosts; they are saved after first use.
 const NAV_WAIT = 4000;
 const RUNTIME_HOSTS =["fonts.googleapis.com", "fonts.gstatic.com", "cdnjs.cloudflare.com"];
