@@ -211,7 +211,7 @@ yarı-yarı sınamada Spearman 0,67→0,70, üçlü %94→%98 veriyor; puanın a
 
 ## Dal 1.0 — final sürüm (2026-12-21)
 - Kullanıcı aktif geliştirmeyi bıraktı; bundan sonra yalnız bulduğu hataların düzeltmesi. Tasarım Apple yönünde kaldı (yeniden tasarım yok, cila).
-- Sürüm: `APP_VERSION` ("1.0") + `APP_DATE`, Ayarlar → Hakkında (`#aboutBox`, `#appVer`; "Başlangıç turunu göster" orada). `sw.js` `dal-v7`.
+- Sürüm: `APP_VERSION` ("1.0") + `APP_DATE`, Ayarlar → Hakkında (`#aboutBox`, `#appVer`; "Başlangıç turunu göster" orada). `sw.js` `dal-v8`.
 - Logo: açık kitaptan filizlenen dal, kehribar yapraklar, Apple mavisi degrade. `icons/`: icon-192/512 (any, yuvarlak köşeli),
   maskable-192/512 (tam zemin, %82 güvenli alan), apple-touch-icon (180), favicon-32, dal.svg (favicon). Manifest tema #F2F2F7.
 - API anahtarı kaydedilince ücretsiz deneme: `verifyKey()` → `GET /v1/models` (para harcamaz), `KEY_CHECK` mesajları.
