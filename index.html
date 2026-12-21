@@ -458,7 +458,7 @@ body.picking article{padding-bottom:40vh}
 .w{cursor:pointer;border-radius:3px;transition:background-color .15s}
 .w.hl{background:var(--mark-soft);box-shadow:0 0 0 2px var(--mark-soft)}
 .w.here{background:var(--mark);box-shadow:0 0 0 2px var(--mark)}
-.trm{background:var(--mark-soft);color:inherit;font-weight:600;padding:0 .15em;border-radius:3px}
+.trm{background:var(--mark-soft);color:inherit;font-weight:600;padding:0 .15em;margin:0 -.15em;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .note{font-size:var(--t-sub);color:var(--muted);border-left:3px solid var(--line);padding:.2rem 0 .2rem .9rem;margin:1.5rem 0}
 /* The app bar carries Aa and the tree. */
 .rt-aa,.rt-tree{display:none!important}
@@ -531,8 +531,8 @@ details.endsec[open] summary::after{content:"Gizle"}
 .back{display:none}
 .flipped .front{display:none}
 .flipped .back{display:block}
-@keyframes turnOut{to{transform:scaleX(.02)}}
-@keyframes turnIn{from{transform:scaleX(.02)}to{transform:scaleX(1)}}
+@keyframes turnOut{to{opacity:0;transform:translateY(4px)}}
+@keyframes turnIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 .flip.turn-out .face{animation:turnOut .12s var(--ease-in) forwards}
 .flip.turn-in .face{animation:turnIn .15s var(--ease-out)}
 .face .top{display:flex;justify-content:space-between;align-items:flex-start;gap:.35rem}
@@ -5852,7 +5852,10 @@ function renderReview() {
   card.append(el("div", "rvprog", `${rv.i + 1} / ${rv.queue.length}` + (again ? " · yeniden" : "")));
   const pbar = el("div", "rvpbar");
   const pfill = el("i");
-  pfill.style.width = Math.round((rv.i / Math.max(1, rv.queue.length)) * 100) + "%";
+  const pw = Math.round((rv.i / Math.max(1, rv.queue.length)) * 100);
+  pfill.style.width = (state.rvPw != null && state.rvPw <= pw ? state.rvPw : pw) + "%";
+  state.rvPw = pw;
+  nextFrame(() => { pfill.style.width = pw + "%"; });
   pbar.append(pfill);
   card.append(pbar);
   const forms = [w.lemma, ...(w.forms || [])];
@@ -5878,7 +5881,6 @@ function renderReview() {
     const ans = el("div", "rvans");
     ans.setAttribute("aria-hidden", "true");
     ans.append(el("div", "rvword", w.lemma));
-    if (w.tr) ans.append(el("p", "rvtr", w.tr));
     if (w.def) ans.append(el("p", "def", w.def));
     const a2 = el("div", "acts rvgrade");
     const okBtn = actBtn("Bildim", () => answerReview(w, 2), true);
@@ -6490,7 +6492,7 @@ function confetti() {
   for (let i = 0; i < 22; i++) {
     const p = el("i");
     const a = (i / 22) * Math.PI * 2 + Math.random() * 0.4, r = 90 + Math.random() * 110;
-    p.style.cssText = `--x:${Math.round(Math.cos(a) * r)}px;--y:${Math.round(Math.sin(a) * r - 60)}px;--rot:${Math.round(Math.random() * 540 - 270)}deg;--c:${["#FFC800", "#7C3AED", "#A78BFA", "#FFD84D"][i % 4]}`;
+    p.style.cssText = `--x:${Math.round(Math.cos(a) * r)}px;--y:${Math.round(Math.sin(a) * r - 60)}px;--rot:${Math.round(Math.random() * 540 - 270)}deg;--c:${["#007AFF", "#5AC8FA", "#FF9F0A", "#FFD60A"][i % 4]}`;
     c.append(p);
   }
   document.body.append(c);
