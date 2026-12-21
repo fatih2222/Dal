@@ -83,7 +83,7 @@ push yine yalnız "Yükle" ile, API anahtarı hiçbir yere yazılmaz, API harcay
   açılışta `scheduleMissing` ile çevrilir, hiç planlanmamışlar bugünden başlayarak günde en fazla `RV_CAP`=20 dağıtılır). Yeni bakılan
   kelime ertesi gün; aralıklar `INTERVALS` 1/3/7/16/35/80; `planDay` hedef gün doluysa en yakın boş güne kaydırır (kısa aralıkta +1,
   uzunda ±%10). Cevaplar `state.nb.log` (gün, kelime, hatırladı mı). Tekrar sekmesi takvimle açılır (`showReviewHome`,
-  `renderReviewHome`; gün kutusunda ● bakılan, ↻ tekrar); "Kelimeler" sekmesi (`wordUniverse`, `renderWordsPage`): ana liste + `OPAQUE`
+  `renderReviewHome`; gün kutusunda ● bakılan, ↻ tekrar); "Kelimeler" sekmesi (`wordUniverseAsync`, `renderWordsPage`): ana liste + `OPAQUE`
   + Defter + bitirilmiş metinlerde görülen sıklık kelimeleri; gruplar Seçtiklerim / Görüp seçmediklerim / Hiç görmediklerim.
 - **Okur seviyesi:** `readerLevel()` son 5 bitirilmiş metnin dokunuş sonuçlarından; `levelReset` (elle ya da seviye testinden) yeni
   başlangıç noktasıdır. Seviye testi: `ptItems`/`ptScore` — seviye başına 10 kelime + 20 uydurma (`PSEUDO`), tahmin düzeltmesi,

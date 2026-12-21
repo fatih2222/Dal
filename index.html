@@ -254,6 +254,8 @@ body:not([data-view="reader"]) #readprog{display:none}
 .tabs button[aria-current="page"] svg .b{stroke-width:2.3}
 .badge{position:absolute;top:0;left:calc(50% + .45rem);min-width:1.125rem;height:1.125rem;padding:0 .3rem;border-radius:999px;background:var(--danger);color:var(--paper);font-size:var(--t-cap2);line-height:1.125rem;font-weight:600;text-align:center}
 .badge:empty{display:none}
+/* The Defter count is information, not a call to act: neutral, not red. */
+#nbCount{background:color-mix(in srgb,var(--muted) 26%,var(--paper));color:var(--ink)}
 /* Glass fallback: solid bars where blur is missing or the reader asked for less transparency. */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .appbar,.tabs{background:var(--scr)}
@@ -338,6 +340,13 @@ ul.nblist:empty,.lib ul:empty{display:none}
 .nbbody{padding:0 0 1rem}
 .nbbar{height:3px;background:var(--fill-2);border-radius:2px;margin:-.35rem 0 .6rem;overflow:hidden}
 .nbbar i{display:block;height:100%;background:var(--accent-fill)}
+.nbbar[hidden]{display:none!important}
+.nbitem .nbbar{height:3px;margin:-.375rem 0 .625rem}
+.rvhow{margin-top:.5rem}
+#goalRow .seg .chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.15;padding-left:.25rem;padding-right:.25rem}
+#goalRow .seg .chip b{font-weight:600}
+#goalRow .seg .chip small{font-size:var(--t-cap2);color:var(--muted);font-weight:500}
+.rvhow summary{padding:.5rem 0}
 .nbnext{margin:.3rem 0;font-size:var(--t-sub)}
 .nbnext b{font-weight:600}
 .nbbody .def{margin:.2rem 0 .4rem}
@@ -495,7 +504,7 @@ details.endsec[open] summary::after{content:"Gizle"}
 .flip.turn-in .face{animation:turnIn .17s var(--ease-out)}
 .face .top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
 .face h3{font-family:var(--serif);font-size:var(--t-title2);font-weight:600;margin:0;line-height:1.2}
-.face h3 .trf{display:inline-block;margin-left:.6rem;font-family:var(--sans);font-size:var(--t-title3);font-weight:700;color:var(--ink)}
+.face h3 .trf{display:block;margin:.125rem 0 0;font-family:var(--sans);font-size:var(--t-title3);font-weight:600;color:var(--accent);line-height:1.25}
 .face h3 .trf[hidden]{display:none}
 .nbreuse{margin:.4rem 0 0}
 .nbreuse .linkbtn,.err .retry{min-height:2.75rem;padding:0 .1rem}
@@ -1069,7 +1078,9 @@ section.today{background:var(--grp);border-radius:var(--r-card);padding:1.125rem
 #libList .t{font-family:var(--serif);font-weight:600;font-size:var(--t-body);line-height:1.2;color:#1C1C1E;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 #libList .m{margin:0;color:rgba(28,28,30,.66);font-size:var(--t-cap);font-weight:500}
 #libList .kind{color:rgba(28,28,30,.66)}
-#libList .del{position:absolute;top:.375rem;right:.375rem;z-index:2;color:#1C1C1E;background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#libList .del{position:absolute;top:.375rem;right:.375rem;z-index:2;color:rgba(28,28,30,.55);background:none;min-width:2.75rem;display:grid;place-items:center}
+#libList .del.sure{color:#fff;background:var(--danger)}
+.del svg{width:1.125rem;height:1.125rem;display:block}
 #libList .open:active{transform:scale(.98)}
 #vidList{display:grid;grid-template-columns:repeat(auto-fill,minmax(10rem,1fr));gap:.75rem;background:none;border-radius:0;overflow:visible}
 #vidList li{display:block;padding:0;position:relative;background:var(--grp);border-radius:16px;overflow:hidden;box-shadow:var(--sh-card)}
@@ -1527,7 +1538,7 @@ section.today{background:var(--grp);border-radius:var(--r-card);padding:1.125rem
   <button type="button" data-v="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="f" x="3.5" y="4" width="4.5" height="16" rx="1.2"/><rect class="f" x="9.5" y="4" width="4.5" height="16" rx="1.2"/><path class="f" d="M15.7 5.5l3.4-.9 3.4 13.2-3.4.9z"/></svg><span>Kitaplık</span></button>
   <button type="button" data-v="video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="f" x="2.5" y="5" width="19" height="14" rx="3.5"/><path class="d df" d="M10 9.3v5.4l4.6-2.7z"/></svg><span>Video</span></button>
   <button type="button" data-v="notebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M7 3h10.5A1.5 1.5 0 0 1 19 4.5v15a1.5 1.5 0 0 1-1.5 1.5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path class="d" d="M9 8h6M9 12h6M9 16h3"/></svg><span>Defter</span><span class="badge" id="nbCount"></span></button>
-  <button type="button" data-v="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="b" d="M20 12a8 8 0 1 1-2.3-5.7"/><path class="b" d="M20 4v5h-5"/></svg><span>Tekrar</span><span class="badge" id="rvCount"></span></button>
+  <button type="button" data-v="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="b" d="M20 12a8 8 0 1 1-8-8c2.24 0 4.38.9 5.99 2.44L20 8.5"/><path class="b" d="M20 3.5v5h-5"/></svg><span>Tekrar</span><span class="badge" id="rvCount"></span></button>
 </nav>
 <button class="fab" id="fab" type="button" aria-label="Yeni metin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 
@@ -2857,8 +2868,13 @@ function subtreeIds(id) {
   state.library.filter((x) => x.parentId === id).forEach((c) => out.push(...subtreeIds(c.id)));
   return out;
 }
+const TRASH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+// Two taps: a small bin icon first, then a red "Emin misin? Sil" that disappears after 3.5 s.
 function delButton(getIds) {
-  const del = el("button", "del", "Sil");
+  const del = el("button", "del");
+  del.type = "button";
+  const idle = () => { del.classList.remove("sure"); del.innerHTML = TRASH_SVG; del.setAttribute("aria-label", "Sil"); };
+  idle();
   let timer;
   del.onclick = (e) => {
     e.stopPropagation();
@@ -2866,7 +2882,8 @@ function delButton(getIds) {
     if (!del.classList.contains("sure")) {
       del.classList.add("sure");
       del.textContent = ids.length > 1 ? `${ids.length} metin silinsin mi?` : "Emin misin? Sil";
-      timer = setTimeout(() => { del.classList.remove("sure"); del.textContent = "Sil"; }, 3500);
+      del.removeAttribute("aria-label");
+      timer = setTimeout(idle, 3500);
       return;
     }
     clearTimeout(timer);
@@ -2918,12 +2935,6 @@ function coverEl(imp) {
   return c;
 }
 const secsOf = (imp) => (Array.isArray(imp.sections) ? imp.sections : []).map(byId).filter(Boolean);
-function bookProgress(imp) {
-  const secs = secsOf(imp);
-  if (!secs.length) return 0;
-  // Book progress counts finished parts only; scroll position is too unreliable to show as a percentage.
-  return secs.filter((d) => d.finished).length / secs.length;
-}
 // Everything the shelf and the book page show about a book's reading state.
 function bookStats(imp) {
   const secs = secsOf(imp);
@@ -5770,7 +5781,10 @@ function renderReviewHome(box) {
     const next = Object.values(state.nb.words).map(dueOf).filter((d) => d > t).sort()[0];
     if (next) card.append(el("p", "hint", `Sıradaki tekrar ${daysBetween(t, next) === 1 ? "yarın" : dayTitle(next)}: ${Object.values(state.nb.words).filter((w) => dueOf(w) === next).length} kelime.`));
   }
-  card.append(el("p", "hint", `Yeni baktığın kelimeler ertesi gün gelir. “Bildim” dedikçe aralık büyür: 3, 7, 16, 35, 80 gün. “Zor” aynı aralığı bir kez daha verir; “Bilemedim” ertesi güne alır ve kelimeyi bu tekrarın sonunda bir kez daha sorar. Bir güne en fazla ${RV_CAP} kelime planlanır; dolan günün kelimesi en yakın boş güne geçer.`));
+  const how = el("details", "nbhow rvhow");
+  how.append(el("summary", null, "Tekrar nasıl planlanır?"));
+  card.append(how);
+  how.append(el("p", "hint", `Yeni baktığın kelimeler ertesi gün gelir. “Bildim” dedikçe aralık büyür: 3, 7, 16, 35, 80 gün. “Zor” aynı aralığı bir kez daha verir; “Bilemedim” ertesi güne alır ve kelimeyi bu tekrarın sonunda bir kez daha sorar. Bir güne en fazla ${RV_CAP} kelime planlanır; dolan günün kelimesi en yakın boş güne geçer.`));
   box.append(card);
   const sel = state.calSel || t;
   const marked = tapsByDay();
@@ -5870,12 +5884,7 @@ function wuScan(d, seen) {
       }
     }));
 }
-function wordUniverse() {
-  const seen = new Map();
-  state.library.filter((d) => d.finished).forEach((d) => wuScan(d, seen));
-  return wuRows(seen);
-}
-// The same, a few texts at a time, so a long history does not freeze the screen.
+// Every word seen in finished texts, a few texts at a time, so a long history does not freeze the screen.
 async function wordUniverseAsync() {
   const seen = new Map(), docs = state.library.filter((d) => d.finished);
   for (let i = 0; i < docs.length; i++) { wuScan(docs[i], seen); if (i % 3 === 2) await sleep(0); }
@@ -6080,8 +6089,12 @@ function renderGoalRow() {
   if (!row) return;
   row.querySelectorAll(".seg").forEach((x) => x.remove());
   const g = goalPrefs(), seg = el("div", "seg");
-  [["words", 5, "5 kelime"], ["words", 10, "10 kelime"], ["words", 20, "20 kelime"], ["text", 0, "1 metin"], ["off", 0, "Kapalı"]].forEach(([k, n, l]) => {
-    const b = el("button", "chip", l);
+  // Number above, unit below: five choices fit on a phone without wrapping mid-word.
+  [["words", 5, "5", "kelime"], ["words", 10, "10", "kelime"], ["words", 20, "20", "kelime"], ["text", 0, "1", "metin"], ["off", 0, "Kapalı", ""]].forEach(([k, n, l, unit]) => {
+    const b = el("button", "chip");
+    b.append(el("b", null, l));
+    if (unit) b.append(el("small", null, unit));
+    b.setAttribute("aria-label", unit ? `${l} ${unit}` : l);
     b.type = "button";
     b.setAttribute("aria-pressed", String(g.kind === k && (k !== "words" || g.n === n)));
     b.onclick = () => { setGoal(k, n); renderGoalRow(); };
@@ -6575,6 +6588,7 @@ function nbItem(w) {
   head.append(el("span", "nbst st-" + w.status, STATUS_TR[w.status] || ""));
   const prog = nbProgress(w);
   const bar = el("div", "nbbar");
+  bar.hidden = !(prog.pct > 0); // an empty grey bar under every new word only adds noise
   const fill = el("i");
   fill.style.width = round(prog.pct * 100) + "%";
   bar.append(fill);
