@@ -2908,9 +2908,9 @@ suite("Akış: veri güvenliği, yedek, Defter ve Tekrar (2026-12)", (t) => {
     const row = (l) => QA("#notebook .nbitem").find((li) => li.querySelector(".nbl").textContent === l);
     assert(row("zzdue").querySelector(".nbdue"), "due-today dot");
     assert(!row("zzgone").querySelector(".nbdue"), "no dot when not due");
-    const sortChip = () => QA("#notebook .chip").find((b) => b.textContent.startsWith("Sıra:"));
-    sortChip().click(); eq(sortChip().textContent, "Sıra: A–Z");
-    sortChip().click(); eq(sortChip().textContent, "Sıra: tekrar günü");
+    const sortChip = () => Q("#notebook .nbsort");
+    sortChip().click(); eq(sortChip().textContent, "Sırala: A–Z ▾");
+    sortChip().click(); eq(sortChip().textContent, "Sırala: tekrar günü ▾");
     const dues = QA("#notebook .nbitem .nbl").map((x) => A("dueOf")(A("state.nb.words")[x.textContent]));
     assert(dues.every((x, i) => !i || dues[i - 1] <= x), "sorted by review day");
     row("zzgone").querySelector(".nbhead").click();
