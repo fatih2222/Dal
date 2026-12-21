@@ -87,7 +87,7 @@ suite("2.0 D: ilk açılış turu", (t) => {
     await loadApp({ query: "onb" });
     await waitFor(() => Q(".onb"), "tour opened");
     eq(Q(".onb").getAttribute("role"), "dialog");
-    QA(".onb .acts button").find((b) => b.textContent === "Başlayalım").click();
+    QA(".onb .acts button").find((b) => b.textContent === "Devam").click();
     assert(Q(".onb #onbTitle").textContent.includes("anahtar"), "key step");
     // Empty key: a message, no dead end.
     QA(".onb .acts button").find((b) => b.textContent === "Kaydet ve devam").click();
@@ -111,7 +111,7 @@ suite("2.0 D: ilk açılış turu", (t) => {
   t("anahtar girilince son adıma geçer; verisi olan kullanıcıya gösterilmez", async () => {
     await loadApp({ query: "onb", fresh: true });
     await waitFor(() => Q(".onb"), "tour opened");
-    QA(".onb .acts button").find((b) => b.textContent === "Başlayalım").click();
+    QA(".onb .acts button").find((b) => b.textContent === "Devam").click();
     Q(".onb .onbkey").value = "sk-ant-test-fake";
     QA(".onb .acts button").find((b) => b.textContent === "Kaydet ve devam").click();
     assert(Q(".onb #onbTitle").textContent.includes("Seviyeni"), "next step after saving");

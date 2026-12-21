@@ -69,7 +69,7 @@
   :root:not([data-theme="light"]):not([data-theme="sepia"]):not([data-dal]){
     --bg:#000000; --bg2:#000000; --paper:#1C1C1E; --card:#1C1C1E; --read:#000000; --ink:#F5F5F7; --muted:#9E9EA6; --line:#38383A; --rule:#2C2C2E;
     --accent:#0A84FF; --accent-fill:#0A84FF; --accent-ink:#FFFFFF; --accent-soft:#0F2A4A; --seg-on:#636366;
-    --ok:#FFB340; --gold:#FF9F0A; --mark:#7A5C12; --mark-soft:#3D3214; --danger:#FF6961; --red:#FF453A;
+    --ok:#FFB340; --gold:#FF9F0A; --mark:#7A5C12; --mark-soft:color-mix(in srgb,#FFB340 28%,transparent); --read-ink:color-mix(in srgb,#fff 86%,var(--paper)); --danger:#FF6961; --red:#FF453A;
     --p-sky:#10294A; --pi-sky:#8CC4FF; --p-peach:#3D2614; --pi-peach:#FFC79A; --p-butter:#3A3014; --pi-butter:#FFDF8A; --p-lilac:#251F47; --pi-lilac:#C9BEFF; --p-rose:#40161E; --pi-rose:#FFB0BC;
     --sh-card:none; --sh-float:0 0 0 .5px rgba(255,255,255,.08),0 12px 32px rgba(0,0,0,.6);
     --scrim:color-mix(in srgb,#000 30%,transparent);
@@ -79,7 +79,7 @@
 :root[data-theme="dark"]:not([data-dal]),:root[data-dal="dark"]{
   --bg:#000000; --bg2:#000000; --paper:#1C1C1E; --card:#1C1C1E; --read:#000000; --ink:#F5F5F7; --muted:#9E9EA6; --line:#38383A; --rule:#2C2C2E;
   --accent:#0A84FF; --accent-fill:#0A84FF; --accent-ink:#FFFFFF; --accent-soft:#0F2A4A; --seg-on:#636366;
-  --ok:#FFB340; --gold:#FF9F0A; --mark:#7A5C12; --mark-soft:#3D3214; --danger:#FF6961; --red:#FF453A;
+  --ok:#FFB340; --gold:#FF9F0A; --mark:#7A5C12; --mark-soft:color-mix(in srgb,#FFB340 28%,transparent); --read-ink:color-mix(in srgb,#fff 86%,var(--paper)); --danger:#FF6961; --red:#FF453A;
   --p-sky:#10294A; --pi-sky:#8CC4FF; --p-peach:#3D2614; --pi-peach:#FFC79A; --p-butter:#3A3014; --pi-butter:#FFDF8A; --p-lilac:#251F47; --pi-lilac:#C9BEFF; --p-rose:#40161E; --pi-rose:#FFB0BC;
   --sh-card:none; --sh-float:0 0 0 .5px rgba(255,255,255,.08),0 12px 32px rgba(0,0,0,.6);
   --scrim:color-mix(in srgb,#000 30%,transparent);
@@ -136,13 +136,13 @@ article h1,#tree h1,#importdoc h1{font-family:var(--serif);font-weight:600;font-
 .score{font-family:var(--serif);font-size:var(--t-title1);font-weight:600;margin:0 0 .5rem!important}
 
 /* ---------- Buttons: filled (main), gray with tinted text, tinted (on), text ---------- */
-.primary,.ghost,.acts button,.filebtn,.bookdel,.vplink{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:2.75rem;padding:.5rem 1.125rem;border-radius:var(--r-btn);border:0;background:var(--accent-soft);color:var(--accent);font:inherit;font-size:var(--t-callout);font-weight:600;line-height:1.2;text-align:center;cursor:pointer;transition:transform .2s var(--ease-out),opacity .2s,background-color .2s,color .2s}
-.acts button{min-height:3rem}
+.primary,.ghost,.acts button,.acts a,.filebtn,.bookdel,.vplink{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:2.75rem;padding:.5rem 1.125rem;border-radius:var(--r-btn);border:0;background:var(--accent-soft);color:var(--accent);font:inherit;font-size:var(--t-callout);font-weight:600;line-height:1.2;text-align:center;text-decoration:none;cursor:pointer;transition:transform .2s var(--ease-out),opacity .2s,background-color .2s,color .2s}
+.acts button,.acts a{min-height:3rem}
 .bookdel{background:color-mix(in srgb,var(--red) 12%,transparent)}
 .acts button.sure,.nbbody .acts button.sure{background:var(--red);color:#fff}
-.primary,.acts button.main{background:var(--accent-fill);color:var(--accent-ink)}
+.primary,.acts button.main,.acts a.main{background:var(--accent-fill);color:var(--accent-ink)}
 .acts button.on{background:var(--accent-soft);color:var(--accent)}
-.primary:disabled,.acts button:disabled{opacity:.35;cursor:default}
+.primary:disabled,#goBtn.is-empty,.acts button:disabled{opacity:.35;cursor:default}
 .ghost.small{padding:.25rem .9rem;font-size:var(--t-sub)}
 .acts{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
 .linkbtn,.expand{display:inline-flex;align-items:center;gap:.4rem;min-height:2.75rem;background:none;border:0;padding:.5rem .125rem;color:var(--accent);font:inherit;font-weight:500;cursor:pointer;transition:opacity .2s}
@@ -210,8 +210,13 @@ article h1,#tree h1,#importdoc h1{font-family:var(--serif);font-weight:600;font-
 .nbdue{color:var(--accent);font-size:var(--t-cap);line-height:1;align-self:center}
 .nbbody .acts button.sure{background:var(--danger);color:#fff}
 .nbex .rvsent{font-size:var(--t-sub);margin:.2rem 0 .5rem}
-.scorein{display:inline-flex;align-items:center;gap:.4rem;color:var(--muted)}
+.scorein{display:inline-flex;align-items:center;gap:.5rem;color:var(--ink);font-size:var(--t-sub)}
 .scorein input{width:5rem;min-height:2.75rem;font:inherit;padding:.3rem .6rem;border:0;border-radius:var(--r-field);background:var(--fill);color:var(--ink);text-align:center}
+.scorein input.is-auto::placeholder{color:var(--ink);opacity:1}
+.lvchips{display:flex;flex-wrap:wrap;gap:.375rem;width:100%}
+.scorerow{width:100%;padding-top:.25rem}
+.ptrow{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:2.75rem;padding:.375rem 0;border:0;background:none;color:var(--accent);font:inherit;font-weight:500;text-align:left;cursor:pointer}
+.ptrow::after{content:"›";color:var(--muted);font-size:1.25rem;line-height:1}
 
 /* ---------- Inset groups and rows ---------- */
 .lvcard,.endsec,.lib ul,.nblist,.rvcard,.cal,.dtree,.seclist,.chaps,.readpanel,.pstat,.progcard{background:var(--grp);border:0;border-radius:var(--r-group)}
@@ -222,7 +227,10 @@ article h1,#tree h1,#importdoc h1{font-family:var(--serif);font-weight:600;font-
 .notice{margin-top:1rem;padding:.875rem 1rem;border-radius:var(--r-group);background:color-mix(in srgb,var(--red) 9%,var(--grp));color:var(--ink);font-size:var(--t-sub)}
 #noSample.notice{background:var(--accent-soft)}
 .notice>p:first-child{margin-top:0}
-.notice .linkbtn{padding:0 .125rem;display:inline-flex;min-height:2.75rem;vertical-align:middle}
+.notice .linkbtn{padding:.5rem .375rem;display:inline-flex;align-items:center;min-height:2.75rem;vertical-align:middle}
+.notice .nhead{display:flex;align-items:flex-start;gap:.5rem}
+.notice .nhead p{flex:1;margin:0}
+.notice .nhead .x{flex:none;margin:-.375rem -.5rem -.375rem 0}
 .robanner{margin:.5rem 0 1rem}
 .robanner p{margin:0}
 .robanner .acts{margin-top:.6rem}
@@ -269,13 +277,13 @@ body:not([data-view="reader"]) #readprog{display:none}
 /* Glass fallback: solid bars where blur is missing or the reader asked for less transparency. */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .appbar,.tabs{background:var(--scr)}
-  .sethead{background:var(--bg)}
+  .sethead{background:var(--sheet-bg,var(--bg))}
   .vpop{background:var(--card)}
   .toast{background:var(--ink)}
 }
 @media (prefers-reduced-transparency: reduce){
   .appbar,.tabs{background:var(--scr);-webkit-backdrop-filter:none;backdrop-filter:none}
-  .sethead{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .sethead{background:var(--sheet-bg,var(--bg));-webkit-backdrop-filter:none;backdrop-filter:none}
   .vpop{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
   .toast{background:var(--ink);-webkit-backdrop-filter:none;backdrop-filter:none}
 }
@@ -431,7 +439,7 @@ ul.nblist:empty,.lib ul:empty{display:none}
 article{padding:.5rem 0 6rem}
 body.sheet-open article{padding-bottom:60vh}
 body.picking article{padding-bottom:40vh}
-.text{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.text{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;color:var(--read-ink,var(--ink))}
 .text p{font-family:var(--serif);font-size:calc(clamp(1.125rem,1rem + .55vw,1.3rem) * var(--rs,1));line-height:var(--rlh,1.78);margin:0 0 1.15em;hyphens:none}
 .w{cursor:pointer;border-radius:3px;transition:background-color .15s}
 .w.hl{background:var(--mark-soft);box-shadow:0 0 0 2px var(--mark-soft)}
@@ -515,7 +523,7 @@ details.endsec[open] summary::after{content:"Gizle"}
 .flip.turn-in .face{animation:turnIn .15s var(--ease-out)}
 .face .top{display:flex;justify-content:space-between;align-items:flex-start;gap:.35rem}
 .face h3{font-family:var(--serif);font-size:var(--t-title2);font-weight:600;margin:0;line-height:1.2}
-.face h3 .trf{display:block;margin:.125rem 0 0;font-family:var(--sans);font-size:var(--t-title3);font-weight:600;color:var(--accent);line-height:1.25}
+.face h3 .trf{display:block;margin:.125rem 0 0;font-family:var(--sans);font-size:var(--t-title3);font-weight:600;color:var(--ink);line-height:1.25}
 .face h3 .trf[hidden]{display:none}
 .nbreuse{margin:.4rem 0 0}
 .nbreuse .linkbtn,.err .retry{min-height:2.75rem;padding:0 .1rem}
@@ -652,10 +660,11 @@ details.calmore .cal{margin-top:.25rem}
 .setsheet{position:fixed;inset:0;z-index:30}
 .setback{position:absolute;inset:0;background:rgba(0,0,0,.4);opacity:0;transition:opacity .25s var(--ease-out)}
 .setsheet.open .setback{opacity:1}
-.setpanel{--grp:var(--paper);position:absolute;left:0;right:0;bottom:0;max-width:42rem;margin:0 auto;max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;background:var(--bg);border-radius:var(--r-sheet) var(--r-sheet) 0 0;padding:0 1rem calc(1.5rem + env(safe-area-inset-bottom,0px));transform:translateY(100%);transition:transform .25s var(--ease-out);box-shadow:var(--sh-float)}
+.setpanel{--grp:var(--paper);--sheet-bg:var(--bg);position:absolute;left:0;right:0;bottom:0;max-width:42rem;margin:0 auto;max-height:92vh;max-height:92dvh;overflow-x:clip;overflow-y:auto;overscroll-behavior:contain;background:var(--sheet-bg);border-radius:var(--r-sheet) var(--r-sheet) 0 0;padding:0 1rem calc(1.5rem + env(safe-area-inset-bottom,0px));transform:translateY(100%);transition:transform .25s var(--ease-out);box-shadow:var(--sh-float)}
+:root[data-dal="dark"] .setpanel,:root[data-dal="amoled"] .setpanel{--sheet-bg:var(--paper);--grp:#2C2C2E;border-top:var(--hair) solid var(--line)}
 .setsheet.open .setpanel{transform:none}
-.grabbar{margin:.375rem auto 0}
-.sethead{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;margin:0 -1rem;padding:.25rem .5rem .25rem 1rem;background:var(--bg);border-bottom:var(--hair) solid var(--line)}
+.grabbar{margin:.375rem auto 0;background:color-mix(in srgb,var(--ink) 30%,transparent)}
+.sethead{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;margin:0 -1rem;padding:.25rem .5rem;background:var(--sheet-bg,var(--bg));border-radius:var(--r-sheet) var(--r-sheet) 0 0;border-bottom:var(--hair) solid var(--line)}
 .sethead h2{flex:1;margin:0 0 0 2.75rem;text-align:center;font-size:var(--t-body);font-weight:600}
 .sethead .x{margin:0}
 .setsec{position:relative;margin:2.25rem 0 0;padding:.25rem 1rem;background:var(--grp);border-radius:var(--r-group);border:0}
@@ -709,12 +718,13 @@ body.modal-open{overflow:hidden}
 .vplayer.vshort:not(.vfs) .vframe{aspect-ratio:9/16;width:min(100%,calc(40vh * 9 / 16))}
 /* The tool row under the video: icon over a short label, like the tab bar. Pressed / open tools are tonal. */
 .vtb{display:flex;gap:.25rem;max-width:40rem;margin:.25rem auto 0}
-.vtb>button{flex:1 1 auto;min-width:2.75rem;min-height:3rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.125rem;padding:.25rem .125rem;border:0;border-radius:var(--r-field);background:none;color:var(--accent);font:inherit;font-size:var(--t-cap2);font-weight:500;line-height:1.15;cursor:pointer;transition:background-color .15s var(--ease),color .15s}
-.vtb .ic{display:grid;place-items:center;height:1.375rem;font-size:.875rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.vtb .ic svg{width:1.375rem;height:1.375rem}
+.vtb>button{flex:1 1 auto;min-width:2.75rem;min-height:3rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.125rem;padding:.25rem .125rem;border:0;border-radius:var(--r-field);background:none;color:var(--ink);font:inherit;font-size:var(--t-cap2);font-weight:500;line-height:1.15;cursor:pointer;transition:background-color .15s var(--ease),color .15s}
+.vtb .ic{display:grid;place-items:center;width:1.75rem;height:1.75rem;border-radius:999px;color:var(--muted);font-size:.875rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em;transition:background-color .15s var(--ease),color .15s}
+.vtb .ic svg{width:1.25rem;height:1.25rem}
 .vtb .l{white-space:nowrap;color:var(--muted)}
 .vtb>button:active{background:var(--fill)}
 .vtb>button[aria-pressed="true"],.vtb>button[aria-expanded="true"]{background:var(--accent-soft);color:var(--accent)}
+.vtb>button[aria-pressed="true"] .ic,.vtb>button[aria-expanded="true"] .ic{color:var(--accent)}
 .vtb>button[aria-pressed="true"] .l,.vtb>button[aria-expanded="true"] .l{color:var(--accent)}
 .vplayer:not(.vfs) .vl-rates{display:flex;gap:.375rem;overflow-x:auto;scrollbar-width:none;padding:.25rem 0 0;max-width:40rem;margin:0 auto}
 .vl-rates .chip{flex:none;min-height:2.75rem}
@@ -740,16 +750,16 @@ body.modal-open{overflow:hidden}
 .vchaps .seclist{margin:.25rem 0 0;padding:0 .25rem}
 .vchaps .seclist li{padding:.125rem 0}
 /* The transcript */
-.vtext{margin-top:.5rem}
+.vtext{margin-top:.5rem;padding-top:.5rem;color:var(--read-ink,var(--ink))}
 .vtext h2.vch{display:flex;align-items:baseline;gap:.6rem;font-family:var(--serif);font-size:1.125rem;font-weight:600;margin:1.5rem 0 .5rem}
 .vtext h2.vch:first-child{margin-top:.75rem}
 .vtext h2.vch .vct{font-family:var(--sans);font-size:.75rem;font-weight:700;color:var(--muted)}
-.vtext p.vline{display:flex;align-items:flex-start;gap:.5rem;margin:0 -.5rem;padding:.3rem .5rem;border-radius:var(--r-field);transition:background-color .2s var(--ease)}
+.vtext p.vline{display:flex;align-items:baseline;gap:.5rem;margin:0;padding:.375rem .5rem;border-radius:var(--r-field);transition:background-color .2s var(--ease)}
 /* Long transcripts (1500 lines): lines off screen are not laid out until they come near (opening took ~2.5x longer). */
 .vtext p.vline{content-visibility:auto;contain-intrinsic-size:auto 3.2em}
 .vtext p.vline:first-child{margin-top:.5rem}
 .vtext p.vline.now{background:color-mix(in srgb,var(--mark-soft) 70%,var(--scr));box-shadow:inset 3px 0 0 var(--mark)}
-.vtext .vt{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:3.25rem;min-height:2.75rem;margin:-.375rem 0;padding:0 .4rem;border:0;border-radius:var(--r-chip);background:none;color:var(--muted);font-family:var(--sans);font-size:.75rem;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer}
+.vtext .vt{flex:none;display:inline-flex;align-items:center;justify-content:flex-start;width:3.25rem;min-height:2.75rem;margin:-.375rem 0;padding:0 .25rem;border:0;border-radius:var(--r-chip);background:none;color:var(--muted);font-family:var(--sans);font-size:.75rem;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer}
 .vtext .vt::before{content:"▶";font-size:.6rem;margin-right:.3rem;color:var(--accent)}
 .vtext .vt:active{background:var(--accent-soft)}
 .vtext p.vline .s{flex:1;min-width:0}
@@ -782,6 +792,12 @@ body.modal-open{overflow:hidden}
 .vtrrow{display:flex;flex-wrap:wrap;gap:.5rem;margin:0}
 .vtrrow .filebtn,.vtrrow .vpaste{font-size:var(--t-sub);padding:.45rem 1rem}
 #vidNew .imptext{min-height:10rem;margin:.5rem 0 0}
+#vidNew .imptext::placeholder{font-family:var(--sans)}
+#vidNew:not([hidden]){animation:vFormIn .2s var(--ease-out)}
+@keyframes vFormIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#vidNew:not([hidden]){animation:none}}
+.vbmhint{margin:.5rem 0 0}
+.vbmhint .linkbtn{padding:0;min-height:2.75rem;font-size:var(--t-sub);color:var(--muted)}
 #vidNew .acts{margin-top:1rem}
 #vMsg{margin:.75rem 0 0;scroll-margin-top:calc(var(--ab) + env(safe-area-inset-top,0px) + 1rem);scroll-margin-bottom:calc(6rem + env(safe-area-inset-bottom,0px))}
 #vMsg:empty{display:none}
@@ -1281,11 +1297,13 @@ section.today{background:var(--grp);border-radius:var(--r-card);padding:1.125rem
 #goalRow .chip{min-height:2.75rem}
 
 /* First-run tour */
-.onb{position:fixed;inset:0;z-index:60;overflow:auto;background:var(--bg);color:var(--ink);overscroll-behavior:contain}
-.onbcard{max-width:30rem;margin:0 auto;padding:calc(2rem + env(safe-area-inset-top,0px)) 1.25rem calc(2rem + env(safe-area-inset-bottom,0px))}
+.onb{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;overflow:auto;background:var(--bg);color:var(--ink);overscroll-behavior:contain;padding:calc(1.5rem + env(safe-area-inset-top,0px)) 1.25rem calc(1.5rem + env(safe-area-inset-bottom,0px))}
+.onbcard{width:100%;max-width:30rem;margin:auto}
 .onbcard h2{font-size:var(--t-title2,1.5rem);margin:.5rem 0 1rem;outline:0}
 .onbcard p,.onbcard li{line-height:1.5}
-.onbcard ul{padding-left:1.25rem}
+.onbcard ul{list-style:none;padding:0;margin:.75rem 0}
+.onbcard li{position:relative;padding-left:1.125rem;margin:.5rem 0}
+.onbcard li::before{content:"";position:absolute;left:0;top:.55em;width:.375rem;height:.375rem;border-radius:50%;background:var(--accent)}
 .onbdots{display:flex;gap:.375rem}
 .onbdots i{width:.5rem;height:.5rem;border-radius:999px;background:var(--fill-2);transition:width .3s var(--ease-out),background-color .3s}
 .onbdots i.on{width:1.25rem}
@@ -1376,7 +1394,7 @@ section.today{background:var(--grp);border-radius:var(--r-card);padding:1.125rem
       <button class="primary" id="goBtn" type="submit" aria-label="Metni hazırla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
     </form>
     <p class="asksub">Türkçe ya da İngilizce yazabilirsin. Metin Wikipedia’dan alınıp seviyene göre yazılır.</p>
-    <div class="notice" id="noSample" hidden><p>Yeni metin hazırlamak ve kelime anlamı almak için bir API anahtarı gerekir. Anahtar olmadan Defter, Tekrar, seviye testi ve bitirdiğin metinler yine açılır.</p> <button class="linkbtn" id="noSampleOpen" type="button">Anahtarı gir</button> · <button class="linkbtn" id="noSampleTour" type="button">Nasıl çalışır?</button></div>
+    <div class="notice" id="noSample" hidden><p>Yeni metin ve kelime anlamları için bir API anahtarı gerekir. Defter, Tekrar ve seviye testi anahtarsız da çalışır.</p> <button class="linkbtn" id="noSampleOpen" type="button">Anahtarı gir</button> · <button class="linkbtn" id="noSampleTour" type="button">Nasıl çalışır?</button></div>
     <div id="topics"><span class="lbl">Fikir lazımsa</span></div>
     <div id="homeRails"></div>
     <div class="bkremind" id="bkRemind" hidden></div>
@@ -1487,10 +1505,12 @@ section.today{background:var(--grp);border-radius:var(--r-card);padding:1.125rem
           <li>Videonun transkriptini (konuşmaların yazılı hali) kopyala. Aşağıda nasıl yapıldığı anlatılıyor.</li>
           <li>İkisini aşağıdaki forma yapıştırıp “Videoyu ekle”ye bas.</li>
         </ol>
-        <div class="acts"><button class="main" id="vGoForm" type="button">Video ekle</button><button id="vGoBm" type="button">Tek dokunuşla ekle (yer imi)</button></div>
+        <div class="acts"><button class="main" id="vGoForm" type="button">Video ekle</button></div>
+        <p class="vbmhint"><button class="linkbtn" id="vGoBm" type="button">Bilgisayarda tek dokunuşla ekle ›</button></p>
       </div>
+      <button class="lrow" id="vAddToggle" type="button" hidden>+ Yeni video</button>
     </section>
-    <section class="vsec" id="vidNew">
+    <section class="vsec" id="vidNew" hidden>
       <h2 id="vFormHead">Yeni video</h2>
       <p class="lvl">İngilizce bir YouTube videosunun bağlantısını ve transkriptini (konuşmaların yazılı hali) ekle. Transkripti sonra da ekleyebilirsin.</p>
       <label class="vfl" for="vUrl"><span class="vstep">1</span> YouTube bağlantısı</label>
@@ -1577,10 +1597,10 @@ section.today{background:var(--grp);border-radius:var(--r-card);padding:1.125rem
     <section class="setsec">
       <h3>Okuma</h3>
       <p class="hint">Yeni metinlerin hangi zorlukta ve ne kadar uzun yazılacağını belirler.</p>
-      <div class="row" id="readerRow"><span class="lbl">Okur seviyen yanlış görünüyorsa düzelt</span><label class="scorein">Puan <input id="readerIn" type="number" min="5" max="95" step="1" inputmode="numeric" aria-label="Okur seviyen"></label><button class="chip" id="readerSet" type="button">Güncelle</button><span class="hint" id="readerMsg" style="flex-basis:100%;margin:0"></span></div>
-      <div class="row" id="levels"><span class="lbl">Yeni metinlerin seviyesi</span><label class="scorein" id="scoreWrap">Puan <input id="scoreIn" type="number" min="5" max="95" step="1" inputmode="numeric" aria-label="Zorluk puanı"></label></div>
+      <div class="row" id="readerRow" hidden><span class="lbl">Okur seviyen yanlış görünüyorsa düzelt</span><label class="scorein">Puan <input id="readerIn" type="number" min="5" max="95" step="1" inputmode="numeric" aria-label="Okur seviyen"></label><button class="chip" id="readerSet" type="button">Güncelle</button><span class="hint" id="readerMsg" style="flex-basis:100%;margin:0"></span></div>
+      <div class="row" id="levels"><span class="lbl">Yeni metinlerin seviyesi</span><div class="lvchips" id="lvChips"></div><div class="scorerow"><label class="scorein" id="scoreWrap">Puan (0–100) <input id="scoreIn" type="number" min="5" max="95" step="1" inputmode="numeric" aria-label="Zorluk puanı"></label></div></div>
       <div class="row" id="lens"><span class="lbl">Uzunluk</span></div>
-      <div class="row"><button class="chip" id="setPt" type="button">Seviye testini yap</button></div>
+      <div class="row"><button class="ptrow" id="setPt" type="button">Seviye testini yap</button></div>
     </section>
     <section class="setsec" id="goalBox">
       <h3>Tekrar ve günlük hedef</h3>
@@ -1988,7 +2008,7 @@ function unitLevelLabel(u) {
   const wi = wordInfo(ws[0]);
   const l = wi ? wi.l : 0;
   const list = !l ? "liste dışı"
-    : wi.cog ? `${LV[wi.listL - 1]}, Türkçede de var` : LV[l - 1] + (wi.freq ? " (sıklığa göre tahmin)" : "");
+    : wi.cog ? `${LV[wi.listL - 1]}, Türkçede de var` : LV[l - 1] + (wi.freq ? " · tahmini" : "");
   const awl = isAwl(ws[0]) ? ", akademik" : "";
   // The list gives a word's easiest meaning, so a meaning can only be harder than that, never easier.
   if (sl && (!l || sl > l)) return `${l ? "kelime " + list : "listede yok"}, bu anlamıyla ${sense}${awl}`;
@@ -2803,21 +2823,21 @@ function renderGauge() {
   g.append(head, track, labels, leg);
 }
 function renderLevels() {
-  const box = $("#levels");
-  box.querySelectorAll(".chip").forEach((c) => c.remove());
+  const chips = $("#lvChips") || $("#levels");
+  chips.querySelectorAll(".chip").forEach((c) => c.remove());
   const s = state.settings;
-  const mk = (label, pressed, fn) => { const b = el("button", "chip", label); b.type = "button"; b.setAttribute("aria-pressed", String(pressed)); b.onclick = fn; box.append(b); };
+  const mk = (label, pressed, fn) => { const b = el("button", "chip", label); b.type = "button"; b.setAttribute("aria-pressed", String(pressed)); b.onclick = fn; chips.append(b); };
   const custom = s.mode === "manual" && typeof s.manualScore === "number";
   mk("Otomatik", s.mode === "auto", () => { s.mode = "auto"; s.manualScore = null; renderLevels(); saveSettings(); });
   MANUAL.forEach((l) => mk(l, s.mode === "manual" && !custom && s.manual === l, () => {
     s.mode = "manual"; s.manual = l; s.manualScore = null;
     renderLevels(); saveSettings();
   }));
-  box.append($("#scoreWrap"));
   const rl = readerLevel();
   const inp = $("#scoreIn");
   inp.value = custom ? s.manualScore : "";
   inp.placeholder = String(round(rl));
+  inp.classList.toggle("is-auto", !custom);
   renderGauge();
   const lb = $("#lens");
   lb.querySelectorAll(".chip").forEach((c) => c.remove());
@@ -3281,10 +3301,10 @@ function setAppbar(view) {
     acts.append(abButton("Yeni metin", AB_ICON.plus, quickAdd), abButton("Ayarlar", AB_ICON.settings, openSettings));
   } else if (view === "library") {
     title.textContent = VIEW_TITLES.library;
-    acts.append(abButton("Kendi metnini ekle", AB_ICON.plus, quickAdd));
+    acts.append(abButton("Kendi metnini ekle", AB_ICON.plus, quickAdd), abButton("Ayarlar", AB_ICON.settings, openSettings));
   } else if (view === "video") {
     title.textContent = VIEW_TITLES.video;
-    acts.append(abButton("Yeni video ekle", AB_ICON.plus, quickAdd));
+    acts.append(abButton("Yeni video ekle", AB_ICON.plus, quickAdd), abButton("Ayarlar", AB_ICON.settings, openSettings));
   } else if (view === "reader" && state.doc) {
     const d = state.doc;
     title.textContent = d.title;
@@ -3301,7 +3321,10 @@ function setAppbar(view) {
   } else if (view === "tree") {
     const r = byId(state.treeRoot);
     title.textContent = r ? r.title : VIEW_TITLES.tree;
-  } else title.textContent = VIEW_TITLES[view] || "";
+  } else {
+    title.textContent = VIEW_TITLES[view] || "";
+    if (ROOTS.includes(view)) acts.append(abButton("Ayarlar", AB_ICON.settings, openSettings));
+  }
   syncAppbarScroll();
 }
 // Compact title and hairline: once the screen's own title (its h1) has scrolled under the bar; else after 24 px.
@@ -3829,19 +3852,48 @@ function cleanUnits(arr) {
     }));
 }
 // retry (optional): a "Tekrar dene" button under the message.
-function showHomeNotice(msg, retry) {
+function showHomeNotice(msg, retry, code) {
   let n = $("#homeNotice");
   if (!n) { n = el("div", "notice"); n.id = "homeNotice"; n.setAttribute("role", "alert"); $("#home .asksub").after(n); }
-  n.textContent = msg;
-  if (retry) {
-    const acts = el("div", "acts"), b = el("button", "main", "Tekrar dene");
+  n.innerHTML = "";
+  const isAcc = code && ACCOUNT_ERRORS.includes(code);
+  const text = code === "no_credit"
+    ? "Anthropic hesabında kredi kalmamış. Bakiye yükledikten ya da başka bir anahtar girdikten sonra yeniden deneyebilirsin."
+    : msg;
+  const top = el("div", "nhead");
+  const x = el("button", "x", "×");
+  x.type = "button";
+  x.setAttribute("aria-label", "Kapat");
+  x.onclick = () => n.remove();
+  top.append(el("p", null, text), x);
+  n.append(top);
+  const acts = el("div", "acts");
+  if (code === "no_credit") {
+    const a = el("a", "main", "Bakiye yükle ↗");
+    a.href = "https://console.anthropic.com/settings/billing";
+    a.target = "_blank"; a.rel = "noopener";
+    const ch = el("button", null, "Anahtarı değiştir");
+    ch.type = "button";
+    ch.onclick = () => { n.remove(); $("#noSampleOpen").click(); };
+    acts.append(a, ch);
+  } else if (isAcc) {
+    if (code === "bad_key" || code === "no_key") {
+      const ch = el("button", "main", "Anahtarı değiştir");
+      ch.type = "button";
+      ch.onclick = () => { n.remove(); $("#noSampleOpen").click(); };
+      acts.append(ch);
+    }
+  } else if (retry) {
+    const b = el("button", "main", "Tekrar dene");
     b.type = "button";
     b.onclick = () => { n.remove(); retry(); };
     acts.append(b);
-    n.append(acts);
   }
+  if (acts.children.length) n.append(acts);
 }
 
+const syncGoBtn = () => $("#goBtn")?.classList.toggle("is-empty", !$("#topic").value.trim());
+$("#topic").addEventListener("input", syncGoBtn);
 $("#askForm").onsubmit = (ev) => { ev.preventDefault(); const t = $("#topic").value.trim(); if (t) askTopic(t); };
 // A topic already read: offer that text first; a new one is written only if the reader asks again.
 function askTopic(topic, force) {
@@ -3890,10 +3942,10 @@ async function generate(topic, ctx) {
   const ctl = (state.ctl = new AbortController());
   const left = () => state.ctl !== ctl || $("#loading").hidden;
   // A branch that cannot be written: back to the screen the reader came from (text or tree), the reason in a toast.
-  const fail = (msg) => {
+  const fail = (msg, code) => {
     if (left()) return;
     if (ctx) { if (nav.stack.length > 1) { nav.stack.pop(); const e = nav.stack[nav.stack.length - 1]; nav.restoring = true; try { e.restore(); } finally { nav.restoring = false; } } else openDoc(ctx.parent); if (msg) toast(msg, 6000); }
-    else { show("home"); if (msg) showHomeNotice(msg, retryable ? () => askTopic(topic, true) : null); }
+    else { show("home"); if (msg) showHomeNotice(msg, retryable ? () => askTopic(topic, true) : null, code); }
   };
   let retryable = false;
   const t0 = Date.now();
@@ -3965,7 +4017,7 @@ async function generate(topic, ctx) {
     openDoc(d);
   } catch (e) {
     retryable = !(e && e.code === "cancelled");
-    fail(e && e.code === "cancelled" ? "" : errorCopy(e, "Metin"));
+    fail(e && e.code === "cancelled" ? "" : errorCopy(e, "Metin"), e && e.code);
   }
 }
 
@@ -5387,9 +5439,9 @@ function renderTodayAction() {
     box.append(reviewBtn());
     return false;
   }
-  const b = el("button", "primary", "Yeni metin hazırla");
+  const b = el("button", "primary", state.sample ? "Yeni metin hazırla" : "API anahtarını gir");
   b.type = "button";
-  b.onclick = () => focusField($("#topic"));
+  b.onclick = () => state.sample ? focusField($("#topic")) : $("#noSampleOpen").click();
   box.append(b);
   return false;
 }
@@ -6250,12 +6302,15 @@ function progressStats() {
     week: { texts: wTexts, reviews: wReviews, words: weeks[7].n },
   };
 }
-function weekSentence(w) {
+function weekSentence(w, streak) {
   const p = [];
   if (w.texts) p.push(`${nfmt(w.texts)} metin okudun`);
   if (w.reviews) p.push(`${nfmt(w.reviews)} kelime tekrar ettin`);
   if (w.words) p.push(`${nfmt(w.words)} yeni kelime ekledin`);
-  if (!p.length) return "Bu hafta henüz bir şey yapmadın. Bugün küçük bir adımla başla: bir metin oku ya da birkaç kelime tekrar et.";
+  if (!p.length) {
+    if (streak > 0) return `Yeni hafta başladı · serin ${nfmt(streak)} gün.`;
+    return "Bu hafta henüz bir şey yapmadın. Bugün küçük bir adımla başla: bir metin oku ya da birkaç kelime tekrar et.";
+  }
   return `Bu hafta ${p.length > 1 ? p.slice(0, -1).join(", ") + " ve " + p[p.length - 1] : p[0]}.`;
 }
 function progCard(title, ...kids) {
@@ -6333,7 +6388,7 @@ function renderProgress() {
     progStat(nfmt(s.level), "okur seviyen"),
   );
   if (s.videoMin > 0) hero.append(progStat(nfmt(s.videoMin), "dakika video"));
-  box.append(hero, progCard("Bu hafta", el("p", "progweek", weekSentence(s.week))), progCard("Son 12 hafta", heatEl(s.heat)), progCard("Okur seviyen", trendEl(s.trend)));
+  box.append(hero, progCard("Bu hafta", el("p", "progweek", weekSentence(s.week, s.streak))), progCard("Son 12 hafta", heatEl(s.heat)), progCard("Okur seviyen", trendEl(s.trend)));
   const bars = progCard("Haftalık yeni kelime");
   if (!s.weeks.some((w) => w.n)) bars.append(el("p", "empty", "Son 8 haftada Defter’e kelime eklemedin. Okurken bilmediğin bir kelimeye dokunduğunda burada görünür."));
   bars.append(barsEl(s.weeks));
@@ -7521,6 +7576,9 @@ function vMsg(t, err, field) {
   m.textContent = t || "";
   m.className = err ? "err" : "hint";
   if (!t || $("#video").hidden) return;
+  $("#vidNew").hidden = false;
+  const tog = $("#vAddToggle");
+  if (tog) tog.hidden = true;
   const f = field && $(field);
   if (f) try { f.focus({ preventScroll: true }); } catch (e) {}
   if (m.scrollIntoView) m.scrollIntoView({ block: "nearest" });
@@ -7638,6 +7696,8 @@ function renderVideos() {
     ul.append(li);
   });
   $("#vidEmpty").hidden = state.videos.length > 0;
+  const tog = $("#vAddToggle");
+  if (tog) tog.hidden = !state.videos.length || !$("#vidNew").hidden;
 }
 $("#vidSearch").addEventListener("input", () => renderVideos());
 $("#vidEmpty").prepend(emptyArt("vid"));
@@ -7647,10 +7707,16 @@ $("#vidSort").addEventListener("change", (e) => { state.vSort = e.target.value; 
 // "Video ekle": to the form, with the cursor in the link field.
 function vToForm() {
   const f = $("#vidNew");
-  if (f && f.scrollIntoView) f.scrollIntoView({ block: "start" });
+  if (f) {
+    f.hidden = false;
+    const tog = $("#vAddToggle");
+    if (tog) tog.hidden = true;
+    if (f.scrollIntoView) f.scrollIntoView({ block: "start" });
+  }
   try { $("#vUrl").focus({ preventScroll: true }); } catch (e) {}
 }
 $("#vGoForm").onclick = () => vToForm();
+$("#vAddToggle").onclick = () => vToForm();
 // Marked watched / unwatched by hand. Unmarking a video that stands at its end starts it from the beginning.
 function vMarkDone(v, done) {
   v.finished = !!done;
@@ -7778,6 +7844,9 @@ function vFormClear() {
   $("#vFormHead").textContent = "Yeni video";
   $("#vGo").textContent = "Videoyu ekle";
   $("#vCancel").hidden = true;
+  $("#vidNew").hidden = true;
+  const tog = $("#vAddToggle");
+  if (tog) tog.hidden = !state.videos.length;
   vMsg("");
   vFormRefresh();
 }
@@ -7863,6 +7932,9 @@ function vEdit(id) {
   const v = vById(id);
   if (!v) return;
   showVideos();
+  $("#vidNew").hidden = false;
+  const tog = $("#vAddToggle");
+  if (tog) tog.hidden = true;
   state.vEdit = id;
   const raw = vRawOf(v);
   state.vEditRaw = raw;
@@ -7878,6 +7950,9 @@ function vEdit(id) {
 }
 // A question under the form with its own buttons (same video added twice).
 function vAsk(msg, btns) {
+  $("#vidNew").hidden = false;
+  const tog = $("#vAddToggle");
+  if (tog) tog.hidden = true;
   const m = $("#vMsg");
   m.className = "err";
   m.textContent = msg;
@@ -7887,6 +7962,9 @@ function vAsk(msg, btns) {
   if (m.scrollIntoView) m.scrollIntoView({ block: "nearest" });
 }
 async function addVideo() {
+  $("#vidNew").hidden = false;
+  const tog = $("#vAddToggle");
+  if (tog) tog.hidden = true;
   const btn = $("#vGo");
   if (btn.disabled) return;
   const ed = state.vEdit ? vById(state.vEdit) : null;
@@ -8072,6 +8150,9 @@ async function vaddDecode(s) {
 const vaddRaw = (d) => d.lines.map((l) => fmtTime(l[0]) + "\n" + l[1]).join("\n");
 // Opens the Video tab and puts the form's link, title and transcript from the payload (so nothing is lost when saving is not possible).
 function vaddFill(d, raw) {
+  $("#vidNew").hidden = false;
+  const tog = $("#vAddToggle");
+  if (tog) tog.hidden = true;
   $("#vUrl").value = "https://www.youtube.com/watch?v=" + d.id;
   $("#vTitle").value = d.title;
   $("#vTr").value = raw;
@@ -10452,7 +10533,8 @@ $("#impOpen").onclick = impOpenView;
 function quickAdd() {
   const v = document.body.dataset.view;
   if (v === "library") { impOpenView(); return; }
-  focusField(v === "video" ? $("#vUrl") : $("#topic"));
+  if (v === "video") { vToForm(); return; }
+  focusField($("#topic"));
 }
 $("#fab").onclick = quickAdd;
 // Breadcrumbs for the diagnostics log: did the tap reach the file field, and did a file come back?
@@ -10925,8 +11007,8 @@ Reply with only this JSON:
 }
 function lvlLine(d) {
   const sc = `${round(state.m.score)} (${state.m.score >= 100 ? "liste dışı" : scoreName(state.m.score)})`;
-  if (!d.importId) return `Hedef ${d.target}, metin puanı ${sc}`;
-  if (d.mode === "adapt") return `Seviyene uyarlanmış: hedef ${d.target}, metin puanı ${sc}`;
+  if (!d.importId) return `Seviye: ${sc}`;
+  if (d.mode === "adapt") return `Seviyene uyarlandı · ${sc}`;
   // The score is only final once the section's technical terms are known; before that it would jump.
   if (!d.unitsReady && prepFailed.has(d.id)) return `Orijinal metin, puanı yaklaşık ${sc}. Konu terimleri ayrılamadı${state.sample ? "; metni yeniden açınca tekrar denenir" : " (API anahtarı gerekiyor)"}.`;
   if (!d.unitsReady && prepping.has(d.id)) return "Orijinal metin, puan hesaplanıyor…";
@@ -11121,6 +11203,7 @@ function setupKeyBox() {
     state.sample = has ? (state.sample || makeSample()) : null;
     $("#noSample").hidden = has;
     $("#goBtn").disabled = !has;
+    syncGoBtn();
     $("#keyState").textContent = has ? "Kayıtlı bir anahtar var." : "Henüz anahtar girilmedi. Anahtar olmadan metin hazırlanamaz; Defter, Tekrar ve seviye testi çalışır.";
     $("#keyDel").disabled = !has;
   };
@@ -11134,8 +11217,17 @@ function setupKeyBox() {
     $("#keyState").textContent = "Kaydedildi. Anahtar deneniyor…";
     verifyKey(v).then((r) => {
       if (getKey() !== v) return;
-      $("#keyState").textContent = KEY_CHECK[r] || KEY_CHECK.unknown;
-      if (r === "bad") haptic("warn");
+      if (r === "bad") {
+        const st = $("#keyState");
+        st.textContent = "Anthropic bu anahtarı kabul etmedi. Kopyalarken eksik kalmış olabilir: ";
+        const a = el("a", null, "console.anthropic.com");
+        a.href = "https://console.anthropic.com/settings/keys";
+        a.target = "_blank"; a.rel = "noopener";
+        st.append(a, "’dan yeniden kopyalayıp yapıştır.");
+        haptic("warn");
+      } else {
+        $("#keyState").textContent = KEY_CHECK[r] || KEY_CHECK.unknown;
+      }
     });
   };
   $("#keyDel").onclick = () => { try { localStorage.removeItem(KEY_LS); } catch (e) {} sync(); };
@@ -11606,10 +11698,10 @@ function renderOnb() {
     h.textContent = "Dal’a hoş geldin";
     const ul = el("ul");
     ["Bir konu yaz; Wikipedia’dan seviyene uygun bir İngilizce metin hazırlanır.",
-      "Bilmediğin kelimeye dokun: anlamı çıkar ve kelime Defter’ine girer.",
-      "Defter’deki kelimeler doğru günlerde Tekrar’a gelir. Her gün biraz okuyunca serin büyür."].forEach((t) => ul.append(el("li", null, t)));
+      "Bilmediğin kelimeye dokun: anlamı çıkar ve kelime Defterine girer.",
+      "Defter’deki kelimeler doğru günlerde Tekrar’a gelir. Her gün okuyunca serin uzar."].forEach((t) => ul.append(el("li", null, t)));
     card.append(el("p", null, "Dal, İngilizceyi okuyarak öğrenmen için seviyene göre metin hazırlar."), ul);
-    btn("Başlayalım", go(1), true);
+    btn("Devam", go(1), true);
     btn("Atla", () => onbClose());
   } else if (st === 1) {
     h.textContent = "Bir API anahtarı gerekiyor";

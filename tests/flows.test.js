@@ -41,7 +41,7 @@ suite("Akış: metin üretme ve okuma", (t) => {
     await generateFromHome("Frankfurt Okulu");
     assert(visible("reader"), "reader shown: " + (Q("#homeNotice") && Q("#homeNotice").textContent));
     assert(Q("#article h1").textContent.includes("Frankfurt School"), "title");
-    assert(Q("#article .lvl").textContent.startsWith("Hedef"), "level line");
+    assert(Q("#article .lvl").textContent.startsWith("Seviye:"), "level line");
     eq(callsOf("draft").length, 1, "one draft"); eq(callsOf("draft")[0].model, "claude-haiku-5-5");
     assert(callsOf("draft")[0].prompt.includes("# Frankfurt School"), "source given to the model");
     noScriptErrors();
@@ -282,7 +282,7 @@ suite("Akış: kendi metnini getir", (t) => {
     b.click();
     await waitFor(() => visible("reader") && A("state.doc.mode") === "adapt", "adapted", 15000);
     eq(callsOf("adapt")[0].model, "claude-haiku-5-5");
-    assert(Q("#article .lvl").textContent.startsWith("Seviyene uyarlanmış"), "adapt line");
+    assert(Q("#article .lvl").textContent.startsWith("Seviyene uyarlandı"), "adapt line");
     assert(Q("#article .text").textContent.includes("adapted first paragraph"), "adapted text shown");
   });
   t("Orijinal'e geri dönüş", async () => {
