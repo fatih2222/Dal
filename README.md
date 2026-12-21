@@ -1,4 +1,6 @@
-# Dal
+<img src="icons/dal.svg" alt="" width="72" height="72">
+
+# Dal 1.0
 
 Türkçe konuşan okurlar için seviyeye göre İngilizce okuma uygulaması.
 Merak ettiğin bir konuyu yazarsın; Dal, Wikipedia'dan kaynak bulup metni senin okuma seviyende yeniden yazar.
@@ -20,6 +22,11 @@ Telefonda Chrome'la aç, menüden "Ana ekrana ekle" de; uygulama gibi açılır 
 - **Seviye:** okuduğun metinlerdeki dokunuşlardan hesaplanır; 4 dakikalık kelime testiyle de belirlenebilir.
 - **Görünüm:** yazı boyu, satır aralığı; Açık, Koyu, Sepya, Akşam ve kendi renklerinle Özel tema.
 - **Video:** YouTube videosunu transkriptiyle birlikte izleyip oku; kelimelere dokunarak Defter'e ekle (aşağıda).
+- **Sesli okuma:** metni ve kelimeleri telefonun İngilizce sesiyle dinle (ücretsiz, internetsiz).
+- **Boşluk doldurma ve anlama soruları:** Tekrar'da kelime kendi cümlesinde boşluklu sorulur; her yeni metnin sonunda
+  3 kısa anlama sorusu çıkar.
+- **İlerleme ve yedek:** seri, günlük hedef, ısı haritası; Ayarlar → Veri ve yedek ile tek dosyalık yedek, geri yükleme ve
+  başka cihazdan birleştirme.
 
 ## Video sekmesi
 
@@ -40,7 +47,8 @@ YouTube videosunu transkriptiyle birlikte izleyip okuyabilirsin.
 ## Kurulum notları
 
 - Metin hazırlamak için kendi Anthropic API anahtarın gerekir. Anahtar yalnızca senin tarayıcında saklanır,
-  hiçbir sunucuya Anthropic dışında gönderilmez. Ayarlar → API anahtarı.
+  hiçbir sunucuya Anthropic dışında gönderilmez. Ayarlar → API anahtarı. Kaydedince ücretsiz bir denemeyle
+  anahtarın çalışıp çalışmadığı söylenir; bakiye bitince de açık bir mesaj çıkar.
 - Metinler Claude Haiku 5.5 ile yazılır (metin başına yaklaşık yarım sent); taranmış sayfa ve fotoğraflar
   Claude Sonnet 5.5 ile okunur.
 - Verilerin (metinler, Defter, ayarlar) yalnızca bu cihazdaki tarayıcıda durur.
@@ -55,6 +63,7 @@ py -m http.server 8765
 
 - Uygulama: http://localhost:8765/
 - Testler: http://localhost:8765/tests/run.html (gerçek API'ye istek gönderilmez; cevaplar sahte, ayrı veritabanı kullanılır)
+- Simgeler: `icons/dal.svg` (ve maskable sürümü) değişirse `node scripts/make-icons.mjs` PNG'leri yeniden üretir.
 - Zorluk puanı ölçümü ve kelime verisi: [bench/README.md](bench/README.md)
 
 ## Kaynaklar ve lisanslar
@@ -64,4 +73,4 @@ py -m http.server 8765
 - Kelime sıklıkları: wordfreq 3.1 (CC BY-SA 4.0).
 - Ölçüm derlemi: OneStopEnglish (Vajjala ve Lučić 2018, CC BY-SA 4.0); depoya eklenmez.
 - Metin kaynağı: Wikipedia (CC BY-SA 4.0); her metnin sonunda kaynak maddeler gösterilir.
-- Yazı tipleri: Atkinson Hyperlegible ve Literata (SIL Open Font License).
+- Yazı tipi: Literata (SIL Open Font License); arayüzde telefonun kendi yazı tipi.

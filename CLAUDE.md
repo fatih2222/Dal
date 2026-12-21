@@ -30,16 +30,16 @@ push yine yalnız "Yükle" ile, API anahtarı hiçbir yere yazılmaz, API harcay
 4. Claude Code alt ajanları (Claude planı) yalnız bu uygulamanın araçları gerektiğinde (tarayıcı paneli, test sayfası) ya da Google
    kotası bittiğinde; **Opus/Fable alt ajanları ve Antigravity üzerinden Opus yalnızca kullanıcı isterse.**
 - **`agy` yalnızca kullanıcının kendi kabuğunda çalışır** (terminal aracı, `run_in_terminal`); bu uygulamanın Bash'inde asla —
-  `agy` ve Google girişi orada görünmez. Not Uygulaması'ndaki `scripts\agy.cmd <model> <plan|auto>` sarmalayıcısı ve işçi izin
-  dosyası Dal'da henüz yok; gerekirse önce o projedekine bakarak Dal'a uyarla. `.agy/` gitignore'a eklenmeli (henüz eklenmedi).
+  `agy` ve Google girişi orada görünmez. Sarmalayıcı `scripts\agy.cmd <model> <plan|auto>` (depoda), işçi kuralları `AGENTS.md`;
+  `.agy/` gitignore'da.
 - Uzun ana bağlam en büyük Claude maliyeti: her iş için taze oturum tercih et.
 
 ## Dosyalar
 - `index.html` — uygulamanın tamamı (CSS + HTML + JS, ~370 KB; kelime verileri içinde).
 - `sw.js` — service worker. `VERSION` değişirse telefonda iki kez aç-kapa gerekir; sadece `index.html` değişirse bir kez yeterli.
   `tests/` ve `bench/` önbelleğe alınmaz. Sayfa her açılışta ağdan taze alınır (çevrimdışıyken önbellekten).
-- `manifest.webmanifest`, `icons/` — PWA. `README.md` — depo tanıtımı (Türkçe).
-- `tests/run.html` (+ `harness.js`, `unit.test.js`, `flows.test.js`) — çevrimdışı test paketi (şu an 368 test). Sahte Claude ve Wikipedia
+- `manifest.webmanifest`, `icons/` — PWA. Logo kaynağı `icons/dal.svg` + `icons/dal-maskable.svg`; PNG'ler `node scripts/make-icons.mjs` ile (Chrome gerekir). `README.md` — depo tanıtımı (Türkçe).
+- `tests/run.html` (+ `harness.js`, `unit.test.js`, `flows.test.js`) — çevrimdışı test paketi (sayı en alttaki bölümde). Sahte Claude ve Wikipedia
   cevapları kullanır, API harcamaz. Uygulamayı `?test` ile açar: ayrı IndexedDB (`dal-test`) ve ayrı anahtar alanı (`dal-api-key-test`).
 - `bench/run.html` — zorluk puanı ölçümü (OneStopEnglish, 189 haber × 3 seviye). Veri `bench/data/` içinde, gitignore'da;
   indirme ve yeniden üretme `bench/README.md`'de. `bench/build_*.py` betikleri `index.html` içindeki veri sabitlerini üretir.
@@ -208,3 +208,18 @@ yarı-yarı sınamada Spearman 0,67→0,70, üçlü %94→%98 veriyor; puanın a
 - Antigravity işçi düzeni Dal'da kuruldu: `scripts\agy.cmd <model> <plan|auto>`, `scripts/agy-worker-settings.json`, `AGENTS.md`,
   sözdizimi kontrolü `node scripts/check.mjs` (tek `<style>` kuralını da denetler). Bu turda 4 Hydrogen işi ≈ Gemini haftalığının %2'si.
 - Testler 381 (speech/cloze/quiz.test.js eklendi).
+
+## Dal 1.0 — final sürüm (2026-12-21)
+- Kullanıcı aktif geliştirmeyi bıraktı; bundan sonra yalnız bulduğu hataların düzeltmesi. Tasarım Apple yönünde kaldı (yeniden tasarım yok, cila).
+- Sürüm: `APP_VERSION` ("1.0") + `APP_DATE`, Ayarlar → Hakkında (`#aboutBox`, `#appVer`; "Başlangıç turunu göster" orada). `sw.js` `dal-v7`.
+- Logo: açık kitaptan filizlenen dal, kehribar yapraklar, Apple mavisi degrade. `icons/`: icon-192/512 (any, yuvarlak köşeli),
+  maskable-192/512 (tam zemin, %82 güvenli alan), apple-touch-icon (180), favicon-32, dal.svg (favicon). Manifest tema #F2F2F7.
+- API anahtarı kaydedilince ücretsiz deneme: `verifyKey()` → `GET /v1/models` (para harcamaz), `KEY_CHECK` mesajları.
+- Hatalar: `makeSample` 400 "credit balance" → `no_credit`, 404 → `not_found`, 5xx → `server`; `errorCopy` Türkçe karşılıklar.
+  `ACCOUNT_ERRORS` (no_key/bad_key/no_credit/forbidden) `topicHints`/`chooseArticles`'ta yutulmaz (önce "madde bulunamadı" görünüyordu).
+- Anahtarsız konu gönderilince Ayarlar anahtar kutusunda açılır; `#homeNotice` konu kutusunun hemen altında; toast satır kırar.
+- Cila: Kitaplık kartında çöp kutusu simgesi (iki dokunuş korunur, `TRASH_SVG`), Defter'de boş ilerleme çubuğu gizli, Tekrar açıklaması
+  `details.rvhow` içinde, kart Türkçesi kelimenin altında, Defter rozeti nötr (`#nbCount`), hedef seçenekleri sayı+birim, %0 halkada nokta yok.
+- Testler: `tests/final.test.js`; `run.html?only=<suite adı parçası>` tek bölümü çalıştırır. Toplam 389.
+- Ekran görüntüleri: `shots/final/before`, `shots/final/after` (örnek veriyle, 412×915).
+
