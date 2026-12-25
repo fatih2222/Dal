@@ -1039,9 +1039,9 @@ body.vfs-on{overflow:hidden}
   .bar i{animation:none;width:100%;opacity:.5}
 }
 
-/* ---------- Home ("Oku"): date + large title, the Bugün card, the topic field, lists ---------- */
-.home .hello{margin:.5rem 0 0;color:var(--muted);font-size:var(--t-foot);font-weight:600;letter-spacing:.02em;text-transform:uppercase}
-.home h1{margin-top:0}
+/* ---------- Home ("Oku"): large title + date, the Bugün card, the topic field, lists ---------- */
+.home .hello{margin:0 0 .875rem;color:var(--muted);font-size:var(--t-foot);font-weight:600;letter-spacing:.02em;text-transform:uppercase}
+.home h1{margin-bottom:.125rem} /* the date follows it, so every tab's title sits at the same height */
 /* Section headers inside a screen: Title3, bold, with an optional "Tümü" on the right. */
 .sech,.rail h2,#topics .lbl{font-family:var(--sans);font-size:var(--t-title3);font-weight:700;letter-spacing:-.012em;line-height:1.25;color:var(--ink);margin:0;text-transform:none}
 .home .sech{margin:2rem 0 .625rem .125rem}
@@ -1415,8 +1415,8 @@ section.today{background:var(--grp);border-radius:var(--r-card);padding:1.125rem
 <main class="wrap">
   <div class="notice robanner" id="roBanner" role="alert" hidden><p id="roText"></p><div class="acts"><button class="main" id="roTake" type="button">Burada devam et</button></div></div>
   <section class="home" id="home">
-    <p class="hello" id="homeDate"></p>
     <h1>Bugün</h1>
+    <p class="hello" id="homeDate"></p>
     <section class="today" id="daily" hidden>
       <div class="tdtop">
         <div class="ring" id="dRing" aria-hidden="true"><svg viewBox="0 0 44 44"><circle class="rt" cx="22" cy="22" r="18.5"/><circle class="rf" id="dBar" cx="22" cy="22" r="18.5" pathLength="100"/></svg><span class="rk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>

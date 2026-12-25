@@ -46,6 +46,18 @@ suite("Cila: titreşim, iskelet, boş ekran, kutlama", (t) => {
     });
     assert(Q("#libEmpty .eart") && Q("#vidEmpty .eart"), "art in library and video empty states");
   });
+  t("beş sekmenin başlığı aynı yükseklikte durur", async () => {
+    const tops = [];
+    for (const v of A("ROOTS")) {
+      Q(`#tabs [data-v="${v}"]`).click();
+      await waitFor(() => !Q("#" + v).hidden && Q(`#${v} h1`), v + " open");
+      Q("#" + v).getAnimations().forEach((x) => x.finish());
+      W.scrollTo(0, 0);
+      tops.push(Math.round(Q(`#${v} h1`).getBoundingClientRect().top + W.scrollY));
+    }
+    eq(new Set(tops).size, 1, "title tops " + tops.join(", "));
+    Q('#tabs [data-v="home"]').click();
+  });
   t("kutlama: konfeti oluşur ve kaldırılır", async () => {
     A("confetti()");
     const reduced = W.matchMedia("(prefers-reduced-motion: reduce)").matches;

@@ -55,7 +55,7 @@ Hâlâ söylediği, bu turda yapılmayanlar (sonraki tur adayı):
 - Tekrar rozeti "Bilemedim"de de azalıyor.
 - Oku'da tekrar bekliyorsa yarım metin ekranda görünmüyor (tek ana eylem kuralı gereği; tasarım kararı).
 - Kelime kartı açılışı kayıtta tek karede görünüyor (CSS'te 250 ms geçiş var; telefonda bakılmalı).
-- Ekranlar arası başlık yüksekliği farkı (Oku'da tarih satırı var).
+- ~~Ekranlar arası başlık yüksekliği farkı~~ → yapıldı (2026-12-25): tarih başlığın altında.
 
 ## Telefonda bakılacaklar
 Kart açılış/çevirme ve yükseklik geçişi, karartma; Tekrar geçişleri; okurken alt çubuğun gizlenmesi ve geri tuşu; koyu temada Ayarlar;
