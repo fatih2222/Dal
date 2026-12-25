@@ -40,7 +40,7 @@ Claude planı dar, koru. Ana oturum planlar, diff'i inceler, testleri çalışt�
 ## Çalıştırma ve doğrulama
 - Yerel sunucu: `preview_start` ile `dal` (`py -m http.server 8765`). Söz dizimi kontrolü: `node scripts/check.mjs`.
 - Testler: `http://localhost:8765/tests/run.html?r=<sayı>`; `window.__T.done` olana kadar bekle, `__T.passed` / `__T.failed` oku.
-  `?only=<bölüm adı parçası>` tek bölümü çalıştırır. API harcamaz (sahte cevaplar, ayrı veritabanı).
+  `?only=<bölüm adı parçası>` tek bölümü çalıştırır (uygulamayı açan bölüm de seçilmezse "Akış" ve uygulama koduna dayanan testler çöker; o zaman hepsini çalıştır). API harcamaz (sahte cevaplar, ayrı veritabanı).
   **Tarayıcı paneli görünür olmalı**; gizliyken PDF ve video zamanlama testleri takılır, o zaman bir kez daha çalıştır.
 - Elle denemede `127.0.0.1:8765` kullan; `localhost` test paketiyle veritabanını ve yazma kilidini paylaşır.
 - Push sonrası: `curl` ile `https://fatih2222.github.io/Dal/index.html?n=<rastgele>` içinde yeni kodu ara, sonra canlı test

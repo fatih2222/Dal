@@ -12,6 +12,7 @@ Test sayıları yazıldıkları günündür.
   (`output_config.format`) kullanır. Modeller `TIERS`: `default` ve `quick` = `claude-haiku-5-5`; `vision` (taranmış sayfa/fotoğraf
   okuma) = `claude-sonnet-5-5` (sunucu tarafı fallback başlığıyla). Haiku seçimi 20 metinlik karşılaştırmaya dayanıyor: seviye
   isabeti Sonnet'e yakın, maliyet ~1/10 (metin başına ~0,5 sent).
+  Görsel okuma Sonnet 5.5'te: kullanıcı Haiku 5.5'i denedi, en verimlisi bu çıktı. Yeni bir Haiku çıkarsa aynı sayfalarda karşılaştır.
 - **Metin üretimi:** konu → `wikiSource()`: dal başlığıysa doğrudan madde; değilse `topicHints` (Haiku) → `wikiCandidates`
   (gerçek Wikipedia adayları, açıklamalarıyla) → `chooseArticles` (Haiku seçer; uygun yoksa seçenek önerilir) → `pickSections`
   (konuyla ilgili bölümler, en fazla 3000 kelime) → `genPrompt` ("kendi sözlerinle yaz") → `reviseToTarget` (puan hedeften >4
