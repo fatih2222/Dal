@@ -2081,10 +2081,10 @@ const writesBlocked = () => !!(state.readOnly || state.frozen);
 // only right after their own tap or typing (not for the app's background saves).
 let lastInputAt = 0;
 ["click", "change", "keydown"].forEach((t) => document.addEventListener(t, () => { lastInputAt = Date.now(); }, true));
-// Adaptation costs money and its result is not saved in a second window: refuse there, with the reason.
+// Generating a text or adapting a book part costs money and its result is not saved in a second window: refuse there.
 function roBlocked() {
   if (!state.readOnly) return false;
-  toast("Dal başka bir pencerede açık; burada uyarlama yapılmaz (sonucu kaydedilmez, para boşa gider). Üstteki “Burada devam et” ile bu pencereye geç.", 5000);
+  toast("Dal başka bir pencerede açık; burada metin hazırlanmaz ya da uyarlama yapılmaz (sonucu kaydedilmez, para boşa gider). Üstteki “Burada devam et” ile bu pencereye geç.", 5000);
   return true;
 }
 function roNote() {
@@ -2095,23 +2095,33 @@ function roNote() {
   return Promise.resolve();
 }
 function localDb() {
-  const opened = new Promise((res, rej) => {
+  const open = () => new Promise((res, rej) => {
     const r = indexedDB.open(TEST_MODE ? "dal-test" : "dal", 1);
     r.onupgradeneeded = () => r.result.createObjectStore("docs");
     // Another page wants to upgrade or delete the database: let it, instead of blocking it.
     r.onsuccess = () => { const db = r.result; db.onversionchange = () => db.close(); res(db); };
     r.onerror = () => rej(r.error);
   });
+  let opened = open();
   // fn returns a request (its result is the answer) or a function that builds the answer when the transaction ends.
-  const run = (mode, fn) => opened.then((db) => new Promise((res, rej) => {
-    let ended = false;
-    const end = () => { if (!ended) { ended = true; dbBusy--; } };
-    dbBusy++;
+  const once = (mode, fn) => opened.then((db) => new Promise((res, rej) => {
     let t, req;
-    try { t = db.transaction("docs", mode); req = fn(t.objectStore("docs")); } catch (e) { end(); rej(e); return; }
-    t.oncomplete = () => { end(); res(typeof req === "function" ? req() : req && req.result); };
-    t.onerror = t.onabort = () => { end(); rej(t.error || { code: "db_error" }); };
+    try { t = db.transaction("docs", mode); req = fn(t.objectStore("docs")); } catch (e) { rej(e); return; }
+    t.oncomplete = () => res(typeof req === "function" ? req() : req && req.result);
+    t.onerror = t.onabort = () => rej(t.error || { code: "db_error" });
   }));
+  const attempt = (mode, fn) => {
+    const p = opened;
+    return once(mode, fn).catch((e) => {
+      if (!e || e.name !== "InvalidStateError") throw e;
+      if (opened === p) opened = open();
+      return once(mode, fn);
+    });
+  };
+  const run = (mode, fn) => {
+    dbBusy++; // so waitIdle does not report idle before the transaction starts
+    return attempt(mode, fn).finally(() => { dbBusy--; });
+  };
   return {
     ready: opened,
     collection: (path) => {
@@ -2220,6 +2230,8 @@ function makeSample() {
       throw e;
     }
     if (stop === "refusal") throw { code: "refusal" };
+    if (!stop) throw { code: "network" };
+    if (stop === "max_tokens") throw { code: "cut" };
     return { text };
   }
   async function sample(prompt, opts = {}) {
@@ -3036,13 +3048,17 @@ function coverEl(imp) {
   else { c.classList.add("plain"); c.append(el("span", null, imp.title)); }
   return c;
 }
+// Active view plus any other saved view (orig/adapt), ignoring the stale stash of the active mode.
+const docViews = (d) => [d, ...Object.entries(d.views || {}).filter(([m, v]) => m !== (d.mode || "orig") && v).map(([, v]) => v)];
+const doneAt = (d) => Math.max(0, ...docViews(d).map((v) => (v.finished ? v.finishedAt || 1 : 0)));
+const finishTimes = (d) => [...new Set(docViews(d).filter((v) => v.finished && v.finishedAt).map((v) => v.finishedAt))];
 const secsOf = (imp) => (Array.isArray(imp.sections) ? imp.sections : []).map(byId).filter(Boolean);
 // Everything the shelf and the book page show about a book's reading state.
 function bookStats(imp) {
   const secs = secsOf(imp);
-  const done = secs.filter((d) => d.finished).length;
+  const done = secs.filter(doneAt).length;
   const last = secs.reduce((m, d) => Math.max(m, d.openedAt || 0), 0);
-  const next = secs.find((d) => !d.finished) || null;
+  const next = secs.find((d) => !doneAt(d)) || null;
   const started = done > 0 || secs.some((d) => d.openedAt || d.readPct);
   const adapted = secs.filter((d) => d.views && d.views.adapt).length;
   return { secs, done, last, next, started, adapted, pct: secs.length ? done / secs.length : 0 };
@@ -3431,6 +3447,7 @@ function show(view) {
   if (state.tts) ttsStop();
   if (view !== "videoplay") stopVideo();
   stopClip();
+  if (view !== "review" && state.rv) { state.rv = null; updateBadges(); }
   const how = navRecord(view);
   ["home", "loading", "reader", "tree", "library", "notebook", "review", "progress", "importv", "importdoc", "placement", "video", "videoplay"].forEach((v) => ($("#" + v).hidden = v !== view));
   document.body.dataset.view = view;
@@ -3876,6 +3893,7 @@ function errorCopy(e, what) {
   if (c === "refusal") return what + " için istek reddedildi. Konuyu farklı yazmayı dene.";
   if (c === "rate_limited") return "Çok sık istek gönderildi. Biraz bekleyip tekrar dene.";
   if (c === "invalid_json") return what + " beklenen biçimde gelmedi. Tekrar dene.";
+  if (c === "cut") return what + " yarıda kesildi. Tekrar dene.";
   return what + " alınamadı" + (c ? " (" + c + ")" : "") + ". Tekrar dene.";
 }
 const cleanParas = (a) => (Array.isArray(a) ? a.filter((p) => typeof p === "string" && p.trim()) : []);
@@ -3998,7 +4016,7 @@ function loadStep(n) {
   b.setAttribute("aria-label", `Adım ${n}/${LOAD_STEPS.length}`);
 }
 async function generate(topic, ctx) {
-  if (!state.sample) return;
+  if (!state.sample || roBlocked()) return;
   const target = targetScore();
   const label = state.settings.mode !== "manual" ? "Otomatik" : typeof state.settings.manualScore === "number" ? "Puan " + state.settings.manualScore : state.settings.manual;
   show("loading");
@@ -4010,7 +4028,7 @@ async function generate(topic, ctx) {
   const left = () => state.ctl !== ctl || $("#loading").hidden;
   // A branch that cannot be written: back to the screen the reader came from (text or tree), the reason in a toast.
   const fail = (msg, code) => {
-    if (left()) return;
+    if (left()) { if (msg) toast(msg, 5000); return; }
     if (ctx) { if (nav.stack.length > 1) { nav.stack.pop(); const e = nav.stack[nav.stack.length - 1]; nav.restoring = true; try { e.restore(); } finally { nav.restoring = false; } } else openDoc(ctx.parent); if (msg) toast(msg, 6000); }
     else { show("home"); if (msg) showHomeNotice(msg, retryable ? () => askTopic(topic, true) : null, code); }
   };
@@ -4078,9 +4096,9 @@ async function generate(topic, ctx) {
       saveDoc(ctx.parent);
     }
     state.library = [d, ...state.library.filter((x) => x.id !== d.id)];
-    if (!ctx) $("#topic").value = "";
+    if (!ctx && $("#topic").value.trim() === topic) $("#topic").value = "";
     saveDoc(d);
-    if (left()) { renderLibrary(); return; }
+    if (left()) { renderLibrary(); toast(`“${d.title}” hazır; Kitaplık’ta.`, 4000); return; }
     openDoc(d);
   } catch (e) {
     retryable = !(e && e.code === "cancelled");
@@ -4299,7 +4317,7 @@ function renderQuizSec(sec, d) {
     sec.append(qz);
   });
   if (answered === qs.length && qs.length) {
-    const extra = right === 3 ? " Harika." : right <= 1 ? " İstersen metne bir daha göz at." : "";
+    const extra = right === qs.length ? " Harika." : right <= 1 ? " İstersen metne bir daha göz at." : "";
     sec.append(el("p", "qscore", `${qs.length} sorudan ${right} doğru.${extra}`));
   }
 }
@@ -4353,6 +4371,8 @@ function renderEnd() {
       d.finished = false;
       delete d.finishedAt; // finishing again later is a new finish: a new day for the streak
       delete d.result;
+      const sv = d.views && d.views[d.mode || "orig"];
+      if (sv) { sv.finished = false; delete sv.finishedAt; delete sv.result; }
       state.settings.history = state.settings.history.filter((e) => e.id !== d.id);
       saveSettings();
       saveDoc(d);
@@ -4590,7 +4610,7 @@ function tapWord(i) {
   ensureOrigUnits();
   const pv = phrasalAt(i);
   if (pv) {
-    const k = state.doc.units.findIndex((u) => norm(u.lemma) === norm(pv.p.lemma));
+    const k = state.doc.units.findIndex((u) => norm(u.lemma) === norm(pv.p.lemma) || (u.manual && Array.isArray(u.picked) && u.picked.join(",") === pv.idx.join(",")));
     if (k >= 0) selectUnit(k, i);
     else lookup(pv.idx, true);
     return;
@@ -4625,7 +4645,7 @@ function selectUnit(k, i) {
 // meaning is shown at once, without a request. "Bu bağlamda yeniden sor" on the card asks anyway (opts.fresh).
 function nbMatch(low) {
   const words = state.nb.words;
-  if (words[low] && words[low].type !== "phrasal") return words[low];
+  if (Object.hasOwn(words, low) && words[low] && words[low].type !== "phrasal") return words[low];
   return Object.values(words).find((w) => w.type !== "phrasal" && (w.lemma.match(WORD_RE) || []).length === 1 && (w.forms || []).some((f) => norm(f) === low)) || null;
 }
 async function lookup(idx, manual, opts = {}) {
@@ -4673,7 +4693,17 @@ Reply with only this JSON:
     const out = await state.sample.json(prompt, { modelTier: "quick" });
     const [u] = cleanUnits([out]);
     if (!u) throw { code: "invalid_json" };
-    if (!state.active || state.active.key !== key || state.doc !== d) return;
+    if (state.doc !== d || state.tokens[i] !== tok) return;
+    if (!state.active || state.active.key !== key) {
+      if (opts.replaceK != null) return;
+      if (manual) { u.manual = true; u.picked = idx; if (idx.length > 1 && u.type === "word") u.type = "collocation"; }
+      if (out && typeof out.sentence_tr === "string" && out.sentence_tr.trim()) d.translations[tok.s + "|" + u.lemma] = out.sentence_tr.trim();
+      const k = d.units.push(u) - 1;
+      indexUnit(u, k);
+      if (!manual && !u.ranges.some(([a, b]) => a <= i && i <= b)) { u.ranges.push([i, i]); state.tokenUnits[i].push(k); }
+      saveDoc(d);
+      return;
+    }
     if (manual) { u.manual = true; u.picked = idx; if (idx.length > 1 && u.type === "word") u.type = "collocation"; }
     if (out && typeof out.sentence_tr === "string" && out.sentence_tr.trim()) d.translations[tok.s + "|" + u.lemma] = out.sentence_tr.trim();
     // Asked again in this context: the card's unit takes the new meaning in place.
@@ -4681,7 +4711,7 @@ Reply with only this JSON:
       const old = d.units[opts.replaceK];
       Object.assign(old, { lemma: u.lemma, type: u.type, def: u.def, tr: u.tr, cefr: u.cefr, forms: [...new Set([...old.forms, ...u.forms])] });
       delete old.fromNb;
-      const nw = state.nb.words[norm(old.lemma)];
+      const lk = norm(old.lemma), nw = Object.hasOwn(state.nb.words, lk) ? state.nb.words[lk] : null;
       if (nw) { const ed = nw.edited || {}; if (!ed.tr && old.tr) nw.tr = old.tr; if (!ed.def && old.def) nw.def = old.def; saveNb(); }
       selectUnit(opts.replaceK, i);
       saveDoc(d);
@@ -4934,16 +4964,18 @@ function speak(text, opts = {}) {
   const r = Number(state.settings && state.settings.ttsRate);
   u.rate = Number.isFinite(r) ? Math.min(1.4, Math.max(0.6, r)) : 1;
   if (opts.onend) u.onend = opts.onend;
+  if (opts.onerror) u.onerror = opts.onerror;
   if (opts.onboundary) u.onboundary = opts.onboundary;
   speechSynthesis.speak(u);
   return u;
 }
 function ttsStop() {
+  const cur = state.tts;
+  state.tts = null;
   if (ttsOK()) speechSynthesis.cancel();
-  if (state.tts) {
-    const prev = state.sentEls[state.tts.i];
+  if (cur) {
+    const prev = state.sentEls[cur.i];
     if (prev) prev.classList.remove("speaking");
-    state.tts = null;
     if (document.body.dataset.view === "reader") setAppbar("reader");
   }
 }
@@ -4978,7 +5010,7 @@ function toggleReadAloud() {
         sEl.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       }
     }
-    speak(state.sentences[i], { onend: () => { if (state.tts === run) step(i + 1); } });
+    speak(state.sentences[i], { onend: () => { if (state.tts === run) step(i + 1); }, onerror: () => { if (state.tts === run) ttsStop(); } });
   };
   step(start);
 }
@@ -5195,33 +5227,35 @@ async function translateSentence(s) {
   if (d.translations[trKey]) return;
   // The whole sentence is already translated (sentence card, video): shown as it is, without the word marked.
   if (d.sentTr && d.sentTr[s]) return;
+  const mode = d.mode || "", runKey = d.id + "|" + mode + "|" + trKey;
   state.trPending = state.trPending || new Set();
-  if (state.trPending.has(trKey)) return;
+  if (state.trPending.has(runKey)) return;
   let target = $("#trBox");
   if (!target) return;
   if (!state.sample) { target.className = "err"; target.textContent = NO_KEY; toast(NO_KEY, 5000); return; }
   target.className = "wait"; target.textContent = "Cümlenin çevirisi geliyor…";
   const phrase = [...document.querySelectorAll(".text .w.here")].map((w) => w.textContent).join(" ") || u.text;
-  state.trPending.add(trKey);
+  const into = d.translations;
+  state.trPending.add(runKey);
   try {
     const out = await state.sample.json(`Translate this English sentence from a text about "${d.title}" into natural, fluent Turkish.\n\nSentence: "${state.sentences[s]}"\n\nIn your Turkish translation, wrap the words that translate the expression "${phrase}" in double square brackets, like [[bunu]]. Also give the Turkish meaning of that expression in this context (1 to 4 words).\n\nReply with only this JSON: {"sentence": "the full Turkish translation with [[...]] around the matching words", "unit": "Turkish meaning of the expression"}`, { modelTier: "quick" });
     const str = String((out && out.sentence) || "").trim();
     if (!str) throw { code: "invalid_json" };
-    d.translations[trKey] = str;
+    into[trKey] = str;
     if (!u.tr && out.unit) u.tr = String(out.unit);
-    const nw = state.nb.words[norm(u.lemma)];
+    const lk = norm(u.lemma), nw = Object.hasOwn(state.nb.words, lk) ? state.nb.words[lk] : null;
     if (nw && !nw.tr && u.tr) { nw.tr = u.tr; saveNb(); }
     saveDoc(d);
-    if (state.active && state.active.s === s && state.active.k === a.k) {
+    if (state.doc === d && (d.mode || "") === mode && state.active && state.active.s === s && state.active.k === a.k) {
       target = $("#trBox") || target;
       target.className = "sent trs";
       fillTr(target, str);
       if (u.tr) { $("#back h3").textContent = u.tr; const tf = $("#front .trf"); if (tf) { tf.textContent = u.tr; tf.hidden = false; } }
     }
   } catch (e) {
-    if (state.active && state.active.s === s && state.active.k === a.k) { target = $("#trBox") || target; trError(target, errorCopy(e, "Çeviri"), () => translateSentence(s)); }
+    if (state.doc === d && (d.mode || "") === mode && state.active && state.active.s === s && state.active.k === a.k) { target = $("#trBox") || target; trError(target, errorCopy(e, "Çeviri"), () => translateSentence(s)); }
   } finally {
-    state.trPending.delete(trKey);
+    state.trPending.delete(runKey);
   }
 }
 // An error line with a "Tekrar dene" button under it.
@@ -5251,14 +5285,20 @@ async function simplify(s, box, btn) {
     box.append(el("p", "err", errorCopy(e, "Sade hali")));
   }
 }
-async function fetchSimple(s) {
-  const d = state.doc;
-  if (d.simplified[s]) return d.simplified[s];
+const helpRuns = new Map();
+function once1(key, fn) {
+  if (!helpRuns.has(key)) helpRuns.set(key, fn().finally(() => helpRuns.delete(key)));
+  return helpRuns.get(key);
+}
+function fetchSimple(s) { return once1(state.doc.id + "|" + (state.doc.mode || "") + "|" + s + "|simple", () => fetchSimple1(s)); }
+async function fetchSimple1(s) {
+  const d = state.doc, into = d.simplified;
+  if (into[s]) return into[s];
   const lvl = scoreName(d.target);
   const { text } = await state.sample(`Rewrite this sentence in simpler English for a ${lvl}-level learner. Keep the full meaning; split it into two sentences if that helps. Reply with only the rewritten text.\n\n${state.sentences[s]}`, { modelTier: "quick" });
-  d.simplified[s] = text.trim();
+  into[s] = text.trim();
   saveDoc(d);
-  return d.simplified[s];
+  return into[s];
 }
 
 /* Sentence card */
@@ -5305,26 +5345,27 @@ const sentActive = (s) => state.active && state.active.sentence && state.active.
 const sentRuns = new Set();
 // The sentence card's Turkish: asked when the card is turned (Türkçesi), not when it opens.
 function loadSentTr(s) {
-  const d = state.doc;
+  const d = state.doc, mode = d.mode || "";
   if (d.sentTr[s]) return;
   const t0 = $("#sentTrBox");
   if (t0) { t0.className = "wait"; t0.textContent = "Çeviri geliyor…"; }
   if (!state.sample) toast(NO_KEY, 5000);
   fetchSentTr(d, s)
-    .then((tr) => { if (sentActive(s)) { const t = $("#sentTrBox"); t.className = "sent"; t.textContent = tr; } })
-    .catch((e) => { if (sentActive(s)) trError($("#sentTrBox"), errorCopy(e, "Çeviri"), () => loadSentTr(s)); });
+    .then((tr) => { if (state.doc === d && (d.mode || "") === mode && sentActive(s)) { const t = $("#sentTrBox"); t.className = "sent"; t.textContent = tr; } })
+    .catch((e) => { if (state.doc === d && (d.mode || "") === mode && sentActive(s)) trError($("#sentTrBox"), errorCopy(e, "Çeviri"), () => loadSentTr(s)); });
 }
 // The Turkish of sentence s of the open text or video, asked once: a second ask while the first runs (sentence card,
 // video TR button) waits for the same answer. Kept in d.sentTr.
 const sentTrRuns = new Map();
 function fetchSentTr(d, s) {
   if (d.sentTr[s]) return Promise.resolve(d.sentTr[s]);
-  const k = d.id + "|" + s + "|tr";
+  const k = d.id + "|" + (d.mode || "") + "|" + s + "|tr";
   if (sentTrRuns.has(k)) return sentTrRuns.get(k);
   if (!state.sample) return Promise.reject({ code: "no_key" });
   sentRuns.add(k);
+  const into = d.sentTr;
   const p = state.sample(`Translate this English sentence from a text about "${d.title}" into natural, fluent Turkish. Reply with only the translation.\n\n${state.sentences[s]}`, { modelTier: "quick" })
-    .then(({ text }) => { d.sentTr[s] = text.trim(); saveDoc(d); return d.sentTr[s]; })
+    .then(({ text }) => { into[s] = text.trim(); saveDoc(d); return into[s]; })
     .finally(() => { sentRuns.delete(k); sentTrRuns.delete(k); });
   sentTrRuns.set(k, p);
   return p;
@@ -5341,21 +5382,21 @@ function fillStruct(box, parts) {
   box.append(ol);
 }
 async function loadStructure(s, btn) {
-  const d = state.doc;
+  const d = state.doc, mode = d.mode || "", into = d.structure;
   if (!state.sample) { const box = $("#structBox"); if (box) { box.innerHTML = ""; box.append(el("p", "err", NO_KEY)); } toast(NO_KEY, 5000); return; }
   btn.disabled = true;
   btn.textContent = "Yapı çıkarılıyor…";
   try {
-    const out = await state.sample.json(`Break this English sentence into its main grammatical parts for a Turkish learner (main clause, subordinate or relative clauses, passive structures, participle phrases, parenthetical parts and so on).\n\nSentence: "${state.sentences[s]}"\n\nReply with only this JSON: {"parts": [{"text": "the exact chunk of the sentence", "role": "short Turkish label, e.g. ana cümle, yan cümle, sıfat cümlesi, edilgen yapı, ara söz", "note": "one short Turkish explanation of what this part does, or empty"}]}`, { modelTier: "quick" });
+    const out = await once1(d.id + "|" + mode + "|" + s + "|struct", () => state.sample.json(`Break this English sentence into its main grammatical parts for a Turkish learner (main clause, subordinate or relative clauses, passive structures, participle phrases, parenthetical parts and so on).\n\nSentence: "${state.sentences[s]}"\n\nReply with only this JSON: {"parts": [{"text": "the exact chunk of the sentence", "role": "short Turkish label, e.g. ana cümle, yan cümle, sıfat cümlesi, edilgen yapı, ara söz", "note": "one short Turkish explanation of what this part does, or empty"}]}`, { modelTier: "quick" }));
     const parts = (out && Array.isArray(out.parts) ? out.parts : []).filter((p) => p && p.text).map((p) => ({ text: String(p.text), role: String(p.role || ""), note: String(p.note || "") }));
     if (!parts.length) throw { code: "invalid_json" };
-    d.structure[s] = parts;
+    into[s] = parts;
     saveDoc(d);
-    if (sentActive(s)) { fillStruct($("#structBox"), parts); btn.remove(); }
+    if (state.doc === d && (d.mode || "") === mode && sentActive(s)) { fillStruct($("#structBox"), parts); btn.remove(); }
   } catch (e) {
     btn.disabled = false;
     btn.textContent = "Yapısını göster";
-    if (sentActive(s)) { const box = $("#structBox"); box.innerHTML = ""; box.append(el("p", "err", errorCopy(e, "Cümle yapısı"))); }
+    if (state.doc === d && (d.mode || "") === mode && sentActive(s)) { const box = $("#structBox"); box.innerHTML = ""; box.append(el("p", "err", errorCopy(e, "Cümle yapısı"))); }
   }
 }
 
@@ -5500,7 +5541,7 @@ function focusField(f) {
 }
 function resumeItems() {
   // Book parts only count once they have been opened; otherwise a new book's last part would show up here.
-  const items = state.library.filter((x) => !x.finished && (!x.importId || x.openedAt)).map((d) => ({ d, at: d.openedAt || d.createdAt || 0 }));
+  const items = state.library.filter((x) => !doneAt(x) && (!x.importId || x.openedAt)).map((d) => ({ d, at: d.openedAt || d.createdAt || 0 }));
   items.sort((a, b) => b.at - a.at).splice(10);
   const v = vResumable();
   if (v) items.push({ v, at: v.openedAt || 0 });
@@ -5592,7 +5633,7 @@ function saveNb() {
 }
 function nbAdd(u, d, sentence, guess) {
   const key = norm(u.lemma);
-  const w = state.nb.words[key] || { key, lemma: u.lemma, firstAt: Date.now(), docs: [], seenIn: [], seen: 0 };
+  const w = (Object.hasOwn(state.nb.words, key) && state.nb.words[key]) || { key, lemma: u.lemma, firstAt: Date.now(), docs: [], seenIn: [], seen: 0 };
   // A meaning the reader corrected by hand in the Defter is kept.
   const ed = w.edited || {};
   if (!ed.tr) w.tr = u.tr || w.tr || "";
@@ -5626,7 +5667,7 @@ function setTapState(t, st) {
   t.known = st === "known";
   t.guess = st === "guess";
   const key = t.key.slice(2);
-  const w = state.nb.words[key];
+  const w = Object.hasOwn(state.nb.words, key) ? state.nb.words[key] : null;
   if (st === "known") {
     // "Biliyordum": the word leaves this text. It leaves the Defter only if it has no history there (never
     // reviewed, not learned); otherwise its progress would be lost.
@@ -5877,7 +5918,7 @@ function renderReview() {
   pbar.append(pfill);
   card.append(pbar);
   const forms = [w.lemma, ...(w.forms || [])];
-  const re = state.settings.cloze !== false && w.sentence ? formRegex(forms) : null;
+  const re = state.settings.cloze !== false && w.type !== "line" && w.sentence ? formRegex(forms) : null;
   const matches = re ? [...w.sentence.matchAll(re)] : [];
   if (matches.length) {
     card.append(el("p", "rvq", "Boşluğa hangi kelime gelir?"));
@@ -6260,7 +6301,7 @@ function setGoal(kind, n) {
 }
 function activityDays() {
   const days = new Set();
-  state.library.forEach((d) => { if (d.finished && d.finishedAt) days.add(dayStr(d.finishedAt)); });
+  state.library.forEach((d) => finishTimes(d).forEach((t) => days.add(dayStr(t))));
   (state.nb.log || []).forEach((e) => { if (e && e.d) days.add(e.d); });
   return days;
 }
@@ -6274,7 +6315,7 @@ function streakInfo() {
 function dailyProgress() {
   const g = goalPrefs(), t = today();
   const reviewed = new Set((state.nb.log || []).filter((e) => e.d === t).map((e) => e.k)).size;
-  const texts = state.library.filter((d) => d.finished && d.finishedAt && dayStr(d.finishedAt) === t).length;
+  const texts = state.library.filter((d) => finishTimes(d).some((x) => dayStr(x) === t)).length;
   if (g.kind === "off") return { kind: "off", reviewed, texts, cur: 0, target: 0, done: false };
   if (g.kind === "text") return { kind: "text", reviewed, texts, cur: Math.min(1, texts), target: 1, done: texts >= 1 };
   const avail = reviewed + dueWords().length;
@@ -6359,7 +6400,7 @@ function bestStreak(days) {
 // day -> { texts: finished that day, reviews: distinct words reviewed that day }
 function dayCounts() {
   const c = {}, seen = {}, at = (d) => c[d] || (c[d] = { texts: 0, reviews: 0 });
-  state.library.forEach((d) => { if (d.finished && d.finishedAt) at(dayStr(d.finishedAt)).texts++; });
+  state.library.forEach((d) => new Set(finishTimes(d).map(dayStr)).forEach((day) => at(day).texts++));
   (state.nb.log || []).forEach((e) => {
     if (!e || !e.d) return;
     const s = seen[e.d] || (seen[e.d] = new Set());
@@ -6397,7 +6438,7 @@ function progressStats() {
   return {
     streak: st.n, best: Math.max(bestStreak(days), st.n),
     defter: words.length, learned: words.filter((w) => w.status === "learned" || nbStatus(w) === "learned").length,
-    texts: state.library.filter((d) => d.finished).length, videoMin: Math.round(videoSec / 60),
+    texts: state.library.filter(doneAt).length, videoMin: Math.round(videoSec / 60),
     level: readerLevel(), heat, weeks, trend: hist.map((e) => ({ at: e.at, v: e.reader })),
     week: { texts: wTexts, reviews: wReviews, words: weeks[7].n },
   };
@@ -6647,7 +6688,7 @@ function ptQuitAsk(pt) {
   box.append(el("p", null, `Testi bırakırsan ${pt.answers.length} cevabın kaybolur.`), acts);
   return box;
 }
-function ptInProgress() { const pt = state.pt; return !!(pt && pt.i > 0 && pt.i < pt.items.length); }
+function ptInProgress() { const pt = state.pt; return !!(pt && pt.i > 0); }
 function renderPlacement() {
   const box = $("#placement"), pt = state.pt;
   box.innerHTML = "";
@@ -6705,6 +6746,7 @@ function renderPlacement() {
       show("home");
     }, r.reliable), actBtn("Yeniden yap", () => { state.pt = { items: ptItems(), i: 0, answers: [] }; renderPlacement(); }), actBtn("Kaydetmeden çık", () => { state.pt = null; show("home"); }));
     card.append(acts);
+    if (pt.quitAsk) card.append(ptQuitAsk(pt));
   }
   box.append(card);
 }
@@ -7028,7 +7070,14 @@ async function transcribe(blobs, onProg, signal) {
   const out = [];
   for (let i = 0; i < blobs.length; i += max) {
     const batch = blobs.slice(i, i + max);
-    const { text } = await state.sample(DOC_TRANSCRIBE(batch.length), { images: batch, modelTier: "vision", cache: false, signal });
+    let text;
+    try { ({ text } = await state.sample(DOC_TRANSCRIBE(batch.length), { images: batch, modelTier: "vision", cache: false, signal })); }
+    catch (e) {
+      if (!out.length || (e && e.code === "cancelled")) throw e;
+      logErr("transcribe", e);
+      toast(`Yalnız ilk ${i} sayfa okunabildi; kalanlar için yeniden dene.`, 6000);
+      break;
+    }
     out.push(String(text || "").trim());
     if (onProg) onProg(Math.min(i + max, blobs.length), blobs.length);
   }
@@ -7082,7 +7131,7 @@ function cleanPdf(pages, stripped) {
   const isHeading = (l) => l.length < 80 && wc(l) <= 12 && !/[.,;:]$/.test(l) &&
     ((/^(\d+(\.\d+)*\.?|[IVX]+\.)\s+[A-Z]/.test(l) && l.length < med * 0.8 && !MONTH_START.test(l)) || (l.length < med * 0.6 && /^[A-Z]/.test(l) && !para));
   lines.forEach((l) => {
-    if (isHeading(l)) { flush(); if (cur.paras.length || cur.heading) blocks.push(cur); cur = { heading: l, paras: [] }; return; }
+    if (isHeading(l)) { flush(); if (cur.heading && !cur.paras.length) cur.paras.push(cur.heading); if (cur.paras.length) blocks.push(cur); cur = { heading: l, paras: [] }; return; }
     if (/^(chapter|part|bölüm)\s+(\d+|[ivxlc]+)$/i.test(l.trim())) return;
     if (para && /[a-z]-$/.test(para) && /^[a-z]/.test(l)) para = para.slice(0, -1) + l;
     else if (para && /[A-Za-z]-$/.test(para) && /^[A-Z0-9]/.test(l)) para += l; // Austria-/Hungary keeps its hyphen
@@ -7090,6 +7139,7 @@ function cleanPdf(pages, stripped) {
     if (/[.!?]["”’)]?$/.test(l) && l.length < med * 0.85) flush();
   });
   flush();
+  if (cur.heading && !cur.paras.length) cur.paras.push(cur.heading);
   if (cur.paras.length) blocks.push(cur);
   return blocks;
 }
@@ -7102,10 +7152,12 @@ function textToBlocks(raw) {
   parts.forEach((p) => {
     const one = p.replace(/\s*\n\s*/g, " ");
     if (/^#+\s/.test(one) || (one.length < 130 && wc(one) <= 16 && !/[.!?:;,"”]$/.test(one))) {
-      if (cur.paras.length || cur.heading) blocks.push(cur);
+      if (cur.heading && !cur.paras.length) cur.paras.push(cur.heading);
+      if (cur.paras.length) blocks.push(cur);
       cur = { heading: one.replace(/^#+\s*/, ""), paras: [] };
     } else cur.paras.push(...splitLong(one));
   });
+  if (cur.heading && !cur.paras.length) cur.paras.push(cur.heading);
   if (cur.paras.length) blocks.push(cur);
   return blocks;
 }
@@ -7131,6 +7183,7 @@ function chunkBlocks(blocks, maxWords = partWords(), cap = MAX_IMPORT_WORDS) {
     const last = out[out.length - 1];
     const small = Math.round(maxWords * 0.23);
     if (last && (s.w < small || last.w < small) && last.w + s.w <= maxWords * 1.3) {
+      if (s.title && !s.cont && last.title && s.title !== last.title && s.paras[0] !== s.title) last.paras.push(s.title);
       last.paras.push(...s.paras); last.w += s.w;
       if (!last.title) last.title = s.title;
     } else out.push(s);
@@ -7192,7 +7245,21 @@ const xmlOf = (s) => { const d = new DOMParser().parseFromString(s, "application
 // (When the OPF is not valid XML the HTML parser keeps the prefix in the name: "dc:title" → match "title" too.)
 const tagsOf = (doc, name) => [...doc.getElementsByTagName("*")].filter((e) => e.localName.toLowerCase().split(":").pop() === name);
 const attrOf = (e, a) => (e && e.getAttribute(a)) || "";
-const flatText = (e) => fixLig(e.textContent || "").replace(/\s+/g, " ").trim();
+const flatText = (e) => {
+  let s = "";
+  const go = (n) => {
+    for (const c of n.childNodes) {
+      if (c.nodeType === 3 || c.nodeType === 4) { s += c.nodeValue; continue; }
+      if (c.nodeType !== 1) continue;
+      const tag = c.localName.toLowerCase();
+      if (tag === "br") { s += " "; continue; }
+      if (/^(script|style)$/.test(tag) || /noteref|footnote|pagebreak/.test(attrOf(c, "epub:type")) || (tag === "sup" && /^\W*\d+\W*$/.test(c.textContent) && (c.querySelector("a") || c.closest("a")))) continue;
+      go(c);
+    }
+  };
+  go(e);
+  return fixLig(s).replace(/\s+/g, " ").trim();
+};
 // One XHTML chapter → [{ heading, paras }]. Headings start a new block; lists, quotes and plain divs become paragraphs.
 function xhtmlBlocks(doc) {
   const body = doc.body || tagsOf(doc, "body")[0] || doc.documentElement;
@@ -7215,16 +7282,20 @@ function xhtmlBlocks(doc) {
       if (/^h[1-6]$/.test(tag)) {
         flush();
         const t = flatText(c);
-        if (t) { if (cur.paras.length || cur.heading) blocks.push(cur); cur = { heading: t, paras: [] }; }
+        if (t) {
+          if (cur.paras.length) { blocks.push(cur); cur = { heading: t, paras: [] }; }
+          else cur.heading = cur.heading ? cur.heading + " · " + t : t;
+        }
       } else if (c.querySelector(BLK)) { flush(); walk(c); }
       else if (BLKTAG.test(tag)) { flush(); addPara(flatText(c)); }
-      else run += " " + (c.textContent || "") + " ";
+      else run += " " + flatText(c) + " ";
     }
     flush();
   };
   walk(body);
-  if (cur.paras.length || cur.heading) blocks.push(cur);
-  return blocks.filter((b) => b.paras.length);
+  if (cur.heading && !cur.paras.length && blocks.length) cur.paras.push(cur.heading);
+  if (cur.paras.length) blocks.push(cur);
+  return blocks;
 }
 async function coverFromBytes(bytes, type) {
   try {
@@ -7407,7 +7478,7 @@ function trPanelItems(lines) {
   const glued = arr.length >= 3 && arr.filter((l) => trTsOk(l) && TR_TS.exec(l)[0].length < l.length).length >= arr.length * 0.8;
   arr.forEach((line, li) => {
     const m = TR_TS.exec(line);
-    if (m && +m[3] < 60 && (!m[1] || +m[2] < 60)) {
+    if (m && +m[3] < 60 && (!m[1] || +m[2] < 60) && !(pend !== null && !glued && m[0].length < line.length)) {
       const t = (+m[1] || 0) * 3600 + +m[2] * 60 + +m[3];
       const text = trLabel(line.slice(m[0].length), t).trim();
       timed = true;
@@ -9009,7 +9080,7 @@ function vpSeek(t) {
   vpEndHide();
   vp.time = vt;
   vpHighlight(vt, true);
-  if (!vp.ready) { if (!navigator.onLine) toast("İnternet yok: video oynatılamıyor."); return; }
+  if (!vp.ready) { vp.v.pos = Math.round(vt); vp.seekOnReady = vt; vp.playOnReady = true; if (!navigator.onLine) toast("İnternet yok: video oynatılamıyor."); return; }
   try { vp.player.seekTo(vt, true); vp.player.playVideo(); } catch (e) {}
 }
 function vpShift(d) {
@@ -10396,6 +10467,8 @@ function bookChapters(pages, outline, maxWords = partWords()) {
   const chapters = [];
   marks.forEach((o, k) => {
     if (!o.title || SKIP_CHAPTER.test(o.title)) return;
+    const same = marks.filter((q) => q.page === o.page && q.title && !SKIP_CHAPTER.test(q.title));
+    if (same[0] !== o) return;
     let end = stripped.length;
     for (let j = k + 1; j < marks.length; j++) if (marks[j].page > o.page) { end = marks[j].page; break; }
     // Running heads that repeat only within this chapter (often the chapter title) and the title lines on its first page.
@@ -10408,7 +10481,7 @@ function bookChapters(pages, outline, maxWords = partWords()) {
     }
     const secs = chunkBlocks(cleanPdf(chPages, true), maxWords);
     if (secs.reduce((a, x) => a + x.w, 0) < 60) return;
-    chapters.push({ title: o.title.slice(0, 120), secs });
+    chapters.push({ title: [...new Set(same.map((q) => q.title))].join(" · ").slice(0, 120), secs });
   });
   return chapters.length >= 2 ? chapters : null;
 }
@@ -10534,10 +10607,14 @@ async function impPdf(file, run, chk) {
     const blobs = [];
     for (let i = pick.from; i <= pick.to; i++) { chk(); impMsg(`Taranmış PDF: sayfa ${i - pick.from + 1}/${n} hazırlanıyor`); blobs.push(await pageToBlob(pdf, i)); }
     chk();
-    const text = await transcribe(blobs, (a, b) => { chk(); impMsg(`Claude sayfaları okuyor: ${a}/${b}`); }, run.ctl.signal);
+    let done = 0;
+    const text = await transcribe(blobs, (a, b) => { done = a; chk(); impMsg(`Claude sayfaları okuyor: ${a}/${b}`); }, run.ctl.signal);
     chk();
+    const to = done ? pick.from + done - 1 : pick.to;
     $("#impText").value = text; $("#impTitle").value = name; state.impSource = "scan"; state.impCover = await pdfCover(pdf);
-    impMsg(`Metin çıkarıldı${pick.from > 1 || pick.to < total ? ` (sayfa ${pick.from}–${pick.to})` : ""}. Kontrol edip “Hazırla”ya bas.`);
+    impMsg(done && done < blobs.length
+      ? `Yalnız ilk ${done}/${blobs.length} sayfa okunabildi (sayfa ${pick.from}–${to}). Kontrol edip “Hazırla”ya bas; kalanlar için yeniden dene.`
+      : `Metin çıkarıldı${pick.from > 1 || pick.to < total ? ` (sayfa ${pick.from}–${pick.to})` : ""}. Kontrol edip “Hazırla”ya bas.`);
     return null;
   }
   impProg(run, 2, "Bölümlere ayrılıyor…");
@@ -10686,11 +10763,14 @@ $("#impPhoto").onchange = async (e) => {
   try {
     const blobs = [];
     for (const f of files) { impMsg(`Fotoğraf hazırlanıyor: ${blobs.length + 1}/${files.length}`); blobs.push(await photoToBlob(f)); }
-    const text = await transcribe(blobs, (a, b) => impMsg(`Claude fotoğrafları okuyor: ${a}/${b}`));
+    let done = 0;
+    const text = await transcribe(blobs, (a, b) => { done = a; impMsg(`Claude fotoğrafları okuyor: ${a}/${b}`); });
     const ta = $("#impText");
     ta.value = (ta.value.trim() ? ta.value.trim() + "\n\n" : "") + text;
     state.impSource = "photo";
-    impMsg("Metin çıkarıldı. Kontrol edip “Hazırla”ya bas; başka sayfa eklemek için yeniden fotoğraf ekleyebilirsin.");
+    impMsg(done && done < blobs.length
+      ? `Yalnız ilk ${done}/${blobs.length} fotoğraf okunabildi. Kontrol edip “Hazırla”ya bas; kalanlar için yeniden fotoğraf ekleyebilirsin.`
+      : "Metin çıkarıldı. Kontrol edip “Hazırla”ya bas; başka sayfa eklemek için yeniden fotoğraf ekleyebilirsin.");
   } catch (err) {
     logErr("photo", err);
     impMsg(err && err.code === "images_unavailable" ? "Fotoğraf gönderme izni yok. Sayfayı yenileyip izni onayla." : errorCopy(err, "Fotoğraf metni"), true);
@@ -10768,10 +10848,11 @@ function showImport(id) {
     const b = el("button", "tt", d.title);
     b.type = "button";
     b.onclick = () => openDoc(d);
-    const stt = d.finished ? "okundu" : d.readPct || d.openedAt ? "başlandı" : "okunmadı";
+    const fin = !!doneAt(d);
+    const stt = fin ? "okundu" : d.readPct || d.openedAt ? "başlandı" : "okunmadı";
     const issues = audits.get(d.id) || [];
     if (issues.length) { const w = el("span", "auditflag", "kontrol et"); w.title = issues.join(", "); li.append(b, w); } else li.append(b);
-    li.append(el("span", "st st-" + (d.finished ? "done" : d.readPct || d.openedAt ? "open" : "new"), stt));
+    li.append(el("span", "st st-" + (fin ? "done" : d.readPct || d.openedAt ? "open" : "new"), stt));
     // Adaptation state of this part: original / adapted (which level) / adapting / failed with a retry.
     const as = adaptState.get(d.id), hasAdapt = d.views && d.views.adapt;
     if (as === "running" || adaptRuns.has(d.id)) li.append(el("span", "adst busy", "Uyarlanıyor…"));
@@ -10780,7 +10861,7 @@ function showImport(id) {
       const r = el("button", "mini", "Tekrar dene"); r.type = "button"; r.onclick = () => adaptAsk(imp, [d]);
       li.append(w, r);
     } else if (hasAdapt) li.append(el("span", "adst on", `Uyarlandı ${scoreName(d.views.adapt.target)}${d.mode === "adapt" ? " · açık" : ""}`));
-    else if (!d.finished) { const r = el("button", "mini", "Uyarla"); r.type = "button"; r.onclick = () => adaptAsk(imp, [d]); li.append(r); }
+    else if (!fin) { const r = el("button", "mini", "Uyarla"); r.type = "button"; r.onclick = () => adaptAsk(imp, [d]); li.append(r); }
     return li;
   };
   if (imp.chapters && imp.chapters.length) {
@@ -10789,7 +10870,7 @@ function showImport(id) {
     imp.chapters.forEach((ch) => {
       const ds = ch.sections.map(byId).filter(Boolean);
       if (!ds.length) return;
-      const fin = ds.filter((d) => d.finished).length;
+      const fin = ds.filter(doneAt).length;
       const det = el("details", "chap");
       if (!opened && fin < ds.length) { det.open = true; opened = true; }
       const sm = el("summary");
@@ -10859,7 +10940,7 @@ function adaptBox(imp, st) {
   bx.append(row);
   const n = st.secs.length;
   bx.append(el("p", "hint", `${st.adapted}/${n} parça uyarlandı. Uyarlama yalnızca sen istediğinde yapılır; sonuç kaydedilir, yeniden ücret alınmaz. Uyarlanmış parçayı okurken tek dokunuşla orijinale dönebilirsin; okuma yerin korunur.`));
-  const todo = st.secs.filter((d) => !d.finished && !(d.views && d.views.adapt) && !adaptRuns.has(d.id));
+  const todo = st.secs.filter((d) => !doneAt(d) && !(d.views && d.views.adapt) && !adaptRuns.has(d.id));
   const ahead = todo.slice(0, 3);
   if (adaptBatch && adaptBatch.imp === imp) {
     const p = el("div", "adprog");
@@ -10900,7 +10981,8 @@ function adaptAsk(imp, parts) {
 }
 // Adapts the given parts one after the other in the background, with progress on the book page.
 async function runAdapt(imp, parts) {
-  if (adaptBatch || !state.sample || roBlocked()) return;
+  if (adaptBatch) { toast("Önce süren uyarlama bitsin, sonra yeniden dokun."); return; }
+  if (!state.sample || roBlocked()) return;
   const ctl = new AbortController();
   const b = (adaptBatch = { imp, n: parts.length, i: 0, ctl });
   refreshImport(imp);
@@ -10943,6 +11025,7 @@ async function deleteImport(imp) {
 }
 
 // Original ↔ adapted
+const loadView = (d, v) => VIEWF.forEach((k) => { if (v[k] === undefined) delete d[k]; else d[k] = v[k]; });
 function stashView(d) {
   d.views = d.views || {};
   const v = {};
@@ -10982,7 +11065,7 @@ async function switchMode(d, mode) {
     d.views.adapt = v;
     if (!here()) { saveDoc(d); toast(`“${d.title}” uyarlandı; açınca “Seviyeme uyarla”ya dokunabilirsin.`, 4000); return; }
   }
-  Object.assign(d, d.views[mode]);
+  loadView(d, d.views[mode]);
   d.mode = mode;
   d.pos = pos;
   saveDoc(d);
@@ -10993,7 +11076,7 @@ async function readapt(d) {
   if ((d.mode || "orig") !== "adapt" || adaptRuns.has(d.id) || roBlocked()) return;
   stashView(d);
   const old = d.views.adapt;
-  Object.assign(d, d.views.orig);
+  loadView(d, d.views.orig);
   d.mode = "orig";
   delete d.views.adapt;
   await switchMode(d, "adapt");
@@ -11372,8 +11455,21 @@ const backupOf = (docs) => ({ app: "dal", format: BACKUP_FORMAT, scoreV: SCORE_V
 // What is stored, after the saves still waiting have been written.
 async function makeBackup() {
   flushSaves();
-  if (!state.loadFailed) await waitIdle(3000);
-  return backupOf(await col().entries());
+  const ok = state.loadFailed || state.readOnly || (await waitIdle(3000));
+  const docs = await col().entries();
+  if (!ok) {
+    const put = (id, d) => {
+      const data = JSON.parse(JSON.stringify(d, (k, v) => (k === "ranges" || k.startsWith("_") ? undefined : v)));
+      const e = docs.find((x) => x.id === id);
+      if (e) e.data = data; else docs.push({ id, data });
+    };
+    // Memory is the newest state; a write still running or failing is in no "dirty" list, so nothing is left to chance.
+    put("notebook", state.nb);
+    put("settings", state.settings);
+    Object.keys(inflight).forEach((id) => { const d = inflight[id] && byId(id); if (d) put(id, d); });
+    Object.entries(pendingDocs).forEach(([id, d]) => put(id, d));
+  }
+  return backupOf(docs);
 }
 // Separate so tests can catch the file instead of downloading it.
 function downloadFile(name, text) {
@@ -11524,6 +11620,20 @@ function mergeWord(L, R) {
 }
 // Same document id on both sides: the other copy replaces this one only if it saw clearly more recent activity and
 // lost none of the reader's taps; otherwise this one stays. Position and "finished" only ever move forward.
+function mgKeep(out, L, R) {
+  const mode = (d) => d.mode || "orig", FIN = ["finished", "finishedAt", "result"];
+  const viewOf = (d, k) => (mode(d) === k ? Object.fromEntries(VIEWF.map((f) => [f, d[f]])) : d.views && d.views[k]);
+  [L, R].forEach((o) => {
+    ["orig", "adapt"].forEach((k) => {
+      const v = viewOf(o, k);
+      if (!v) return;
+      const to = mode(out) === k ? out : out.views && out.views[k];
+      if (!to) (out.views = out.views || {})[k] = mgClone(v);
+      else if (v.finished && !to.finished) FIN.forEach((f) => { if (v[f] != null) to[f] = mgClone(v[f]); });
+    });
+    (out.branches || []).forEach((b, i) => { const x = (o.branches || [])[i]; if (!b.childId && x && x.title === b.title && x.childId) b.childId = x.childId; });
+  });
+}
 function mergeSameDoc(L, R) {
   let out = mgLast(R) > mgLast(L) && mgTaps(R) >= mgTaps(L) ? mgClone(R) : mgClone(L);
   if (out.kind === "video" || out.kind === "text") {
@@ -11534,6 +11644,7 @@ function mergeSameDoc(L, R) {
       const lAt = (L.quiz && L.quiz.at) || 0, rAt = (R.quiz && R.quiz.at) || 0;
       if (lAt !== rAt) out.quiz = mgClone(rAt > lAt ? R.quiz : L.quiz);
       else if (!out.quiz && (L.quiz || R.quiz)) out.quiz = mgClone(L.quiz || R.quiz);
+      mgKeep(out, L, R);
     }
   }
   return out;

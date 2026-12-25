@@ -135,6 +135,14 @@ Vurgu rengi sonradan gül kurusu oldu (`4f2d628`); aşağıdaki mavi değerler e
 - Testler: `tests/final.test.js`; `run.html?only=<suite adı parçası>` tek bölümü çalıştırır. Toplam 389.
 - Ekran görüntüleri: `shots/final/before`, `shots/final/after` (örnek veriyle, 412×915).
 
+## Hata avı (2026-12-25)
+- Bitirme bilgisi iki sürümden okunur (`docViews`, `doneAt`, `finishTimes`): Orijinal/Uyarlanmış geçişi bitmiş parçayı ve seriyi bozmaz. Alan kopyalama yalnız `loadView` ile (boş alanlar da silinir).
+- Birleştirme (`mgKeep`) bitirmeyi, paralı uyarlamayı ve dal bağlantısını hiçbir yönde kaybetmez.
+- Yedek, kayıt başarısızsa belleği esas alır. Veritabanı bağlantısı kapanırsa bir kez yeniden açılır (`localDb`).
+- Metinden kısa, noktasız satır silinmez: altı boş başlık paragraf olur (`textToBlocks`, `cleanPdf`, `xhtmlBlocks`).
+- Paralı istekler: cevap, istek anındaki belgeye yazılır; aynı istek iki kez gitmez (`once1`); yarıda kesilen cevap hatadır (`cut`).
+- Kullanıcının kararı bekleniyor: bitmiş metin silinince o günün serisi de düşüyor; yalnız tekrarla sürdürülen seri 3000 kayıtta takılıyor.
+
 ## Açık fikirler
 - Dokunuşlardan kişisel kelime bilgisi öğrenmek (en değerli sonraki adım; ortak kelime ve sıklık tahminlerinin hatalarını da düzeltir).
 - Türkçe ortak kelime "en fazla B1" kuralını kullanıcının dokunuşlarıyla sınamak.
