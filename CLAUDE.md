@@ -22,7 +22,12 @@ Claude planı dar, koru. Ana oturum planlar, diff'i inceler, testleri çalışt�
 2. İyi tanımlanmış uygulama işi: `.agy/task.md`'ye kesin tanım (dosyalar, fonksiyon adları, kurallar, uç durumlar) yaz, Antigravity'de
    `gemini-4-hydrogen-medium` (`auto`) ile çalıştır; rapor `.agy/report.md`. Olmazsa `gemini-4-neon-medium`. Antigravity üzerinden
    Claude Sonnet yalnız ikisi de başarısızsa ya da Gemini kotası bittiyse (karmaşık iş başına kendi haftalık havuzunun ~%10'u; Hydrogen ~%0,3). Aynı anda tek işçi.
-3. Claude Code alt ajanı yalnız bu uygulamanın araçları gerektiğinde ya da Google kotası bittiğinde; Opus/Fable yalnız kullanıcı isterse.
+3. Claude Code alt ajanı yalnız bu uygulamanın araçları gerektiğinde ya da Google kotası bittiğinde: arama/mekanik iş Haiku 5.5,
+   normal iş Sonnet 5.6 (`medium`); Opus/Fable yalnız kullanıcı isterse.
+- **Ana oturumun modeli ve eforu** (oturum başında seçilir, ortasında değiştirmek önbelleği bozabilir): kapsamı belli küçük iş
+  Sonnet 5.6 `medium` (metin/renk düzeltmesi `low`); çok parçalı iş, işçi yönetimi, tasarım Opus 5.6 `medium`; zor hata, puan hesabı,
+  depolama ya da veri kaybı riski Opus 5.6 `high`. `xhigh` yalnız `high` yetmezse; `max` yalnız kullanıcı isterse.
+- Antigravity'deki Claude hâlâ 5.5 (`claude-sonnet-5-5-medium`); 5.6 orada yok (2026-12-25, `agy models`).
 - `agy` yalnız kullanıcının kendi kabuğunda çalışır (`run_in_terminal`), Bash'te asla: `scripts\agy.cmd <model> <plan|auto>`.
   İşçi kuralları `AGENTS.md`; işçiler commit/push yapmaz, `sw.js`, manifest ve ayar dosyalarına dokunmaz.
 
