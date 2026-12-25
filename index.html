@@ -5416,9 +5416,20 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if (stat
 state.nb = { kind: "notebook", words: {}, sv: 2 };
 const STATUS_TR = { new: "Yeni", partial: "Tahmin", familiar: "Tanıdık", learned: "Öğrenildi" };
 let nbTimer, nbDirty = false;
+function reviewBadgeCount() {
+  const due = new Set(dueWords().map((w) => w.key));
+  const rv = state.rv;
+  if (rv) {
+    for (let i = Math.max(rv.i, rv.first); i < rv.queue.length; i++) {
+      const k = rv.queue[i];
+      if (state.nb.words[k]) due.add(k);
+    }
+  }
+  return due.size;
+}
 function updateBadges() {
   $("#nbCount").textContent = Object.keys(state.nb.words).length || "";
-  $("#rvCount").textContent = dueWords().length || "";
+  $("#rvCount").textContent = reviewBadgeCount() || "";
 }
 // Generated covers: a deterministic gradient per title (reds, violets, blues, ambers, grays: never green).
 const COVERS = [["#F6C4AA", "#FCE5D8"], ["#B9D5F7", "#E2EEFC"], ["#F5DB85", "#FBF0C6"], ["#D3C8FA", "#EEE9FE"], ["#F4B5C4", "#FCE3E9"], ["#C3BEFB", "#E9E7FE"], ["#E8D3C2", "#F6ECE3"], ["#ADC0F2", "#E0E7FB"]];
@@ -5785,6 +5796,7 @@ window.addEventListener("focus", () => dayCheck());
 // The Tekrar tab opens on the calendar; a session starts from its button (or from the notebook).
 function showReviewHome() {
   state.rv = null;
+  updateBadges();
   if (state.calDay !== today()) { state.calDay = today(); state.calSel = null; state.calMonth = null; }
   show("review");
   renderReview();
@@ -6223,6 +6235,7 @@ function answerReview(w, grade) {
     else rv.queue.push(w.key);
   }
   rv.i++;
+  updateBadges();
   if (grade === 2) haptic("ok"); else if (grade === 0) haptic("warn");
   state.rvAnim = true;
   renderReview();
