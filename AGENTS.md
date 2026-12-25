@@ -1,7 +1,7 @@
 # Instructions for Antigravity (agy) workers
 
 You are a worker for the main Claude Code session. Before anything else read `CLAUDE.md`; its rules apply to you too
-(especially the "Mimari", design and "Sağlamlık kuralları" sections).
+(especially the "Tasarım" and "Sağlamlık kuralları" sections). For the area you change, read its section in `docs/notlar.md`.
 
 - Do only the task in `.agy/task.md`. Touch only the files it names (almost always just `index.html`, sometimes a test file).
 - Never commit, push, or change git state. Never edit `CLAUDE.md`, `AGENTS.md`, `sw.js`, `manifest.webmanifest`, `scripts/`,
